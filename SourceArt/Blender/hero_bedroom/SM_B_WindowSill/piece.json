@@ -1,0 +1,120 @@
+{
+ "name": "SM_B_WindowSill",
+ "file": "SM_B_WindowSill.fbx",
+ "set": "hero_bedroom",
+ "break_class": "wood",
+ "textures": {
+  "C": "SM_B_WindowSill/tex/T_SM_B_WindowSill_C.png",
+  "N": "SM_B_WindowSill/tex/T_SM_B_WindowSill_N.png",
+  "R": "SM_B_WindowSill/tex/T_SM_B_WindowSill_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_B_WindowSill_Brk0",
+   "file": "SM_B_WindowSill_Brk0.fbx",
+   "triangles": 392,
+   "bbox_min_m": [
+    -0.6,
+    -0.2,
+    -0.0002
+   ],
+   "bbox_max_m": [
+    0.6,
+    0.0,
+    0.03
+   ],
+   "materials": [
+    "Hero_SM_B_WindowSill",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B_WindowSill_Brk1",
+   "file": "SM_B_WindowSill_Brk1.fbx",
+   "triangles": 380,
+   "bbox_min_m": [
+    -0.434,
+    -0.16,
+    -0.13
+   ],
+   "bbox_max_m": [
+    -0.406,
+    0.0,
+    0.0
+   ],
+   "materials": [
+    "Hero_SM_B_WindowSill",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B_WindowSill_Brk2",
+   "file": "SM_B_WindowSill_Brk2.fbx",
+   "triangles": 380,
+   "bbox_min_m": [
+    0.406,
+    -0.16,
+    -0.13
+   ],
+   "bbox_max_m": [
+    0.434,
+    0.0,
+    0.0
+   ],
+   "materials": [
+    "Hero_SM_B_WindowSill",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B_WindowSill_Brk3",
+   "file": "SM_B_WindowSill_Brk3.fbx",
+   "triangles": 240,
+   "bbox_min_m": [
+    -0.425,
+    -0.135,
+    0.0302
+   ],
+   "bbox_max_m": [
+    -0.335,
+    -0.045,
+    0.0304
+   ],
+   "materials": [
+    "Hero_SM_B_WindowSill",
+    "Break"
+   ]
+  }
+ ],
+ "note": "bedroom window sill 1.20 x 0.20 m: oak board with nosing and drip groove on two black steel brackets",
+ "kept_slots": [],
+ "triangles": 1312,
+ "bbox_min_m": [
+  -0.6,
+  -0.2,
+  -0.13
+ ],
+ "bbox_max_m": [
+  0.6,
+  0.0,
+  0.0304
+ ],
+ "materials": [
+  "Hero_SM_B_WindowSill"
+ ],
+ "lod_triangles": [
+  1312,
+  458,
+  156
+ ],
+ "ucx": 1,
+ "room": "bedroom",
+ "ru": "Подоконник спальни",
+ "size_uu": [
+  2280,
+  380,
+  305
+ ]
+}

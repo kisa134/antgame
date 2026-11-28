@@ -1,0 +1,158 @@
+{
+ "name": "SM_B_Bear",
+ "file": "SM_B_Bear.fbx",
+ "set": "hero_bedroom",
+ "break_class": "cloth",
+ "textures": {
+  "C": "SM_B_Bear/tex/T_SM_B_Bear_C.png",
+  "N": "SM_B_Bear/tex/T_SM_B_Bear_N.png",
+  "R": "SM_B_Bear/tex/T_SM_B_Bear_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_B_Bear_Brk0",
+   "file": "SM_B_Bear_Brk0.fbx",
+   "triangles": 2756,
+   "bbox_min_m": [
+    -0.086,
+    -0.0803,
+    0.004
+   ],
+   "bbox_max_m": [
+    0.086,
+    0.096,
+    0.2
+   ],
+   "materials": [
+    "Hero_SM_B_Bear",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B_Bear_Brk1",
+   "file": "SM_B_Bear_Brk1.fbx",
+   "triangles": 3408,
+   "bbox_min_m": [
+    -0.077,
+    -0.095,
+    0.158
+   ],
+   "bbox_max_m": [
+    0.077,
+    0.058,
+    0.297
+   ],
+   "materials": [
+    "Hero_SM_B_Bear",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B_Bear_Brk2",
+   "file": "SM_B_Bear_Brk2.fbx",
+   "triangles": 360,
+   "bbox_min_m": [
+    -0.1349,
+    -0.059,
+    0.0699
+   ],
+   "bbox_max_m": [
+    -0.0611,
+    0.015,
+    0.1861
+   ],
+   "materials": [
+    "Hero_SM_B_Bear",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B_Bear_Brk3",
+   "file": "SM_B_Bear_Brk3.fbx",
+   "triangles": 360,
+   "bbox_min_m": [
+    0.0611,
+    -0.059,
+    0.0699
+   ],
+   "bbox_max_m": [
+    0.1349,
+    0.015,
+    0.1861
+   ],
+   "materials": [
+    "Hero_SM_B_Bear",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B_Bear_Brk4",
+   "file": "SM_B_Bear_Brk4.fbx",
+   "triangles": 436,
+   "bbox_min_m": [
+    -0.1045,
+    -0.1657,
+    0.003
+   ],
+   "bbox_max_m": [
+    -0.0225,
+    -0.0201,
+    0.077
+   ],
+   "materials": [
+    "Hero_SM_B_Bear",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B_Bear_Brk5",
+   "file": "SM_B_Bear_Brk5.fbx",
+   "triangles": 436,
+   "bbox_min_m": [
+    0.0225,
+    -0.1657,
+    0.003
+   ],
+   "bbox_max_m": [
+    0.1045,
+    -0.0201,
+    0.077
+   ],
+   "materials": [
+    "Hero_SM_B_Bear",
+    "Break"
+   ]
+  }
+ ],
+ "note": "sitting plush teddy bear 0.30 m: felt muzzle and soles, glass eyes, satin bow, belly seam and patch (the ants climb it)",
+ "kept_slots": [],
+ "triangles": 7756,
+ "bbox_min_m": [
+  -0.1349,
+  -0.1657,
+  0.003
+ ],
+ "bbox_max_m": [
+  0.1349,
+  0.096,
+  0.297
+ ],
+ "materials": [
+  "Hero_SM_B_Bear"
+ ],
+ "lod_triangles": [
+  7756,
+  2714,
+  929
+ ],
+ "ucx": 3,
+ "room": "bedroom",
+ "ru": "Плюшевый мишка",
+ "size_uu": [
+  513,
+  497,
+  559
+ ]
+}

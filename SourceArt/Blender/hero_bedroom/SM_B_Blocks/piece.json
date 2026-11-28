@@ -1,0 +1,158 @@
+{
+ "name": "SM_B_Blocks",
+ "file": "SM_B_Blocks.fbx",
+ "set": "hero_bedroom",
+ "break_class": "wood",
+ "textures": {
+  "C": "SM_B_Blocks/tex/T_SM_B_Blocks_C.png",
+  "N": "SM_B_Blocks/tex/T_SM_B_Blocks_N.png",
+  "R": "SM_B_Blocks/tex/T_SM_B_Blocks_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_B_Blocks_Brk0",
+   "file": "SM_B_Blocks_Brk0.fbx",
+   "triangles": 1760,
+   "bbox_min_m": [
+    -0.0545,
+    -0.1052,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.0526,
+    0.003,
+    0.1333
+   ],
+   "materials": [
+    "Hero_SM_B_Blocks",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B_Blocks_Brk1",
+   "file": "SM_B_Blocks_Brk1.fbx",
+   "triangles": 1760,
+   "bbox_min_m": [
+    -0.0498,
+    -0.2026,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.0577,
+    -0.0965,
+    0.1333
+   ],
+   "materials": [
+    "Hero_SM_B_Blocks",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B_Blocks_Brk2",
+   "file": "SM_B_Blocks_Brk2.fbx",
+   "triangles": 1760,
+   "bbox_min_m": [
+    -0.0538,
+    -0.2056,
+    0.1333
+   ],
+   "bbox_max_m": [
+    0.0547,
+    -0.0965,
+    0.2666
+   ],
+   "materials": [
+    "Hero_SM_B_Blocks",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B_Blocks_Brk3",
+   "file": "SM_B_Blocks_Brk3.fbx",
+   "triangles": 1760,
+   "bbox_min_m": [
+    -0.0537,
+    -0.3013,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.0536,
+    -0.1953,
+    0.1333
+   ],
+   "materials": [
+    "Hero_SM_B_Blocks",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B_Blocks_Brk4",
+   "file": "SM_B_Blocks_Brk4.fbx",
+   "triangles": 1760,
+   "bbox_min_m": [
+    -0.0524,
+    -0.3054,
+    0.1333
+   ],
+   "bbox_max_m": [
+    0.0578,
+    -0.195,
+    0.2666
+   ],
+   "materials": [
+    "Hero_SM_B_Blocks",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B_Blocks_Brk5",
+   "file": "SM_B_Blocks_Brk5.fbx",
+   "triangles": 1760,
+   "bbox_min_m": [
+    -0.0578,
+    -0.3036,
+    0.2666
+   ],
+   "bbox_max_m": [
+    0.0525,
+    -0.1937,
+    0.3999
+   ],
+   "materials": [
+    "Hero_SM_B_Blocks",
+    "Break"
+   ]
+  }
+ ],
+ "note": "six painted beech building blocks stacked one, two and three high: a staircase 0.13 / 0.27 / 0.40 m (the ants' way up to the toy box)",
+ "kept_slots": [],
+ "triangles": 10560,
+ "bbox_min_m": [
+  -0.0578,
+  -0.3054,
+  0.0
+ ],
+ "bbox_max_m": [
+  0.0578,
+  0.003,
+  0.3999
+ ],
+ "materials": [
+  "Hero_SM_B_Blocks"
+ ],
+ "lod_triangles": [
+  10560,
+  3696,
+  1266
+ ],
+ "ucx": 3,
+ "room": "bedroom",
+ "ru": "Кубики (лесенка к ящику с игрушками)",
+ "size_uu": [
+  220,
+  586,
+  760
+ ]
+}
