@@ -263,7 +263,7 @@ def mug(M):
     prof = [(0, 4), (150, 4), (156, 1), (160, 0), (166, 0), (170, 4), (172, 12), (174, 40), (177, 150), (179.5, 292), (179, 298), (177, 300.5), (174, 300.5),
             (172, 298), (170.5, 292), (168, 150), (165, 42), (160, 33), (150, 30.5), (0, 30)]
     parts = [(lathe("Mug", prof, M["mug"], 64), 0)]
-    parts.append((lathe("Dregs", [(0, 30.6), (150, 30.6), (161, 33), (164, 38), (150, 36), (0, 35.5)], M["coffee"], 48), 0))
+    parts.append((outward_here(lathe("Dregs", [(0, 30.6), (150, 30.6), (161, 33), (164, 38), (150, 36), (0, 35.5)], M["coffee"], 48)), 0))
     pts = [Vector(u(*p)) for p in ((166, 0, 242), (215, 0, 246), (262, 0, 228), (290, 0, 176), (284, 0, 118), (252, 0, 80), (205, 0, 68), (166, 0, 72))]
     h = H.tubes("Handle", [pts], 17 * K, res_u=10, bevel_res=3, tip=1.0); h.data.materials.append(M["mug"]); h.scale = (1, 0.82, 1)
     parts.append((h, 1))
@@ -951,7 +951,7 @@ def bowl(M):
     prof = [(0, 6), (120, 6), (128, 2), (134, 0), (142, 0), (148, 4), (152, 12), (185, 40), (214, 80), (228, 112), (230, 118), (228, 121), (222, 121),
             (219, 116), (206, 82), (176, 46), (142, 26), (100, 21), (0, 20)]
     parts = [(lathe("Bowl", prof, M["bowl"], 72), 0)]
-    parts.append((lathe("Leftovers", [(0, 41), (30, 40), (62, 36), (92, 31), (118, 26), (134, 22), (136, 19.5), (0, 19.5)], M["buckwheat"], 40, 0, (6, 5, 0)), 0))
+    parts.append((outward_here(lathe("Leftovers", [(0, 41), (30, 40), (62, 36), (92, 31), (118, 26), (134, 22), (136, 19.5), (0, 19.5)], M["buckwheat"], 40, 0, (6, 5, 0))), 0))
     return parts
 
 def petbowl(M):
@@ -963,7 +963,7 @@ def pot(M):
     prof = [(0, 0), (396, 0), (418, 4), (428, 14), (430, 32), (430, 504), (433, 508), (436, 512), (434, 515.5), (429, 514), (426, 508), (426, 32),
             (423, 24), (400, 18), (0, 18)]
     parts = [(lathe("Pot", prof, M["potSteel"], 96), 0)]
-    parts.append((lathe("Soup", [(0, 300), (425.8, 300), (425.8, 394), (421, 390.5), (0, 390)], M["soup"], 72), 1))
+    parts.append((outward_here(lathe("Soup", [(0, 300), (425.8, 300), (425.8, 394), (421, 390.5), (0, 390)], M["soup"], 72)), 1))
     R = random.Random(23)
     for k in range(14):   # carrot coins and potato cubes afloat
         a = R.uniform(0, 6.28); r = R.uniform(40, 360); x, y = r * math.cos(a), r * math.sin(a)
@@ -976,14 +976,14 @@ def pot(M):
         pts = [Vector(u(s * x, y, z)) for x, y, z in ((420, -112, 448), (470, -104, 451), (514, -58, 454), (528, 0, 455), (514, 58, 454), (470, 104, 451), (420, 112, 448))]
         h = H.tubes("Handle", [pts], 13 * K, res_u=8, bevel_res=3, tip=1.0); h.data.materials.append(M["potSteel"]); parts.append((h, 0))
         for y in (-100, 100):
-            parts.append((lathe_s("Rivet", [(0, 0), (9, 0), (8, 3), (5, 5), (0, 5.5)], M["potSteel"], 12, 0, (0, 0, 0)), 0))
+            parts.append((outward_here(lathe_s("Rivet", [(0, 0), (9, 0), (8, 3), (5, 5), (0, 5.5)], M["potSteel"], 12, 0, (0, 0, 0))), 0))
             r = parts[-1][0]; r.rotation_euler = (0, s * math.pi / 2, 0); r.location = u(s * 431, y, 448)
     return parts
 
 def potlid(M):
     dome = [(0, 64), (150, 61), (300, 49), (400, 27), (436, 9), (442, 3), (442, 0), (436, 0), (431, 5), (396, 22), (296, 44), (148, 56), (0, 59)]
     knob = [(0, 118), (48, 118), (60, 114), (66, 105), (62, 94), (40, 86), (32, 74), (40, 63), (0, 62)]
-    return [(lathe("Lid", dome, M["potSteel"], 96), 0), (lathe_s("Knob", knob, M["bakelite"], 48), 1)]
+    return [(outward_here(lathe("Lid", dome, M["potSteel"], 96)), 0), (lathe_s("Knob", knob, M["bakelite"], 48), 1)]
 
 def kettle(M):
     body = [(0, 0), (180, 0), (196, 4), (206, 12), (212, 30), (216, 80), (214, 160), (204, 230), (182, 290), (150, 330), (118, 350), (100, 358),
@@ -1148,7 +1148,7 @@ def spatula(M):
     n.scale = (2.3, 0.4, 1.0); n.data.materials.append(M["rail"]); parts.append((n, 0))
     parts.append((rbox("Handle", -24, 24, -12, 12, -470, 0, M["walnutHandle"], 9, 0, 3), 1))
     for z in (-150, -330):
-        r = lathe_s("Rivet", [(0, 0), (7, 0), (6, 2), (3.5, 3.5), (0, 4)], M["rail"], 12); r.rotation_euler = (-math.pi / 2, 0, 0); r.location = u(0, 12, z); parts.append((r, 1))
+        r = outward_here(lathe_s("Rivet", [(0, 0), (7, 0), (6, 2), (3.5, 3.5), (0, 4)], M["rail"], 12)); r.rotation_euler = (-math.pi / 2, 0, 0); r.location = u(0, 12, z); parts.append((r, 1))
     ring_pts = [Vector(u(0, 22 * math.cos(a), 12 + 22 * math.sin(a))) for a in [2 * math.pi * k / 10 for k in range(11)]]
     rg = H.tubes("Ring", [ring_pts], 2.5 * K, res_u=4, bevel_res=1, tip=1.0); rg.data.materials.append(M["rail"]); parts.append((rg, 0))
     return parts
@@ -1205,7 +1205,7 @@ def eggtray(M):
     parts = [(rbox("Rim", -210, 210, -145, 145, 50, 56, M["pulp"], 3, 0, 2), 0)]
     eggs = [(-138, -70), (0, -70), (138, -70), (-138, 70), (0, 70), (138, 70)]
     for k, (x, y) in enumerate(eggs):
-        parts.append((lathe("Cup%d" % k, cup, M["pulp"], 32, 0, (x, y, 0)), 0))
+        parts.append((outward_here(lathe("Cup%d" % k, cup, M["pulp"], 32, 0, (x, y, 0))), 0))
         if k != 4:
             e = lathe("Egg%d" % k, [(0, 0), (20, 2), (32, 8), (39, 18), (41, 32), (40, 48), (36, 64), (29, 80), (19, 94), (9, 104), (0, 108)], M["egg"], 40, 0, (x, y, 12))
             e.rotation_euler = (random.Random(k).uniform(-0.08, 0.08), random.Random(k + 9).uniform(-0.08, 0.08), 0); parts.append((e, 1))
@@ -1298,7 +1298,7 @@ def wheel_x(name, x, y, z, r, w, M, hub="toyWood"):
     """a wheel on an axle along X: the tyre and its hub"""
     s = 1 if x > 0 else -1
     t = lathe(name, [(0, 0), (r * 0.55, 0), (r * 0.92, 2), (r, w * 0.2), (r, w * 0.8), (r * 0.92, w - 2), (r * 0.55, w), (0, w)], M["rubber"], 32)
-    h = lathe_s(name + "Hub", [(0, w + 4), (r * 0.3, w + 4), (r * 0.45, w + 1), (r * 0.45, w - 1), (0, w - 1)], M[hub], 24)
+    h = outward_here(lathe_s(name + "Hub", [(0, w + 4), (r * 0.3, w + 4), (r * 0.45, w + 1), (r * 0.45, w - 1), (0, w - 1)], M[hub], 24))
     for o in (t, h):
         o.rotation_euler = (0, s * math.pi / 2, 0); o.location = u(x, y, z)
     return [(t, 0), (h, 0)]
@@ -1321,12 +1321,12 @@ def toycar(M):
 
 def toytrain(M):
     """a wooden engine, its nose to -Y: blue boiler, red cab, green frame, beech wheels, a chimney"""
-    boiler = lathe("Boiler", [(0, 0), (80, 0), (88, 6), (90, 16), (90, 300), (0, 300)], M["toyBlue"], 40)
+    boiler = outward_here(lathe("Boiler", [(0, 0), (80, 0), (88, 6), (90, 16), (90, 300), (0, 300)], M["toyBlue"], 40))
     boiler.rotation_euler = (-math.pi / 2, 0, 0); boiler.location = u(0, -250, 160)
     P = [(rbox("Frame", -110, 110, -250, 250, 40, 80, M["toyGreen"], 8, 0, 3), 0), (boiler, 0),
          (rbox("Cab", -118, 118, 60, 250, 80, 300, M["toyRed"], 10, 0, 3), 0),
          (rbox("Roof", -127, 127, 46, 250, 300, 326, M["toyYellow"], 8, 0, 3), 0),
-         (lathe_s("Chimney", [(0, 0), (34, 0), (34, 90), (48, 110), (48, 128), (0, 128)], M["toyRed"], 24, 0, (0, -170, 192)), 0),
+         (outward_here(lathe_s("Chimney", [(0, 0), (34, 0), (34, 90), (48, 110), (48, 128), (0, 128)], M["toyRed"], 24, 0, (0, -170, 192))), 0),
          (lathe_s("Dome", sphere_prof(34, 10), M["toyYellow"], 24, 0, (0, -40, 236)), 0)]
     for x0, x1 in ((-121, -117), (117, 121)):
         P.append((glass(rbox("Window", x0, x1, 120, 220, 190, 270, M["toyGlass"], 2, 0, 2)), 0))
@@ -1412,9 +1412,9 @@ def gameconsole(M):
          (rbox("Strip", -200, 200, -203, -195, 64, 70, M["teal"], 1, 0, 1), 0),
          (rbox("Slot", -150, 150, -199, -194, 96, 101, M["padDark"], 1, 0, 1), 0)]
     for x in (-250, 250):
-        for y in (-160, 160): P.append((lathe_s("Foot", [(0, 0), (22, 0), (24, 4), (24, 12), (0, 12)], M["padDark"], 20, 0, (x, y, 0)), 0))
+        for y in (-160, 160): P.append((outward_here(lathe_s("Foot", [(0, 0), (22, 0), (24, 4), (24, 12), (0, 12)], M["padDark"], 20, 0, (x, y, 0))), 0))
     for k in range(14): P.append((rbox("Vent", 120 + k * 11, 125 + k * 11, -150, 150, 152, 155, M["padDark"], 1, 0, 1), 0))
-    b = lathe_s("Power", [(0, 0), (12, 0), (11, 3), (0, 4)], M["consoleBody"], 20); b.rotation_euler = (math.pi / 2, 0, 0); b.location = u(240, -195, 100); P.append((b, 0))
+    b = outward_here(lathe_s("Power", [(0, 0), (12, 0), (11, 3), (0, 4)], M["consoleBody"], 20)); b.rotation_euler = (math.pi / 2, 0, 0); b.location = u(240, -195, 100); P.append((b, 0))
     return P
 
 def controller(M):
@@ -1539,7 +1539,7 @@ def jarsmall(M):
             (wrap_label("Label", 80.15, 30, 120, 120, M["jamLabelS"], 0.4, 40), 0)]
 
 def jarlid_cloth(M):
-    P = [(lathe("Cloth", [(0, 32), (40, 31.5), (62, 29), (70, 26), (78, 18), (86, 6), (88, 0), (85, 0), (75, 16), (67, 24), (0, 28)], M["gingham"], 48), 0)]
+    P = [(outward_here(lathe("Cloth", [(0, 32), (40, 31.5), (62, 29), (70, 26), (78, 18), (86, 6), (88, 0), (85, 0), (75, 16), (67, 24), (0, 28)], M["gingham"], 48)), 0)]
     tw = H.tubes("Tie", [[Vector(u(69 * math.cos(a), 69 * math.sin(a), 22)) for a in [2 * math.pi * k / 16 for k in range(17)]]], 2.5 * K, res_u=4, bevel_res=1, tip=1.0)
     tw.data.materials.append(M["twine"]); P.append((tw, 0))
     return P
@@ -1622,7 +1622,7 @@ def cardboardbox(M):
 
 def buttertub(M):
     body = [(0, 0), (200, 0), (208, 4), (212, 14), (226, 300), (228, 304), (224, 306), (220, 302), (206, 16), (196, 8), (0, 8)]
-    return [(lathe("Tub", body, M["butterTub"], 64), 0), (lathe("Band", [(215, 60), (224.2, 250), (224.6, 250), (215.4, 60)], M["butterLabel"], 64), 0),
+    return [(lathe("Tub", body, M["butterTub"], 64), 0), (outward_here(lathe("Band", [(215, 60), (224.2, 250), (224.6, 250), (215.4, 60)], M["butterLabel"], 64)), 0),
             (lathe("Lid", [(0, 360), (210, 360), (226, 354), (232, 340), (232, 300), (228, 298), (226, 302), (226, 336), (0, 352)], M["butterTop"], 64), 1)]
 
 def icecreamtub(M):
@@ -1780,7 +1780,7 @@ def dustpan(M):
 
 def charger(M):
     P = [(rbox("Plug", -45, 45, -30, 30, 1260, 1370, M["cable"], 8, 0, 3), 0)]
-    for x in (-12, 12): P.append((lathe_s("Pin", [(0, 0), (3, 0), (3, 40), (0, 40)], M["rail"], 8, 0, (x, 30, 1300)), 0)); P[-1][0].rotation_euler = (-math.pi / 2, 0, 0)
+    for x in (-12, 12): P.append((outward_here(lathe_s("Pin", [(0, 0), (3, 0), (3, 40), (0, 40)], M["rail"], 8, 0, (x, 30, 1300))), 0)); P[-1][0].rotation_euler = (-math.pi / 2, 0, 0)
     pts = [(0, -30, 1280), (0, -70, 1100), (20, -60, 500), (60, -60, 40), (120, -100, 5), (180, -400, 5), (150, -900, 5), (40, -1250, 30), (-80, -1420, 300), (-120, -1500, 600), (-100, -1540, 700)]
     c = H.tubes("Cable", [[Vector(u(*p)) for p in pts]], 5 * K, res_u=6, bevel_res=1, tip=1.0); c.data.materials.append(M["cable"]); P.append((c, 0))
     P.append((rbox("Jack", -110, -88, -1552, -1530, 700, 740, M["cable"], 3, 0, 2), 0))
@@ -1876,6 +1876,26 @@ def outward(o):
     bad = sum(p.area for p in me.polygons if bv.ray_cast(p.center + p.normal * 1e-5, p.normal, 12 * K)[0] is not None)
     if bad > 0.5 * sum(p.area for p in me.polygons): me.flip_normals(); print("HERO %s: normals turned out" % m.name)
     return m
+
+def outward_here(o):
+    """outward() in place: the part keeps its own frame (its location, what turns and moves it afterwards), only its modifiers are
+    applied and its normals made to point out. Inside out = a closed part with a negative volume (a solid the thin-wall test
+    cannot see: the pot's soup, the train's boiler), or outward()'s test for an open one (the butter tub's band)."""
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    vol = sum(f.verts[0].co.dot(f.verts[1].co.cross(f.verts[2].co)) for f in bm.faces) / 6.0
+    closed = all(len(e.link_faces) == 2 for e in bm.edges); bm.free()
+    if closed: bad = vol < 0
+    else:
+        bv = BVHTree.FromPolygons([v.co[:] for v in me.vertices], [p.vertices[:] for p in me.polygons])
+        bad = sum(p.area for p in me.polygons if bv.ray_cast(p.center + p.normal * 1e-5, p.normal, 12 * K)[0] is not None) > 0.5 * sum(p.area for p in me.polygons)
+    if bad: me.flip_normals(); print("HERO %s: normals turned out" % o.name)
+    for p in me.polygons: p.use_smooth = True
+    old = o.data; o.modifiers.clear(); o.data = me
+    if old.users == 0: bpy.data.meshes.remove(old)
+    return o
 
 def _xf(pts, rot_y, loc_uu):
     """points (metres) turned about Y and moved: the frame of a part placed with rotation_euler (0, rot_y, 0) and location"""

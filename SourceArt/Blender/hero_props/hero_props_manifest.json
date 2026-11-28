@@ -1,213 +1,6 @@
 {
  "pieces": [
   {
-   "name": "SM_K_Mug",
-   "file": "SM_K_Mug.fbx",
-   "set": "hero_props",
-   "textures": {
-    "C": "SM_K_Mug/tex/T_SM_K_Mug_C.png",
-    "N": "SM_K_Mug/tex/T_SM_K_Mug_N.png",
-    "R": "SM_K_Mug/tex/T_SM_K_Mug_R.png"
-   },
-   "collision_lod": 0,
-   "movers": [],
-   "breaks": [
-    {
-     "name": "SM_K_Mug_Brk0",
-     "file": "SM_K_Mug_Brk0.fbx",
-     "triangles": 1610,
-     "bbox_min_m": [
-      -0.091,
-      -0.0923,
-      0.0
-     ],
-     "bbox_max_m": [
-      0.0496,
-      0.0915,
-      0.1286
-     ],
-     "materials": [
-      "Hero_SM_K_Mug",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Mug_Brk1",
-     "file": "SM_K_Mug_Brk1.fbx",
-     "triangles": 624,
-     "bbox_min_m": [
-      -0.0932,
-      -0.0806,
-      0.0
-     ],
-     "bbox_max_m": [
-      -0.0461,
-      0.0445,
-      0.1582
-     ],
-     "materials": [
-      "Hero_SM_K_Mug",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Mug_Brk2",
-     "file": "SM_K_Mug_Brk2.fbx",
-     "triangles": 950,
-     "bbox_min_m": [
-      0.0152,
-      -0.0708,
-      0.0
-     ],
-     "bbox_max_m": [
-      0.0945,
-      0.0905,
-      0.1582
-     ],
-     "materials": [
-      "Hero_SM_K_Mug",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Mug_Brk3",
-     "file": "SM_K_Mug_Brk3.fbx",
-     "triangles": 1132,
-     "bbox_min_m": [
-      -0.0945,
-      -0.0344,
-      0.0
-     ],
-     "bbox_max_m": [
-      0.0748,
-      0.0945,
-      0.1582
-     ],
-     "materials": [
-      "Hero_SM_K_Mug",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Mug_Brk4",
-     "file": "SM_K_Mug_Brk4.fbx",
-     "triangles": 556,
-     "bbox_min_m": [
-      -0.0217,
-      -0.0945,
-      0.0088
-     ],
-     "bbox_max_m": [
-      0.0917,
-      0.013,
-      0.1582
-     ],
-     "materials": [
-      "Hero_SM_K_Mug",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Mug_Brk5",
-     "file": "SM_K_Mug_Brk5.fbx",
-     "triangles": 1146,
-     "bbox_min_m": [
-      -0.0462,
-      -0.0936,
-      0.0
-     ],
-     "bbox_max_m": [
-      0.0907,
-      0.059,
-      0.1076
-     ],
-     "materials": [
-      "Hero_SM_K_Mug",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Mug_Brk6",
-     "file": "SM_K_Mug_Brk6.fbx",
-     "triangles": 216,
-     "bbox_min_m": [
-      -0.0618,
-      -0.094,
-      0.0958
-     ],
-     "bbox_max_m": [
-      0.0237,
-      -0.0663,
-      0.1582
-     ],
-     "materials": [
-      "Hero_SM_K_Mug",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Mug_Brk7",
-     "file": "SM_K_Mug_Brk7.fbx",
-     "triangles": 1396,
-     "bbox_min_m": [
-      0.0865,
-      -0.0073,
-      0.0287
-     ],
-     "bbox_max_m": [
-      0.1591,
-      0.0073,
-      0.1364
-     ],
-     "materials": [
-      "Hero_SM_K_Mug",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Mug_Brk8",
-     "file": "SM_K_Mug_Brk8.fbx",
-     "triangles": 100,
-     "bbox_min_m": [
-      -0.0785,
-      -0.0725,
-      0.0016
-     ],
-     "bbox_max_m": [
-      0.1126,
-      0.0964,
-      0.0045
-     ],
-     "materials": [
-      "Hero_SM_K_Mug",
-      "Break"
-     ]
-    }
-   ],
-   "break_class": "ceramic",
-   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
-   "triangles": 4084,
-   "bbox_min_m": [
-    -0.0945,
-    -0.0945,
-    0.0
-   ],
-   "bbox_max_m": [
-    0.1591,
-    0.0945,
-    0.1582
-   ],
-   "materials": [
-    "Hero_SM_K_Mug"
-   ],
-   "lod_triangles": [
-    4084,
-    1836,
-    734
-   ],
-   "ucx": 2
-  },
-  {
    "name": "SM_K_Plate",
    "file": "SM_K_Plate.fbx",
    "set": "hero_props",
@@ -3786,99 +3579,6 @@
    "ucx": 2
   },
   {
-   "name": "SM_K_EggTray",
-   "file": "SM_K_EggTray.fbx",
-   "set": "hero_props",
-   "textures": {
-    "C": "SM_K_EggTray/tex/T_SM_K_EggTray_C.png",
-    "N": "SM_K_EggTray/tex/T_SM_K_EggTray_N.png",
-    "R": "SM_K_EggTray/tex/T_SM_K_EggTray_R.png"
-   },
-   "collision_lod": 0,
-   "movers": [],
-   "breaks": [
-    {
-     "name": "SM_K_EggTray_Brk0",
-     "file": "SM_K_EggTray_Brk0.fbx",
-     "triangles": 2872,
-     "bbox_min_m": [
-      -0.0082,
-      -0.0763,
-      0.0
-     ],
-     "bbox_max_m": [
-      0.1105,
-      0.0763,
-      0.0789
-     ],
-     "materials": [
-      "Hero_SM_K_EggTray",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_EggTray_Brk1",
-     "file": "SM_K_EggTray_Brk1.fbx",
-     "triangles": 2854,
-     "bbox_min_m": [
-      -0.1105,
-      -0.0763,
-      0.0
-     ],
-     "bbox_max_m": [
-      0.0062,
-      0.0763,
-      0.0789
-     ],
-     "materials": [
-      "Hero_SM_K_EggTray",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_EggTray_Brk2",
-     "file": "SM_K_EggTray_Brk2.fbx",
-     "triangles": 2800,
-     "bbox_min_m": [
-      -0.0943,
-      -0.0597,
-      0.0063
-     ],
-     "bbox_max_m": [
-      0.0941,
-      0.0591,
-      0.0789
-     ],
-     "materials": [
-      "Hero_SM_K_EggTray",
-      "Break"
-     ]
-    }
-   ],
-   "break_class": "paper",
-   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
-   "triangles": 7420,
-   "bbox_min_m": [
-    -0.1105,
-    -0.0763,
-    0.0
-   ],
-   "bbox_max_m": [
-    0.1105,
-    0.0763,
-    0.0789
-   ],
-   "materials": [
-    "Hero_SM_K_EggTray"
-   ],
-   "lod_triangles": [
-    7420,
-    3338,
-    1484
-   ],
-   "ucx": 2
-  },
-  {
    "name": "SM_K_TennisBall",
    "file": "SM_K_TennisBall.fbx",
    "set": "hero_props",
@@ -3945,84 +3645,6 @@
     220,
     110,
     54
-   ],
-   "ucx": 3
-  },
-  {
-   "name": "SM_L_ToyCar",
-   "file": "SM_L_ToyCar.fbx",
-   "set": "hero_props",
-   "textures": {
-    "C": "SM_L_ToyCar/tex/T_SM_L_ToyCar_C.png",
-    "N": "SM_L_ToyCar/tex/T_SM_L_ToyCar_N.png",
-    "R": "SM_L_ToyCar/tex/T_SM_L_ToyCar_R.png"
-   },
-   "collision_lod": 0,
-   "movers": [],
-   "breaks": [],
-   "break_class": "plastic",
-   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
-   "glass": {
-    "opacity": 0.3
-   },
-   "triangles": 3592,
-   "bbox_min_m": [
-    -0.1053,
-    -0.1868,
-    0.0
-   ],
-   "bbox_max_m": [
-    0.1053,
-    0.1789,
-    0.1253
-   ],
-   "materials": [
-    "Hero_SM_L_ToyCar",
-    "Hero_Glass"
-   ],
-   "lod_triangles": [
-    3592,
-    1616,
-    718
-   ],
-   "ucx": 3
-  },
-  {
-   "name": "SM_L_ToyTrain",
-   "file": "SM_L_ToyTrain.fbx",
-   "set": "hero_props",
-   "textures": {
-    "C": "SM_L_ToyTrain/tex/T_SM_L_ToyTrain_C.png",
-    "N": "SM_L_ToyTrain/tex/T_SM_L_ToyTrain_N.png",
-    "R": "SM_L_ToyTrain/tex/T_SM_L_ToyTrain_R.png"
-   },
-   "collision_lod": 0,
-   "movers": [],
-   "breaks": [],
-   "break_class": "plastic",
-   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
-   "glass": {
-    "opacity": 0.3
-   },
-   "triangles": 4892,
-   "bbox_min_m": [
-    -0.0689,
-    -0.1316,
-    0.0
-   ],
-   "bbox_max_m": [
-    0.0689,
-    0.1316,
-    0.1716
-   ],
-   "materials": [
-    "Hero_SM_L_ToyTrain",
-    "Hero_Glass"
-   ],
-   "lod_triangles": [
-    4892,
-    2200,
-    978
    ],
    "ucx": 3
   },
@@ -4171,41 +3793,6 @@
    "ucx": 1
   },
   {
-   "name": "SM_L_GameConsole",
-   "file": "SM_L_GameConsole.fbx",
-   "set": "hero_props",
-   "textures": {
-    "C": "SM_L_GameConsole/tex/T_SM_L_GameConsole_C.png",
-    "N": "SM_L_GameConsole/tex/T_SM_L_GameConsole_N.png",
-    "R": "SM_L_GameConsole/tex/T_SM_L_GameConsole_R.png"
-   },
-   "collision_lod": 0,
-   "movers": [],
-   "breaks": [],
-   "break_class": "plastic",
-   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
-   "triangles": 1640,
-   "bbox_min_m": [
-    -0.1558,
-    -0.1068,
-    0.0
-   ],
-   "bbox_max_m": [
-    0.1558,
-    0.1058,
-    0.0816
-   ],
-   "materials": [
-    "Hero_SM_L_GameConsole"
-   ],
-   "lod_triangles": [
-    1640,
-    738,
-    328
-   ],
-   "ucx": 1
-  },
-  {
    "name": "SM_L_Remote",
    "file": "SM_L_Remote.fbx",
    "set": "hero_props",
@@ -4280,341 +3867,6 @@
    "ucx": 1
   },
   {
-   "name": "SM_K_Bowl",
-   "file": "SM_K_Bowl.fbx",
-   "set": "hero_props",
-   "textures": {
-    "C": "SM_K_Bowl/tex/T_SM_K_Bowl_C.png",
-    "N": "SM_K_Bowl/tex/T_SM_K_Bowl_N.png",
-    "R": "SM_K_Bowl/tex/T_SM_K_Bowl_R.png"
-   },
-   "collision_lod": 0,
-   "movers": [],
-   "breaks": [
-    {
-     "name": "SM_K_Bowl_Brk0",
-     "file": "SM_K_Bowl_Brk0.fbx",
-     "triangles": 262,
-     "bbox_min_m": [
-      -0.0839,
-      -0.12,
-      0.0143
-     ],
-     "bbox_max_m": [
-      0.009,
-      -0.0869,
-      0.0637
-     ],
-     "materials": [
-      "Hero_SM_K_Bowl",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Bowl_Brk1",
-     "file": "SM_K_Bowl_Brk1.fbx",
-     "triangles": 854,
-     "bbox_min_m": [
-      -0.0888,
-      0.017,
-      0.0
-     ],
-     "bbox_max_m": [
-      0.0399,
-      0.1158,
-      0.0496
-     ],
-     "materials": [
-      "Hero_SM_K_Bowl",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Bowl_Brk2",
-     "file": "SM_K_Bowl_Brk2.fbx",
-     "triangles": 778,
-     "bbox_min_m": [
-      -0.0227,
-      -0.1211,
-      0.0069
-     ],
-     "bbox_max_m": [
-      0.1164,
-      0.0154,
-      0.0637
-     ],
-     "materials": [
-      "Hero_SM_K_Bowl",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Bowl_Brk3",
-     "file": "SM_K_Bowl_Brk3.fbx",
-     "triangles": 332,
-     "bbox_min_m": [
-      0.0667,
-      -0.0374,
-      0.0249
-     ],
-     "bbox_max_m": [
-      0.1211,
-      0.0964,
-      0.0637
-     ],
-     "materials": [
-      "Hero_SM_K_Bowl",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Bowl_Brk4",
-     "file": "SM_K_Bowl_Brk4.fbx",
-     "triangles": 1402,
-     "bbox_min_m": [
-      -0.1026,
-      -0.0807,
-      0.0
-     ],
-     "bbox_max_m": [
-      0.0621,
-      0.0681,
-      0.0413
-     ],
-     "materials": [
-      "Hero_SM_K_Bowl",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Bowl_Brk5",
-     "file": "SM_K_Bowl_Brk5.fbx",
-     "triangles": 1096,
-     "bbox_min_m": [
-      -0.0457,
-      -0.0371,
-      0.0
-     ],
-     "bbox_max_m": [
-      0.0633,
-      0.1132,
-      0.0481
-     ],
-     "materials": [
-      "Hero_SM_K_Bowl",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Bowl_Brk6",
-     "file": "SM_K_Bowl_Brk6.fbx",
-     "triangles": 488,
-     "bbox_min_m": [
-      -0.1186,
-      0.0174,
-      0.0331
-     ],
-     "bbox_max_m": [
-      0.0731,
-      0.1211,
-      0.0637
-     ],
-     "materials": [
-      "Hero_SM_K_Bowl",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Bowl_Brk7",
-     "file": "SM_K_Bowl_Brk7.fbx",
-     "triangles": 932,
-     "bbox_min_m": [
-      0.0205,
-      -0.0579,
-      0.0
-     ],
-     "bbox_max_m": [
-      0.0991,
-      0.1087,
-      0.0467
-     ],
-     "materials": [
-      "Hero_SM_K_Bowl",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Bowl_Brk8",
-     "file": "SM_K_Bowl_Brk8.fbx",
-     "triangles": 606,
-     "bbox_min_m": [
-      -0.1211,
-      -0.0901,
-      0.0069
-     ],
-     "bbox_max_m": [
-      0.0099,
-      0.0362,
-      0.0637
-     ],
-     "materials": [
-      "Hero_SM_K_Bowl",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Bowl_Brk9",
-     "file": "SM_K_Bowl_Brk9.fbx",
-     "triangles": 120,
-     "bbox_min_m": [
-      -0.1026,
-      -0.1084,
-      0.002
-     ],
-     "bbox_max_m": [
-      0.0486,
-      0.0986,
-      0.0044
-     ],
-     "materials": [
-      "Hero_SM_K_Bowl",
-      "Break"
-     ]
-    }
-   ],
-   "break_class": "ceramic",
-   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
-   "triangles": 2928,
-   "bbox_min_m": [
-    -0.1211,
-    -0.1211,
-    0.0
-   ],
-   "bbox_max_m": [
-    0.1211,
-    0.1211,
-    0.0637
-   ],
-   "materials": [
-    "Hero_SM_K_Bowl"
-   ],
-   "lod_triangles": [
-    2928,
-    1316,
-    526
-   ],
-   "ucx": 9
-  },
-  {
-   "name": "SM_K_Pot",
-   "file": "SM_K_Pot.fbx",
-   "set": "hero_props",
-   "textures": {
-    "C": "SM_K_Pot/tex/T_SM_K_Pot_C.png",
-    "N": "SM_K_Pot/tex/T_SM_K_Pot_N.png",
-    "R": "SM_K_Pot/tex/T_SM_K_Pot_R.png"
-   },
-   "collision_lod": 0,
-   "movers": [],
-   "breaks": [],
-   "break_class": "metal",
-   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
-   "triangles": 6556,
-   "bbox_min_m": [
-    -0.2823,
-    -0.2295,
-    0.0
-   ],
-   "bbox_max_m": [
-    0.2823,
-    0.2295,
-    0.2713
-   ],
-   "materials": [
-    "Hero_SM_K_Pot"
-   ],
-   "lod_triangles": [
-    6556,
-    2950,
-    1310
-   ],
-   "ucx": 3
-  },
-  {
-   "name": "SM_K_Pot_Lid",
-   "file": "SM_K_Pot_Lid.fbx",
-   "set": "hero_props",
-   "textures": {
-    "C": "SM_K_Pot_Lid/tex/T_SM_K_Pot_Lid_C.png",
-    "N": "SM_K_Pot_Lid/tex/T_SM_K_Pot_Lid_N.png",
-    "R": "SM_K_Pot_Lid/tex/T_SM_K_Pot_Lid_R.png"
-   },
-   "collision_lod": 0,
-   "movers": [],
-   "breaks": [
-    {
-     "name": "SM_K_Pot_Lid_Brk0",
-     "file": "SM_K_Pot_Lid_Brk0.fbx",
-     "triangles": 2112,
-     "bbox_min_m": [
-      -0.2326,
-      -0.2326,
-      0.0
-     ],
-     "bbox_max_m": [
-      0.2326,
-      0.2326,
-      0.0337
-     ],
-     "materials": [
-      "Hero_SM_K_Pot_Lid",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_Pot_Lid_Brk1",
-     "file": "SM_K_Pot_Lid_Brk1.fbx",
-     "triangles": 672,
-     "bbox_min_m": [
-      -0.0347,
-      -0.0347,
-      0.0326
-     ],
-     "bbox_max_m": [
-      0.0347,
-      0.0347,
-      0.0621
-     ],
-     "materials": [
-      "Hero_SM_K_Pot_Lid",
-      "Break"
-     ]
-    }
-   ],
-   "break_class": "metal",
-   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
-   "triangles": 2784,
-   "bbox_min_m": [
-    -0.2326,
-    -0.2326,
-    0.0
-   ],
-   "bbox_max_m": [
-    0.2326,
-    0.2326,
-    0.0621
-   ],
-   "materials": [
-    "Hero_SM_K_Pot_Lid"
-   ],
-   "lod_triangles": [
-    2784,
-    1252,
-    556
-   ],
-   "ucx": 2
-  },
-  {
    "name": "SM_K_Ladle",
    "file": "SM_K_Ladle.fbx",
    "set": "hero_props",
@@ -4648,41 +3900,6 @@
     536
    ],
    "ucx": 2
-  },
-  {
-   "name": "SM_K_Spatula",
-   "file": "SM_K_Spatula.fbx",
-   "set": "hero_props",
-   "textures": {
-    "C": "SM_K_Spatula/tex/T_SM_K_Spatula_C.png",
-    "N": "SM_K_Spatula/tex/T_SM_K_Spatula_N.png",
-    "R": "SM_K_Spatula/tex/T_SM_K_Spatula_R.png"
-   },
-   "collision_lod": 0,
-   "movers": [],
-   "breaks": [],
-   "break_class": "metal",
-   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
-   "triangles": 1472,
-   "bbox_min_m": [
-    -0.0526,
-    -0.0166,
-    -0.5316
-   ],
-   "bbox_max_m": [
-    0.0526,
-    0.0127,
-    0.0182
-   ],
-   "materials": [
-    "Hero_SM_K_Spatula"
-   ],
-   "lod_triangles": [
-    1472,
-    662,
-    294
-   ],
-   "ucx": 3
   },
   {
    "name": "SM_K_Whisk",
@@ -5693,41 +4910,6 @@
    "ucx": 2
   },
   {
-   "name": "SM_V3_JamJar_Lid",
-   "file": "SM_V3_JamJar_Lid.fbx",
-   "set": "hero_props",
-   "textures": {
-    "C": "SM_V3_JamJar_Lid/tex/T_SM_V3_JamJar_Lid_C.png",
-    "N": "SM_V3_JamJar_Lid/tex/T_SM_V3_JamJar_Lid_N.png",
-    "R": "SM_V3_JamJar_Lid/tex/T_SM_V3_JamJar_Lid_R.png"
-   },
-   "collision_lod": 0,
-   "movers": [],
-   "breaks": [],
-   "break_class": "cloth",
-   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
-   "triangles": 1628,
-   "bbox_min_m": [
-    -0.0463,
-    -0.0463,
-    0.0
-   ],
-   "bbox_max_m": [
-    0.0463,
-    0.0463,
-    0.0168
-   ],
-   "materials": [
-    "Hero_SM_V3_JamJar_Lid"
-   ],
-   "lod_triangles": [
-    1628,
-    814,
-    406
-   ],
-   "ucx": 1
-  },
-  {
    "name": "SM_V3_ColaBottle",
    "file": "SM_V3_ColaBottle.fbx",
    "set": "hero_props",
@@ -5876,80 +5058,6 @@
     142
    ],
    "ucx": 7
-  },
-  {
-   "name": "SM_K_ButterTub",
-   "file": "SM_K_ButterTub.fbx",
-   "set": "hero_props",
-   "textures": {
-    "C": "SM_K_ButterTub/tex/T_SM_K_ButterTub_C.png",
-    "N": "SM_K_ButterTub/tex/T_SM_K_ButterTub_N.png",
-    "R": "SM_K_ButterTub/tex/T_SM_K_ButterTub_R.png"
-   },
-   "collision_lod": 0,
-   "movers": [],
-   "breaks": [
-    {
-     "name": "SM_K_ButterTub_Brk0",
-     "file": "SM_K_ButterTub_Brk0.fbx",
-     "triangles": 1536,
-     "bbox_min_m": [
-      -0.12,
-      -0.12,
-      0.0
-     ],
-     "bbox_max_m": [
-      0.12,
-      0.12,
-      0.1611
-     ],
-     "materials": [
-      "Hero_SM_K_ButterTub",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_K_ButterTub_Brk1",
-     "file": "SM_K_ButterTub_Brk1.fbx",
-     "triangles": 896,
-     "bbox_min_m": [
-      -0.1221,
-      -0.1221,
-      0.1568
-     ],
-     "bbox_max_m": [
-      0.1221,
-      0.1221,
-      0.1895
-     ],
-     "materials": [
-      "Hero_SM_K_ButterTub",
-      "Break"
-     ]
-    }
-   ],
-   "break_class": "plastic",
-   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
-   "triangles": 2432,
-   "bbox_min_m": [
-    -0.1221,
-    -0.1221,
-    0.0
-   ],
-   "bbox_max_m": [
-    0.1221,
-    0.1221,
-    0.1895
-   ],
-   "materials": [
-    "Hero_SM_K_ButterTub"
-   ],
-   "lod_triangles": [
-    2432,
-    1093,
-    486
-   ],
-   "ucx": 2
   },
   {
    "name": "SM_K_IceCreamTub",
@@ -6199,41 +5307,6 @@
     126
    ],
    "ucx": 5
-  },
-  {
-   "name": "SM_L_Charger",
-   "file": "SM_L_Charger.fbx",
-   "set": "hero_props",
-   "textures": {
-    "C": "SM_L_Charger/tex/T_SM_L_Charger_C.png",
-    "N": "SM_L_Charger/tex/T_SM_L_Charger_N.png",
-    "R": "SM_L_Charger/tex/T_SM_L_Charger_R.png"
-   },
-   "collision_lod": 0,
-   "movers": [],
-   "breaks": [],
-   "break_class": "plastic",
-   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
-   "triangles": 1076,
-   "bbox_min_m": [
-    -0.0594,
-    -0.8168,
-    0.0
-   ],
-   "bbox_max_m": [
-    0.0899,
-    0.0368,
-    0.7211
-   ],
-   "materials": [
-    "Hero_SM_L_Charger"
-   ],
-   "lod_triangles": [
-    1076,
-    538,
-    268
-   ],
-   "ucx": 1
   },
   {
    "name": "SM_L_PowerStrip",
@@ -8228,6 +7301,933 @@
     1752,
     788,
     350
+   ],
+   "ucx": 1
+  },
+  {
+   "name": "SM_K_Mug",
+   "file": "SM_K_Mug.fbx",
+   "set": "hero_props",
+   "textures": {
+    "C": "SM_K_Mug/tex/T_SM_K_Mug_C.png",
+    "N": "SM_K_Mug/tex/T_SM_K_Mug_N.png",
+    "R": "SM_K_Mug/tex/T_SM_K_Mug_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_K_Mug_Brk0",
+     "file": "SM_K_Mug_Brk0.fbx",
+     "triangles": 1566,
+     "bbox_min_m": [
+      -0.091,
+      -0.0923,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.0496,
+      0.0915,
+      0.1286
+     ],
+     "materials": [
+      "Hero_SM_K_Mug",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Mug_Brk1",
+     "file": "SM_K_Mug_Brk1.fbx",
+     "triangles": 610,
+     "bbox_min_m": [
+      -0.0932,
+      -0.0806,
+      0.0
+     ],
+     "bbox_max_m": [
+      -0.0461,
+      0.0445,
+      0.1582
+     ],
+     "materials": [
+      "Hero_SM_K_Mug",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Mug_Brk2",
+     "file": "SM_K_Mug_Brk2.fbx",
+     "triangles": 904,
+     "bbox_min_m": [
+      0.0152,
+      -0.0708,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.0945,
+      0.0905,
+      0.1582
+     ],
+     "materials": [
+      "Hero_SM_K_Mug",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Mug_Brk3",
+     "file": "SM_K_Mug_Brk3.fbx",
+     "triangles": 1106,
+     "bbox_min_m": [
+      -0.0945,
+      -0.0344,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.0748,
+      0.0945,
+      0.1582
+     ],
+     "materials": [
+      "Hero_SM_K_Mug",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Mug_Brk4",
+     "file": "SM_K_Mug_Brk4.fbx",
+     "triangles": 544,
+     "bbox_min_m": [
+      -0.0217,
+      -0.0945,
+      0.0088
+     ],
+     "bbox_max_m": [
+      0.0917,
+      0.013,
+      0.1582
+     ],
+     "materials": [
+      "Hero_SM_K_Mug",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Mug_Brk5",
+     "file": "SM_K_Mug_Brk5.fbx",
+     "triangles": 1108,
+     "bbox_min_m": [
+      -0.0462,
+      -0.0936,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.0907,
+      0.059,
+      0.1076
+     ],
+     "materials": [
+      "Hero_SM_K_Mug",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Mug_Brk6",
+     "file": "SM_K_Mug_Brk6.fbx",
+     "triangles": 216,
+     "bbox_min_m": [
+      -0.0618,
+      -0.094,
+      0.0958
+     ],
+     "bbox_max_m": [
+      0.0237,
+      -0.0663,
+      0.1582
+     ],
+     "materials": [
+      "Hero_SM_K_Mug",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Mug_Brk7",
+     "file": "SM_K_Mug_Brk7.fbx",
+     "triangles": 1396,
+     "bbox_min_m": [
+      0.0865,
+      -0.0073,
+      0.0287
+     ],
+     "bbox_max_m": [
+      0.1591,
+      0.0073,
+      0.1364
+     ],
+     "materials": [
+      "Hero_SM_K_Mug",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Mug_Brk8",
+     "file": "SM_K_Mug_Brk8.fbx",
+     "triangles": 100,
+     "bbox_min_m": [
+      -0.0785,
+      -0.0725,
+      0.0016
+     ],
+     "bbox_max_m": [
+      0.1126,
+      0.0964,
+      0.0045
+     ],
+     "materials": [
+      "Hero_SM_K_Mug",
+      "Break"
+     ]
+    }
+   ],
+   "break_class": "ceramic",
+   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
+   "triangles": 4084,
+   "bbox_min_m": [
+    -0.0945,
+    -0.0945,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1591,
+    0.0945,
+    0.1582
+   ],
+   "materials": [
+    "Hero_SM_K_Mug"
+   ],
+   "lod_triangles": [
+    4084,
+    1836,
+    734
+   ],
+   "ucx": 2
+  },
+  {
+   "name": "SM_K_Bowl",
+   "file": "SM_K_Bowl.fbx",
+   "set": "hero_props",
+   "textures": {
+    "C": "SM_K_Bowl/tex/T_SM_K_Bowl_C.png",
+    "N": "SM_K_Bowl/tex/T_SM_K_Bowl_N.png",
+    "R": "SM_K_Bowl/tex/T_SM_K_Bowl_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_K_Bowl_Brk0",
+     "file": "SM_K_Bowl_Brk0.fbx",
+     "triangles": 262,
+     "bbox_min_m": [
+      -0.0839,
+      -0.12,
+      0.0143
+     ],
+     "bbox_max_m": [
+      0.009,
+      -0.0869,
+      0.0637
+     ],
+     "materials": [
+      "Hero_SM_K_Bowl",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Bowl_Brk1",
+     "file": "SM_K_Bowl_Brk1.fbx",
+     "triangles": 852,
+     "bbox_min_m": [
+      -0.0888,
+      0.017,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.0399,
+      0.1158,
+      0.0496
+     ],
+     "materials": [
+      "Hero_SM_K_Bowl",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Bowl_Brk2",
+     "file": "SM_K_Bowl_Brk2.fbx",
+     "triangles": 776,
+     "bbox_min_m": [
+      -0.0231,
+      -0.1211,
+      0.0069
+     ],
+     "bbox_max_m": [
+      0.1164,
+      0.0154,
+      0.0637
+     ],
+     "materials": [
+      "Hero_SM_K_Bowl",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Bowl_Brk3",
+     "file": "SM_K_Bowl_Brk3.fbx",
+     "triangles": 332,
+     "bbox_min_m": [
+      0.0667,
+      -0.0374,
+      0.0249
+     ],
+     "bbox_max_m": [
+      0.1211,
+      0.0964,
+      0.0637
+     ],
+     "materials": [
+      "Hero_SM_K_Bowl",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Bowl_Brk4",
+     "file": "SM_K_Bowl_Brk4.fbx",
+     "triangles": 1396,
+     "bbox_min_m": [
+      -0.1026,
+      -0.0807,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.0621,
+      0.0681,
+      0.0413
+     ],
+     "materials": [
+      "Hero_SM_K_Bowl",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Bowl_Brk5",
+     "file": "SM_K_Bowl_Brk5.fbx",
+     "triangles": 1080,
+     "bbox_min_m": [
+      -0.0457,
+      -0.0371,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.0633,
+      0.1132,
+      0.0481
+     ],
+     "materials": [
+      "Hero_SM_K_Bowl",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Bowl_Brk6",
+     "file": "SM_K_Bowl_Brk6.fbx",
+     "triangles": 488,
+     "bbox_min_m": [
+      -0.1186,
+      0.0174,
+      0.0331
+     ],
+     "bbox_max_m": [
+      0.0731,
+      0.1211,
+      0.0637
+     ],
+     "materials": [
+      "Hero_SM_K_Bowl",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Bowl_Brk7",
+     "file": "SM_K_Bowl_Brk7.fbx",
+     "triangles": 912,
+     "bbox_min_m": [
+      0.0205,
+      -0.0579,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.0991,
+      0.1087,
+      0.0467
+     ],
+     "materials": [
+      "Hero_SM_K_Bowl",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Bowl_Brk8",
+     "file": "SM_K_Bowl_Brk8.fbx",
+     "triangles": 598,
+     "bbox_min_m": [
+      -0.1211,
+      -0.0901,
+      0.0069
+     ],
+     "bbox_max_m": [
+      0.0099,
+      0.0362,
+      0.0637
+     ],
+     "materials": [
+      "Hero_SM_K_Bowl",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Bowl_Brk9",
+     "file": "SM_K_Bowl_Brk9.fbx",
+     "triangles": 120,
+     "bbox_min_m": [
+      -0.1026,
+      -0.1084,
+      0.002
+     ],
+     "bbox_max_m": [
+      0.0486,
+      0.0986,
+      0.0044
+     ],
+     "materials": [
+      "Hero_SM_K_Bowl",
+      "Break"
+     ]
+    }
+   ],
+   "break_class": "ceramic",
+   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
+   "triangles": 2928,
+   "bbox_min_m": [
+    -0.1211,
+    -0.1211,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1211,
+    0.1211,
+    0.0637
+   ],
+   "materials": [
+    "Hero_SM_K_Bowl"
+   ],
+   "lod_triangles": [
+    2928,
+    1316,
+    526
+   ],
+   "ucx": 9
+  },
+  {
+   "name": "SM_K_Pot",
+   "file": "SM_K_Pot.fbx",
+   "set": "hero_props",
+   "textures": {
+    "C": "SM_K_Pot/tex/T_SM_K_Pot_C.png",
+    "N": "SM_K_Pot/tex/T_SM_K_Pot_N.png",
+    "R": "SM_K_Pot/tex/T_SM_K_Pot_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [],
+   "break_class": "metal",
+   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
+   "triangles": 6556,
+   "bbox_min_m": [
+    -0.2823,
+    -0.2295,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.2823,
+    0.2295,
+    0.2713
+   ],
+   "materials": [
+    "Hero_SM_K_Pot"
+   ],
+   "lod_triangles": [
+    6556,
+    2950,
+    1310
+   ],
+   "ucx": 3
+  },
+  {
+   "name": "SM_K_Pot_Lid",
+   "file": "SM_K_Pot_Lid.fbx",
+   "set": "hero_props",
+   "textures": {
+    "C": "SM_K_Pot_Lid/tex/T_SM_K_Pot_Lid_C.png",
+    "N": "SM_K_Pot_Lid/tex/T_SM_K_Pot_Lid_N.png",
+    "R": "SM_K_Pot_Lid/tex/T_SM_K_Pot_Lid_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_K_Pot_Lid_Brk0",
+     "file": "SM_K_Pot_Lid_Brk0.fbx",
+     "triangles": 2112,
+     "bbox_min_m": [
+      -0.2326,
+      -0.2326,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.2326,
+      0.2326,
+      0.0337
+     ],
+     "materials": [
+      "Hero_SM_K_Pot_Lid",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_Pot_Lid_Brk1",
+     "file": "SM_K_Pot_Lid_Brk1.fbx",
+     "triangles": 672,
+     "bbox_min_m": [
+      -0.0347,
+      -0.0347,
+      0.0326
+     ],
+     "bbox_max_m": [
+      0.0347,
+      0.0347,
+      0.0621
+     ],
+     "materials": [
+      "Hero_SM_K_Pot_Lid",
+      "Break"
+     ]
+    }
+   ],
+   "break_class": "metal",
+   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
+   "triangles": 2784,
+   "bbox_min_m": [
+    -0.2326,
+    -0.2326,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.2326,
+    0.2326,
+    0.0621
+   ],
+   "materials": [
+    "Hero_SM_K_Pot_Lid"
+   ],
+   "lod_triangles": [
+    2784,
+    1252,
+    556
+   ],
+   "ucx": 2
+  },
+  {
+   "name": "SM_K_Spatula",
+   "file": "SM_K_Spatula.fbx",
+   "set": "hero_props",
+   "textures": {
+    "C": "SM_K_Spatula/tex/T_SM_K_Spatula_C.png",
+    "N": "SM_K_Spatula/tex/T_SM_K_Spatula_N.png",
+    "R": "SM_K_Spatula/tex/T_SM_K_Spatula_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [],
+   "break_class": "metal",
+   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
+   "triangles": 1472,
+   "bbox_min_m": [
+    -0.0526,
+    -0.0166,
+    -0.5316
+   ],
+   "bbox_max_m": [
+    0.0526,
+    0.0127,
+    0.0182
+   ],
+   "materials": [
+    "Hero_SM_K_Spatula"
+   ],
+   "lod_triangles": [
+    1472,
+    662,
+    294
+   ],
+   "ucx": 3
+  },
+  {
+   "name": "SM_K_EggTray",
+   "file": "SM_K_EggTray.fbx",
+   "set": "hero_props",
+   "textures": {
+    "C": "SM_K_EggTray/tex/T_SM_K_EggTray_C.png",
+    "N": "SM_K_EggTray/tex/T_SM_K_EggTray_N.png",
+    "R": "SM_K_EggTray/tex/T_SM_K_EggTray_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_K_EggTray_Brk0",
+     "file": "SM_K_EggTray_Brk0.fbx",
+     "triangles": 2826,
+     "bbox_min_m": [
+      -0.0082,
+      -0.0763,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.1105,
+      0.0763,
+      0.0789
+     ],
+     "materials": [
+      "Hero_SM_K_EggTray",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_EggTray_Brk1",
+     "file": "SM_K_EggTray_Brk1.fbx",
+     "triangles": 2828,
+     "bbox_min_m": [
+      -0.1105,
+      -0.0763,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.0062,
+      0.0763,
+      0.0789
+     ],
+     "materials": [
+      "Hero_SM_K_EggTray",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_EggTray_Brk2",
+     "file": "SM_K_EggTray_Brk2.fbx",
+     "triangles": 2800,
+     "bbox_min_m": [
+      -0.0943,
+      -0.0597,
+      0.0063
+     ],
+     "bbox_max_m": [
+      0.0941,
+      0.0591,
+      0.0789
+     ],
+     "materials": [
+      "Hero_SM_K_EggTray",
+      "Break"
+     ]
+    }
+   ],
+   "break_class": "paper",
+   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
+   "triangles": 7420,
+   "bbox_min_m": [
+    -0.1105,
+    -0.0763,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1105,
+    0.0763,
+    0.0789
+   ],
+   "materials": [
+    "Hero_SM_K_EggTray"
+   ],
+   "lod_triangles": [
+    7420,
+    3338,
+    1484
+   ],
+   "ucx": 2
+  },
+  {
+   "name": "SM_L_ToyCar",
+   "file": "SM_L_ToyCar.fbx",
+   "set": "hero_props",
+   "textures": {
+    "C": "SM_L_ToyCar/tex/T_SM_L_ToyCar_C.png",
+    "N": "SM_L_ToyCar/tex/T_SM_L_ToyCar_N.png",
+    "R": "SM_L_ToyCar/tex/T_SM_L_ToyCar_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [],
+   "break_class": "plastic",
+   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
+   "glass": {
+    "opacity": 0.3
+   },
+   "triangles": 3592,
+   "bbox_min_m": [
+    -0.1053,
+    -0.1868,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1053,
+    0.1789,
+    0.1253
+   ],
+   "materials": [
+    "Hero_SM_L_ToyCar",
+    "Hero_Glass"
+   ],
+   "lod_triangles": [
+    3592,
+    1616,
+    718
+   ],
+   "ucx": 3
+  },
+  {
+   "name": "SM_L_ToyTrain",
+   "file": "SM_L_ToyTrain.fbx",
+   "set": "hero_props",
+   "textures": {
+    "C": "SM_L_ToyTrain/tex/T_SM_L_ToyTrain_C.png",
+    "N": "SM_L_ToyTrain/tex/T_SM_L_ToyTrain_N.png",
+    "R": "SM_L_ToyTrain/tex/T_SM_L_ToyTrain_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [],
+   "break_class": "plastic",
+   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
+   "glass": {
+    "opacity": 0.3
+   },
+   "triangles": 4892,
+   "bbox_min_m": [
+    -0.0689,
+    -0.1316,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.0689,
+    0.1316,
+    0.1716
+   ],
+   "materials": [
+    "Hero_SM_L_ToyTrain",
+    "Hero_Glass"
+   ],
+   "lod_triangles": [
+    4892,
+    2200,
+    978
+   ],
+   "ucx": 3
+  },
+  {
+   "name": "SM_L_GameConsole",
+   "file": "SM_L_GameConsole.fbx",
+   "set": "hero_props",
+   "textures": {
+    "C": "SM_L_GameConsole/tex/T_SM_L_GameConsole_C.png",
+    "N": "SM_L_GameConsole/tex/T_SM_L_GameConsole_N.png",
+    "R": "SM_L_GameConsole/tex/T_SM_L_GameConsole_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [],
+   "break_class": "plastic",
+   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
+   "triangles": 1640,
+   "bbox_min_m": [
+    -0.1558,
+    -0.1068,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1558,
+    0.1058,
+    0.0816
+   ],
+   "materials": [
+    "Hero_SM_L_GameConsole"
+   ],
+   "lod_triangles": [
+    1640,
+    738,
+    328
+   ],
+   "ucx": 1
+  },
+  {
+   "name": "SM_V3_JamJar_Lid",
+   "file": "SM_V3_JamJar_Lid.fbx",
+   "set": "hero_props",
+   "textures": {
+    "C": "SM_V3_JamJar_Lid/tex/T_SM_V3_JamJar_Lid_C.png",
+    "N": "SM_V3_JamJar_Lid/tex/T_SM_V3_JamJar_Lid_N.png",
+    "R": "SM_V3_JamJar_Lid/tex/T_SM_V3_JamJar_Lid_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [],
+   "break_class": "cloth",
+   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
+   "triangles": 1628,
+   "bbox_min_m": [
+    -0.0463,
+    -0.0463,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.0463,
+    0.0463,
+    0.0168
+   ],
+   "materials": [
+    "Hero_SM_V3_JamJar_Lid"
+   ],
+   "lod_triangles": [
+    1628,
+    814,
+    406
+   ],
+   "ucx": 1
+  },
+  {
+   "name": "SM_K_ButterTub",
+   "file": "SM_K_ButterTub.fbx",
+   "set": "hero_props",
+   "textures": {
+    "C": "SM_K_ButterTub/tex/T_SM_K_ButterTub_C.png",
+    "N": "SM_K_ButterTub/tex/T_SM_K_ButterTub_N.png",
+    "R": "SM_K_ButterTub/tex/T_SM_K_ButterTub_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_K_ButterTub_Brk0",
+     "file": "SM_K_ButterTub_Brk0.fbx",
+     "triangles": 1536,
+     "bbox_min_m": [
+      -0.12,
+      -0.12,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.12,
+      0.12,
+      0.1611
+     ],
+     "materials": [
+      "Hero_SM_K_ButterTub",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_K_ButterTub_Brk1",
+     "file": "SM_K_ButterTub_Brk1.fbx",
+     "triangles": 896,
+     "bbox_min_m": [
+      -0.1221,
+      -0.1221,
+      0.1568
+     ],
+     "bbox_max_m": [
+      0.1221,
+      0.1221,
+      0.1895
+     ],
+     "materials": [
+      "Hero_SM_K_ButterTub",
+      "Break"
+     ]
+    }
+   ],
+   "break_class": "plastic",
+   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
+   "triangles": 2432,
+   "bbox_min_m": [
+    -0.1221,
+    -0.1221,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1221,
+    0.1221,
+    0.1895
+   ],
+   "materials": [
+    "Hero_SM_K_ButterTub"
+   ],
+   "lod_triangles": [
+    2432,
+    1093,
+    485
+   ],
+   "ucx": 2
+  },
+  {
+   "name": "SM_L_Charger",
+   "file": "SM_L_Charger.fbx",
+   "set": "hero_props",
+   "textures": {
+    "C": "SM_L_Charger/tex/T_SM_L_Charger_C.png",
+    "N": "SM_L_Charger/tex/T_SM_L_Charger_N.png",
+    "R": "SM_L_Charger/tex/T_SM_L_Charger_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [],
+   "break_class": "plastic",
+   "note": "KAN-22 small props: hero rebuild of the old piece (same frame and box)",
+   "triangles": 1076,
+   "bbox_min_m": [
+    -0.0594,
+    -0.8168,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.0899,
+    0.0368,
+    0.7211
+   ],
+   "materials": [
+    "Hero_SM_L_Charger"
+   ],
+   "lod_triangles": [
+    1076,
+    538,
+    268
    ],
    "ucx": 1
   }
