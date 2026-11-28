@@ -1,0 +1,82 @@
+{
+ "name": "SM_G_Threshold",
+ "file": "SM_G_Threshold.fbx",
+ "set": "hero_loggia",
+ "break_class": "wood",
+ "textures": {
+  "C": "SM_G_Threshold/tex/T_SM_G_Threshold_C.png",
+  "N": "SM_G_Threshold/tex/T_SM_G_Threshold_N.png",
+  "R": "SM_G_Threshold/tex/T_SM_G_Threshold_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_G_Threshold_Brk0",
+   "file": "SM_G_Threshold_Brk0.fbx",
+   "triangles": 164,
+   "bbox_min_m": [
+    -0.4,
+    -0.15,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.4,
+    0.15,
+    0.02
+   ],
+   "materials": [
+    "Hero_SM_G_Threshold",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_G_Threshold_Brk1",
+   "file": "SM_G_Threshold_Brk1.fbx",
+   "triangles": 480,
+   "bbox_min_m": [
+    -0.398,
+    -0.111,
+    0.0194
+   ],
+   "bbox_max_m": [
+    0.398,
+    0.111,
+    0.0226
+   ],
+   "materials": [
+    "Hero_SM_G_Threshold",
+    "Break"
+   ]
+  }
+ ],
+ "note": "balcony door threshold: chamfered oak board, two aluminium strips with ribbed rubber, screws",
+ "kept_slots": [],
+ "triangles": 644,
+ "bbox_min_m": [
+  -0.4,
+  -0.15,
+  0.0
+ ],
+ "bbox_max_m": [
+  0.4,
+  0.15,
+  0.0226
+ ],
+ "materials": [
+  "Hero_SM_G_Threshold"
+ ],
+ "lod_triangles": [
+  644,
+  224,
+  76
+ ],
+ "ucx": 1,
+ "room": "loggia",
+ "ru": "Порог балконной двери",
+ "size_uu": [
+  1520,
+  570,
+  43
+ ]
+}

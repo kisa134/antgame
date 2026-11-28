@@ -1,0 +1,751 @@
+{
+ "note": "Hero art of the flat, loggia (Tools/blender/hero_flat.py, KAN-41): LOD0 + UCX in <name>.fbx, _LOD1/_LOD2, _Brk<i> pieces; tex/T_<name>_{C,N,R}.png; 'attach' = where a part sits on its parent and how it moves (metres, the parent's frame, front -Y)",
+ "pieces": [
+  {
+   "name": "SM_G_Carton1",
+   "file": "SM_G_Carton1.fbx",
+   "set": "hero_loggia",
+   "break_class": "paper",
+   "textures": {
+    "C": "SM_G_Carton1/tex/T_SM_G_Carton1_C.png",
+    "N": "SM_G_Carton1/tex/T_SM_G_Carton1_N.png",
+    "R": "SM_G_Carton1/tex/T_SM_G_Carton1_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_G_Carton1_Brk0",
+     "file": "SM_G_Carton1_Brk0.fbx",
+     "triangles": 108,
+     "bbox_min_m": [
+      -0.25,
+      -0.45,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.25,
+      0.0,
+      0.396
+     ],
+     "materials": [
+      "Hero_SM_G_Carton1",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_G_Carton1_Brk1",
+     "file": "SM_G_Carton1_Brk1.fbx",
+     "triangles": 240,
+     "bbox_min_m": [
+      -0.25,
+      -0.449,
+      0.3904
+     ],
+     "bbox_max_m": [
+      0.25,
+      -0.001,
+      0.4
+     ],
+     "materials": [
+      "Hero_SM_G_Carton1",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_G_Carton1_Brk2",
+     "file": "SM_G_Carton1_Brk2.fbx",
+     "triangles": 312,
+     "bbox_min_m": [
+      -0.2506,
+      -0.4511,
+      0.162
+     ],
+     "bbox_max_m": [
+      0.2506,
+      -0.201,
+      0.4006
+     ],
+     "materials": [
+      "Hero_SM_G_Carton1",
+      "Break"
+     ]
+    }
+   ],
+   "note": "cardboard box 0.50 x 0.45 x 0.40 m, taped shut, arrows and a shipping label (the first step of the ants' staircase)",
+   "kept_slots": [],
+   "triangles": 660,
+   "bbox_min_m": [
+    -0.2506,
+    -0.4511,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.2506,
+    0.0,
+    0.4006
+   ],
+   "materials": [
+    "Hero_SM_G_Carton1"
+   ],
+   "lod_triangles": [
+    660,
+    230,
+    78
+   ],
+   "ucx": 1,
+   "room": "loggia",
+   "ru": "Коробка картонная (нижняя)",
+   "size_uu": [
+    952,
+    857,
+    761
+   ]
+  },
+  {
+   "name": "SM_G_Carton2",
+   "file": "SM_G_Carton2.fbx",
+   "set": "hero_loggia",
+   "break_class": "paper",
+   "textures": {
+    "C": "SM_G_Carton2/tex/T_SM_G_Carton2_C.png",
+    "N": "SM_G_Carton2/tex/T_SM_G_Carton2_N.png",
+    "R": "SM_G_Carton2/tex/T_SM_G_Carton2_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_G_Carton2_Brk0",
+     "file": "SM_G_Carton2_Brk0.fbx",
+     "triangles": 108,
+     "bbox_min_m": [
+      -0.2,
+      -0.4,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.2,
+      0.0,
+      0.396
+     ],
+     "materials": [
+      "Hero_SM_G_Carton2",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_G_Carton2_Brk1",
+     "file": "SM_G_Carton2_Brk1.fbx",
+     "triangles": 240,
+     "bbox_min_m": [
+      -0.2,
+      -0.399,
+      0.3904
+     ],
+     "bbox_max_m": [
+      0.2,
+      -0.001,
+      0.4
+     ],
+     "materials": [
+      "Hero_SM_G_Carton2",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_G_Carton2_Brk2",
+     "file": "SM_G_Carton2_Brk2.fbx",
+     "triangles": 816,
+     "bbox_min_m": [
+      -0.2057,
+      -0.4057,
+      0.004
+     ],
+     "bbox_max_m": [
+      0.2057,
+      0.0007,
+      0.4142
+     ],
+     "materials": [
+      "Hero_SM_G_Carton2",
+      "Break"
+     ]
+    }
+   ],
+   "note": "cardboard box 0.40 x 0.40 x 0.40 m, taped and tied with twine, a «fragile» glass (the second step)",
+   "kept_slots": [],
+   "triangles": 1164,
+   "bbox_min_m": [
+    -0.2057,
+    -0.4057,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.2057,
+    0.0007,
+    0.4142
+   ],
+   "materials": [
+    "Hero_SM_G_Carton2"
+   ],
+   "lod_triangles": [
+    1164,
+    407,
+    139
+   ],
+   "ucx": 1,
+   "room": "loggia",
+   "ru": "Коробка картонная (средняя)",
+   "size_uu": [
+    782,
+    772,
+    787
+   ]
+  },
+  {
+   "name": "SM_G_Carton3",
+   "file": "SM_G_Carton3.fbx",
+   "set": "hero_loggia",
+   "break_class": "paper",
+   "textures": {
+    "C": "SM_G_Carton3/tex/T_SM_G_Carton3_C.png",
+    "N": "SM_G_Carton3/tex/T_SM_G_Carton3_N.png",
+    "R": "SM_G_Carton3/tex/T_SM_G_Carton3_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_G_Carton3_Brk0",
+     "file": "SM_G_Carton3_Brk0.fbx",
+     "triangles": 108,
+     "bbox_min_m": [
+      -0.2,
+      -0.35,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.2,
+      0.0,
+      0.396
+     ],
+     "materials": [
+      "Hero_SM_G_Carton3",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_G_Carton3_Brk1",
+     "file": "SM_G_Carton3_Brk1.fbx",
+     "triangles": 240,
+     "bbox_min_m": [
+      -0.2,
+      -0.349,
+      0.3904
+     ],
+     "bbox_max_m": [
+      0.2,
+      -0.001,
+      0.4
+     ],
+     "materials": [
+      "Hero_SM_G_Carton3",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_G_Carton3_Brk2",
+     "file": "SM_G_Carton3_Brk2.fbx",
+     "triangles": 456,
+     "bbox_min_m": [
+      -0.2006,
+      -0.3527,
+      0.1838
+     ],
+     "bbox_max_m": [
+      0.2006,
+      -0.13,
+      0.4006
+     ],
+     "materials": [
+      "Hero_SM_G_Carton3",
+      "Break"
+     ]
+    }
+   ],
+   "note": "cardboard box 0.40 x 0.35 x 0.40 m, taped, hand holes, a stamp (the third step, level with the shelf)",
+   "kept_slots": [],
+   "triangles": 804,
+   "bbox_min_m": [
+    -0.2006,
+    -0.3527,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.2006,
+    0.0,
+    0.4006
+   ],
+   "materials": [
+    "Hero_SM_G_Carton3"
+   ],
+   "lod_triangles": [
+    804,
+    280,
+    96
+   ],
+   "ucx": 1,
+   "room": "loggia",
+   "ru": "Коробка картонная (верхняя)",
+   "size_uu": [
+    762,
+    670,
+    761
+   ]
+  },
+  {
+   "name": "SM_G_DryRack",
+   "file": "SM_G_DryRack.fbx",
+   "set": "hero_loggia",
+   "break_class": "metal",
+   "textures": {
+    "C": "SM_G_DryRack/tex/T_SM_G_DryRack_C.png",
+    "N": "SM_G_DryRack/tex/T_SM_G_DryRack_N.png",
+    "R": "SM_G_DryRack/tex/T_SM_G_DryRack_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_G_DryRack_Brk0",
+     "file": "SM_G_DryRack_Brk0.fbx",
+     "triangles": 1760,
+     "bbox_min_m": [
+      -0.826,
+      -0.034,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.826,
+      0.034,
+      2.6
+     ],
+     "materials": [
+      "Hero_SM_G_DryRack",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_G_DryRack_Brk1",
+     "file": "SM_G_DryRack_Brk1.fbx",
+     "triangles": 1204,
+     "bbox_min_m": [
+      -0.832,
+      -0.038,
+      1.38
+     ],
+     "bbox_max_m": [
+      0.832,
+      0.022,
+      1.42
+     ],
+     "materials": [
+      "Hero_SM_G_DryRack",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_G_DryRack_Brk2",
+     "file": "SM_G_DryRack_Brk2.fbx",
+     "triangles": 7372,
+     "bbox_min_m": [
+      -0.6071,
+      -0.0627,
+      1.1423
+     ],
+     "bbox_max_m": [
+      0.3562,
+      0.0627,
+      1.4535
+     ],
+     "materials": [
+      "Hero_SM_G_DryRack",
+      "Break"
+     ]
+    }
+   ],
+   "note": "drying rack: two telescopic poles sprung between floor and ceiling, a steel rail in clamps 1.40 m up, wooden pegs and a peg bag",
+   "kept_slots": [],
+   "triangles": 10336,
+   "bbox_min_m": [
+    -0.832,
+    -0.0627,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.832,
+    0.0627,
+    2.6
+   ],
+   "materials": [
+    "Hero_SM_G_DryRack"
+   ],
+   "lod_triangles": [
+    10336,
+    3616,
+    1239
+   ],
+   "ucx": 6,
+   "room": "loggia",
+   "ru": "Сушилка-распорка",
+   "children": [
+    "SM_G_Sheet"
+   ],
+   "size_uu": [
+    3162,
+    238,
+    4940
+   ]
+  },
+  {
+   "name": "SM_G_Sack",
+   "file": "SM_G_Sack.fbx",
+   "set": "hero_loggia",
+   "break_class": "cloth",
+   "textures": {
+    "C": "SM_G_Sack/tex/T_SM_G_Sack_C.png",
+    "N": "SM_G_Sack/tex/T_SM_G_Sack_N.png",
+    "R": "SM_G_Sack/tex/T_SM_G_Sack_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_G_Sack_Brk0",
+     "file": "SM_G_Sack_Brk0.fbx",
+     "triangles": 4200,
+     "bbox_min_m": [
+      -0.2376,
+      -0.2427,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.2771,
+      0.2425,
+      0.3387
+     ],
+     "materials": [
+      "Hero_SM_G_Sack",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_G_Sack_Brk1",
+     "file": "SM_G_Sack_Brk1.fbx",
+     "triangles": 5112,
+     "bbox_min_m": [
+      -0.178,
+      -0.162,
+      0.2548
+     ],
+     "bbox_max_m": [
+      0.202,
+      0.1826,
+      0.352
+     ],
+     "materials": [
+      "Hero_SM_G_Sack",
+      "Break"
+     ]
+    }
+   ],
+   "note": "burlap sack of potatoes, the mouth rolled down, a stitched seam and two blue stripes (the ants climb it; the heavy food lies on the heap)",
+   "kept_slots": [],
+   "triangles": 9312,
+   "bbox_min_m": [
+    -0.2376,
+    -0.2427,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.2771,
+    0.2425,
+    0.352
+   ],
+   "materials": [
+    "Hero_SM_G_Sack"
+   ],
+   "lod_triangles": [
+    9312,
+    3259,
+    1116
+   ],
+   "ucx": 2,
+   "room": "loggia",
+   "ru": "Мешок картошки",
+   "size_uu": [
+    978,
+    922,
+    669
+   ]
+  },
+  {
+   "name": "SM_G_Sheet",
+   "file": "SM_G_Sheet.fbx",
+   "set": "hero_loggia",
+   "break_class": "cloth",
+   "tiling": true,
+   "textures": {
+    "C": "SM_G_Sheet/tex/T_SM_G_Sheet_C.png",
+    "N": "SM_G_Sheet/tex/T_SM_G_Sheet_N.png",
+    "R": "SM_G_Sheet/tex/T_SM_G_Sheet_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [],
+   "note": "striped cotton sheet pegged to the rail, down to the floor: a seamless 300 uu weave (AntCloth tiles it and simulates it; the ants climb its unseen proxy)",
+   "kept_slots": [],
+   "triangles": 2480,
+   "bbox_min_m": [
+    -0.2002,
+    -0.0362,
+    0.014
+   ],
+   "bbox_max_m": [
+    0.4041,
+    -0.0078,
+    1.4
+   ],
+   "materials": [
+    "Hero_SM_G_Sheet"
+   ],
+   "lod_triangles": [
+    2480,
+    992,
+    372
+   ],
+   "ucx": 1,
+   "room": "loggia",
+   "ru": "Простыня на сушилке (до пола)",
+   "attach": {
+    "parent": "SM_G_DryRack",
+    "at_m": [
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "move": "rest"
+   },
+   "size_uu": [
+    1148,
+    54,
+    2633
+   ]
+  },
+  {
+   "name": "SM_G_Shelf",
+   "file": "SM_G_Shelf.fbx",
+   "set": "hero_loggia",
+   "break_class": "wood",
+   "textures": {
+    "C": "SM_G_Shelf/tex/T_SM_G_Shelf_C.png",
+    "N": "SM_G_Shelf/tex/T_SM_G_Shelf_N.png",
+    "R": "SM_G_Shelf/tex/T_SM_G_Shelf_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_G_Shelf_Brk0",
+     "file": "SM_G_Shelf_Brk0.fbx",
+     "triangles": 418,
+     "bbox_min_m": [
+      0.0273,
+      -0.42,
+      1.18
+     ],
+     "bbox_max_m": [
+      0.25,
+      0.0,
+      1.2
+     ],
+     "materials": [
+      "Hero_SM_G_Shelf",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_G_Shelf_Brk1",
+     "file": "SM_G_Shelf_Brk1.fbx",
+     "triangles": 896,
+     "bbox_min_m": [
+      -0.185,
+      -0.32,
+      0.93
+     ],
+     "bbox_max_m": [
+      0.185,
+      0.0,
+      1.18
+     ],
+     "materials": [
+      "Hero_SM_G_Shelf",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_G_Shelf_Brk2",
+     "file": "SM_G_Shelf_Brk2.fbx",
+     "triangles": 2348,
+     "bbox_min_m": [
+      -0.0552,
+      -0.3872,
+      0.9888
+     ],
+     "bbox_max_m": [
+      0.0712,
+      -0.3548,
+      1.1801
+     ],
+     "materials": [
+      "Hero_SM_G_Shelf",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_G_Shelf_Brk3",
+     "file": "SM_G_Shelf_Brk3.fbx",
+     "triangles": 418,
+     "bbox_min_m": [
+      -0.25,
+      -0.42,
+      1.18
+     ],
+     "bbox_max_m": [
+      0.0762,
+      0.0,
+      1.2
+     ],
+     "materials": [
+      "Hero_SM_G_Shelf",
+      "Break"
+     ]
+    }
+   ],
+   "note": "beech shelf on two braced black steel brackets, a hook with a coil of clothesline under it",
+   "kept_slots": [],
+   "triangles": 3432,
+   "bbox_min_m": [
+    -0.25,
+    -0.42,
+    0.93
+   ],
+   "bbox_max_m": [
+    0.25,
+    0.0,
+    1.2
+   ],
+   "materials": [
+    "Hero_SM_G_Shelf"
+   ],
+   "lod_triangles": [
+    3432,
+    1200,
+    410
+   ],
+   "ucx": 1,
+   "room": "loggia",
+   "ru": "Полка на лоджии",
+   "size_uu": [
+    950,
+    798,
+    513
+   ]
+  },
+  {
+   "name": "SM_G_Threshold",
+   "file": "SM_G_Threshold.fbx",
+   "set": "hero_loggia",
+   "break_class": "wood",
+   "textures": {
+    "C": "SM_G_Threshold/tex/T_SM_G_Threshold_C.png",
+    "N": "SM_G_Threshold/tex/T_SM_G_Threshold_N.png",
+    "R": "SM_G_Threshold/tex/T_SM_G_Threshold_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_G_Threshold_Brk0",
+     "file": "SM_G_Threshold_Brk0.fbx",
+     "triangles": 164,
+     "bbox_min_m": [
+      -0.4,
+      -0.15,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.4,
+      0.15,
+      0.02
+     ],
+     "materials": [
+      "Hero_SM_G_Threshold",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_G_Threshold_Brk1",
+     "file": "SM_G_Threshold_Brk1.fbx",
+     "triangles": 480,
+     "bbox_min_m": [
+      -0.398,
+      -0.111,
+      0.0194
+     ],
+     "bbox_max_m": [
+      0.398,
+      0.111,
+      0.0226
+     ],
+     "materials": [
+      "Hero_SM_G_Threshold",
+      "Break"
+     ]
+    }
+   ],
+   "note": "balcony door threshold: chamfered oak board, two aluminium strips with ribbed rubber, screws",
+   "kept_slots": [],
+   "triangles": 644,
+   "bbox_min_m": [
+    -0.4,
+    -0.15,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.4,
+    0.15,
+    0.0226
+   ],
+   "materials": [
+    "Hero_SM_G_Threshold"
+   ],
+   "lod_triangles": [
+    644,
+    224,
+    76
+   ],
+   "ucx": 1,
+   "room": "loggia",
+   "ru": "Порог балконной двери",
+   "size_uu": [
+    1520,
+    570,
+    43
+   ]
+  }
+ ]
+}

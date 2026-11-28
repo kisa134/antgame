@@ -1,0 +1,104 @@
+{
+ "name": "SM_G_DryRack",
+ "file": "SM_G_DryRack.fbx",
+ "set": "hero_loggia",
+ "break_class": "metal",
+ "textures": {
+  "C": "SM_G_DryRack/tex/T_SM_G_DryRack_C.png",
+  "N": "SM_G_DryRack/tex/T_SM_G_DryRack_N.png",
+  "R": "SM_G_DryRack/tex/T_SM_G_DryRack_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_G_DryRack_Brk0",
+   "file": "SM_G_DryRack_Brk0.fbx",
+   "triangles": 1760,
+   "bbox_min_m": [
+    -0.826,
+    -0.034,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.826,
+    0.034,
+    2.6
+   ],
+   "materials": [
+    "Hero_SM_G_DryRack",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_G_DryRack_Brk1",
+   "file": "SM_G_DryRack_Brk1.fbx",
+   "triangles": 1204,
+   "bbox_min_m": [
+    -0.832,
+    -0.038,
+    1.38
+   ],
+   "bbox_max_m": [
+    0.832,
+    0.022,
+    1.42
+   ],
+   "materials": [
+    "Hero_SM_G_DryRack",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_G_DryRack_Brk2",
+   "file": "SM_G_DryRack_Brk2.fbx",
+   "triangles": 7372,
+   "bbox_min_m": [
+    -0.6071,
+    -0.0627,
+    1.1423
+   ],
+   "bbox_max_m": [
+    0.3562,
+    0.0627,
+    1.4535
+   ],
+   "materials": [
+    "Hero_SM_G_DryRack",
+    "Break"
+   ]
+  }
+ ],
+ "note": "drying rack: two telescopic poles sprung between floor and ceiling, a steel rail in clamps 1.40 m up, wooden pegs and a peg bag",
+ "kept_slots": [],
+ "triangles": 10336,
+ "bbox_min_m": [
+  -0.832,
+  -0.0627,
+  0.0
+ ],
+ "bbox_max_m": [
+  0.832,
+  0.0627,
+  2.6
+ ],
+ "materials": [
+  "Hero_SM_G_DryRack"
+ ],
+ "lod_triangles": [
+  10336,
+  3616,
+  1239
+ ],
+ "ucx": 6,
+ "room": "loggia",
+ "ru": "Сушилка-распорка",
+ "children": [
+  "SM_G_Sheet"
+ ],
+ "size_uu": [
+  3162,
+  238,
+  4940
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "name": "SM_G_Carton3",
+ "file": "SM_G_Carton3.fbx",
+ "set": "hero_loggia",
+ "break_class": "paper",
+ "textures": {
+  "C": "SM_G_Carton3/tex/T_SM_G_Carton3_C.png",
+  "N": "SM_G_Carton3/tex/T_SM_G_Carton3_N.png",
+  "R": "SM_G_Carton3/tex/T_SM_G_Carton3_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_G_Carton3_Brk0",
+   "file": "SM_G_Carton3_Brk0.fbx",
+   "triangles": 108,
+   "bbox_min_m": [
+    -0.2,
+    -0.35,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.2,
+    0.0,
+    0.396
+   ],
+   "materials": [
+    "Hero_SM_G_Carton3",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_G_Carton3_Brk1",
+   "file": "SM_G_Carton3_Brk1.fbx",
+   "triangles": 240,
+   "bbox_min_m": [
+    -0.2,
+    -0.349,
+    0.3904
+   ],
+   "bbox_max_m": [
+    0.2,
+    -0.001,
+    0.4
+   ],
+   "materials": [
+    "Hero_SM_G_Carton3",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_G_Carton3_Brk2",
+   "file": "SM_G_Carton3_Brk2.fbx",
+   "triangles": 456,
+   "bbox_min_m": [
+    -0.2006,
+    -0.3527,
+    0.1838
+   ],
+   "bbox_max_m": [
+    0.2006,
+    -0.13,
+    0.4006
+   ],
+   "materials": [
+    "Hero_SM_G_Carton3",
+    "Break"
+   ]
+  }
+ ],
+ "note": "cardboard box 0.40 x 0.35 x 0.40 m, taped, hand holes, a stamp (the third step, level with the shelf)",
+ "kept_slots": [],
+ "triangles": 804,
+ "bbox_min_m": [
+  -0.2006,
+  -0.3527,
+  0.0
+ ],
+ "bbox_max_m": [
+  0.2006,
+  0.0,
+  0.4006
+ ],
+ "materials": [
+  "Hero_SM_G_Carton3"
+ ],
+ "lod_triangles": [
+  804,
+  280,
+  96
+ ],
+ "ucx": 1,
+ "room": "loggia",
+ "ru": "Коробка картонная (верхняя)",
+ "size_uu": [
+  762,
+  670,
+  761
+ ]
+}

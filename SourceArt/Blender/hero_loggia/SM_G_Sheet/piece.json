@@ -1,0 +1,55 @@
+{
+ "name": "SM_G_Sheet",
+ "file": "SM_G_Sheet.fbx",
+ "set": "hero_loggia",
+ "break_class": "cloth",
+ "tiling": true,
+ "textures": {
+  "C": "SM_G_Sheet/tex/T_SM_G_Sheet_C.png",
+  "N": "SM_G_Sheet/tex/T_SM_G_Sheet_N.png",
+  "R": "SM_G_Sheet/tex/T_SM_G_Sheet_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [],
+ "note": "striped cotton sheet pegged to the rail, down to the floor: a seamless 300 uu weave (AntCloth tiles it and simulates it; the ants climb its unseen proxy)",
+ "kept_slots": [],
+ "triangles": 2480,
+ "bbox_min_m": [
+  -0.2002,
+  -0.0362,
+  0.014
+ ],
+ "bbox_max_m": [
+  0.4041,
+  -0.0078,
+  1.4
+ ],
+ "materials": [
+  "Hero_SM_G_Sheet"
+ ],
+ "lod_triangles": [
+  2480,
+  992,
+  372
+ ],
+ "ucx": 1,
+ "room": "loggia",
+ "ru": "Простыня на сушилке (до пола)",
+ "attach": {
+  "parent": "SM_G_DryRack",
+  "at_m": [
+   [
+    0,
+    0,
+    0
+   ]
+  ],
+  "move": "rest"
+ },
+ "size_uu": [
+  1148,
+  54,
+  2633
+ ]
+}

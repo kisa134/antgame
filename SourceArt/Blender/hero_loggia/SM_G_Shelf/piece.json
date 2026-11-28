@@ -1,0 +1,120 @@
+{
+ "name": "SM_G_Shelf",
+ "file": "SM_G_Shelf.fbx",
+ "set": "hero_loggia",
+ "break_class": "wood",
+ "textures": {
+  "C": "SM_G_Shelf/tex/T_SM_G_Shelf_C.png",
+  "N": "SM_G_Shelf/tex/T_SM_G_Shelf_N.png",
+  "R": "SM_G_Shelf/tex/T_SM_G_Shelf_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_G_Shelf_Brk0",
+   "file": "SM_G_Shelf_Brk0.fbx",
+   "triangles": 418,
+   "bbox_min_m": [
+    0.0273,
+    -0.42,
+    1.18
+   ],
+   "bbox_max_m": [
+    0.25,
+    0.0,
+    1.2
+   ],
+   "materials": [
+    "Hero_SM_G_Shelf",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_G_Shelf_Brk1",
+   "file": "SM_G_Shelf_Brk1.fbx",
+   "triangles": 896,
+   "bbox_min_m": [
+    -0.185,
+    -0.32,
+    0.93
+   ],
+   "bbox_max_m": [
+    0.185,
+    0.0,
+    1.18
+   ],
+   "materials": [
+    "Hero_SM_G_Shelf",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_G_Shelf_Brk2",
+   "file": "SM_G_Shelf_Brk2.fbx",
+   "triangles": 2348,
+   "bbox_min_m": [
+    -0.0552,
+    -0.3872,
+    0.9888
+   ],
+   "bbox_max_m": [
+    0.0712,
+    -0.3548,
+    1.1801
+   ],
+   "materials": [
+    "Hero_SM_G_Shelf",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_G_Shelf_Brk3",
+   "file": "SM_G_Shelf_Brk3.fbx",
+   "triangles": 418,
+   "bbox_min_m": [
+    -0.25,
+    -0.42,
+    1.18
+   ],
+   "bbox_max_m": [
+    0.0762,
+    0.0,
+    1.2
+   ],
+   "materials": [
+    "Hero_SM_G_Shelf",
+    "Break"
+   ]
+  }
+ ],
+ "note": "beech shelf on two braced black steel brackets, a hook with a coil of clothesline under it",
+ "kept_slots": [],
+ "triangles": 3432,
+ "bbox_min_m": [
+  -0.25,
+  -0.42,
+  0.93
+ ],
+ "bbox_max_m": [
+  0.25,
+  0.0,
+  1.2
+ ],
+ "materials": [
+  "Hero_SM_G_Shelf"
+ ],
+ "lod_triangles": [
+  3432,
+  1200,
+  410
+ ],
+ "ucx": 1,
+ "room": "loggia",
+ "ru": "Полка на лоджии",
+ "size_uu": [
+  950,
+  798,
+  513
+ ]
+}
