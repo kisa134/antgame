@@ -1,0 +1,82 @@
+{
+ "name": "SM_FC_CableDuct",
+ "file": "SM_FC_CableDuct.fbx",
+ "set": "hero_corridor",
+ "break_class": "plastic",
+ "textures": {
+  "C": "SM_FC_CableDuct/tex/T_SM_FC_CableDuct_C.png",
+  "N": "SM_FC_CableDuct/tex/T_SM_FC_CableDuct_N.png",
+  "R": "SM_FC_CableDuct/tex/T_SM_FC_CableDuct_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_FC_CableDuct_Brk0",
+   "file": "SM_FC_CableDuct_Brk0.fbx",
+   "triangles": 552,
+   "bbox_min_m": [
+    -0.0005,
+    -0.0415,
+    2.4185
+   ],
+   "bbox_max_m": [
+    2.96,
+    0.0,
+    2.443
+   ],
+   "materials": [
+    "Hero_SM_FC_CableDuct",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_FC_CableDuct_Brk1",
+   "file": "SM_FC_CableDuct_Brk1.fbx",
+   "triangles": 828,
+   "bbox_min_m": [
+    -0.0326,
+    -0.0776,
+    2.406
+   ],
+   "bbox_max_m": [
+    1.428,
+    0.0,
+    2.5283
+   ],
+   "materials": [
+    "Hero_SM_FC_CableDuct",
+    "Break"
+   ]
+  }
+ ],
+ "note": "white cable trunking under the corridor's ceiling, 2.96 m: couplers, end cap, a tee for the router, cables up into the vent block's hole (the ants' road)",
+ "kept_slots": [],
+ "triangles": 1380,
+ "bbox_min_m": [
+  -0.0326,
+  -0.0776,
+  2.406
+ ],
+ "bbox_max_m": [
+  2.96,
+  0.0,
+  2.5283
+ ],
+ "materials": [
+  "Hero_SM_FC_CableDuct"
+ ],
+ "lod_triangles": [
+  1380,
+  482,
+  165
+ ],
+ "ucx": 1,
+ "room": "corridor",
+ "ru": "Кабель-канал в коридоре",
+ "size_uu": [
+  5686,
+  147,
+  232
+ ]
+}

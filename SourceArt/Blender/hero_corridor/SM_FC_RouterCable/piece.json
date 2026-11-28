@@ -1,0 +1,101 @@
+{
+ "name": "SM_FC_RouterCable",
+ "file": "SM_FC_RouterCable.fbx",
+ "set": "hero_corridor",
+ "break_class": "plastic",
+ "textures": {
+  "C": "SM_FC_RouterCable/tex/T_SM_FC_RouterCable_C.png",
+  "N": "SM_FC_RouterCable/tex/T_SM_FC_RouterCable_N.png",
+  "R": "SM_FC_RouterCable/tex/T_SM_FC_RouterCable_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_FC_RouterCable_Brk0",
+   "file": "SM_FC_RouterCable_Brk0.fbx",
+   "triangles": 2172,
+   "bbox_min_m": [
+    -0.192,
+    -0.0796,
+    -0.0001
+   ],
+   "bbox_max_m": [
+    0.0057,
+    0.0,
+    2.408
+   ],
+   "materials": [
+    "Hero_SM_FC_RouterCable",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_FC_RouterCable_Brk1",
+   "file": "SM_FC_RouterCable_Brk1.fbx",
+   "triangles": 868,
+   "bbox_min_m": [
+    -0.085,
+    -0.0355,
+    0.3
+   ],
+   "bbox_max_m": [
+    0.085,
+    0.0,
+    0.538
+   ],
+   "materials": [
+    "Hero_SM_FC_RouterCable",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_FC_RouterCable_Brk2",
+   "file": "SM_FC_RouterCable_Brk2.fbx",
+   "triangles": 708,
+   "bbox_min_m": [
+    0.01,
+    -0.052,
+    0.085
+   ],
+   "bbox_max_m": [
+    0.094,
+    0.0,
+    0.3003
+   ],
+   "materials": [
+    "Hero_SM_FC_RouterCable",
+    "Break"
+   ]
+  }
+ ],
+ "note": "network cable from the cable channel down the wall in clips to a small router; its adapter in a socket, a spare patch cord down to the floor (the ants climb it)",
+ "kept_slots": [],
+ "triangles": 3748,
+ "bbox_min_m": [
+  -0.192,
+  -0.0796,
+  -0.0001
+ ],
+ "bbox_max_m": [
+  0.094,
+  0.0,
+  2.408
+ ],
+ "materials": [
+  "Hero_SM_FC_RouterCable"
+ ],
+ "lod_triangles": [
+  3748,
+  1310,
+  448
+ ],
+ "ucx": 5,
+ "room": "corridor",
+ "ru": "Кабель роутера с роутером",
+ "size_uu": [
+  543,
+  151,
+  4575
+ ]
+}
