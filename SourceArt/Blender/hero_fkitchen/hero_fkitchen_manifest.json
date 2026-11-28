@@ -1,0 +1,357 @@
+{
+ "note": "Hero art of the flat, fkitchen (Tools/blender/hero_flat.py, KAN-41): LOD0 + UCX in <name>.fbx, _LOD1/_LOD2, _Brk<i> pieces; tex/T_<name>_{C,N,R}.png; 'attach' = where a part sits on its parent and how it moves (metres, the parent's frame, front -Y)",
+ "pieces": [
+  {
+   "name": "SM_FK_HoodCord",
+   "file": "SM_FK_HoodCord.fbx",
+   "set": "hero_fkitchen",
+   "break_class": "plastic",
+   "textures": {
+    "C": "SM_FK_HoodCord/tex/T_SM_FK_HoodCord_C.png",
+    "N": "SM_FK_HoodCord/tex/T_SM_FK_HoodCord_N.png",
+    "R": "SM_FK_HoodCord/tex/T_SM_FK_HoodCord_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_FK_HoodCord_Brk0",
+     "file": "SM_FK_HoodCord_Brk0.fbx",
+     "triangles": 2148,
+     "bbox_min_m": [
+      -0.0299,
+      -0.0493,
+      0.8546
+     ],
+     "bbox_max_m": [
+      0.0762,
+      0.0,
+      2.1902
+     ],
+     "materials": [
+      "Hero_SM_FK_HoodCord",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_FK_HoodCord_Brk1",
+     "file": "SM_FK_HoodCord_Brk1.fbx",
+     "triangles": 548,
+     "bbox_min_m": [
+      -0.05,
+      -0.052,
+      0.95
+     ],
+     "bbox_max_m": [
+      0.069,
+      0.0,
+      2.186
+     ],
+     "materials": [
+      "Hero_SM_FK_HoodCord",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_FK_HoodCord_Brk2",
+     "file": "SM_FK_HoodCord_Brk2.fbx",
+     "triangles": 800,
+     "bbox_min_m": [
+      0.057,
+      -0.0375,
+      2.153
+     ],
+     "bbox_max_m": [
+      0.144,
+      0.0,
+      2.231
+     ],
+     "materials": [
+      "Hero_SM_FK_HoodCord",
+      "Break"
+     ]
+    }
+   ],
+   "note": "the hood's cord: surface socket and plug, a hanging loop of slack, up the wall in nail clips to a junction box over the cabinets (the ants climb it)",
+   "kept_slots": [],
+   "triangles": 3496,
+   "bbox_min_m": [
+    -0.05,
+    -0.052,
+    0.8546
+   ],
+   "bbox_max_m": [
+    0.144,
+    0.0,
+    2.231
+   ],
+   "materials": [
+    "Hero_SM_FK_HoodCord"
+   ],
+   "lod_triangles": [
+    3496,
+    1222,
+    419
+   ],
+   "ucx": 3,
+   "room": "fkitchen",
+   "ru": "Шнур вытяжки с розеткой",
+   "size_uu": [
+    369,
+    99,
+    2615
+   ]
+  },
+  {
+   "name": "SM_FK_KettleCord",
+   "file": "SM_FK_KettleCord.fbx",
+   "set": "hero_fkitchen",
+   "break_class": "plastic",
+   "textures": {
+    "C": "SM_FK_KettleCord/tex/T_SM_FK_KettleCord_C.png",
+    "N": "SM_FK_KettleCord/tex/T_SM_FK_KettleCord_N.png",
+    "R": "SM_FK_KettleCord/tex/T_SM_FK_KettleCord_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_FK_KettleCord_Brk0",
+     "file": "SM_FK_KettleCord_Brk0.fbx",
+     "triangles": 1352,
+     "bbox_min_m": [
+      -0.0548,
+      -0.0648,
+      0.069
+     ],
+     "bbox_max_m": [
+      0.0352,
+      0.3265,
+      0.8603
+     ],
+     "materials": [
+      "Hero_SM_FK_KettleCord",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_FK_KettleCord_Brk1",
+     "file": "SM_FK_KettleCord_Brk1.fbx",
+     "triangles": 2412,
+     "bbox_min_m": [
+      -0.3883,
+      -0.0875,
+      -0.0001
+     ],
+     "bbox_max_m": [
+      0.081,
+      0.0326,
+      0.089
+     ],
+     "materials": [
+      "Hero_SM_FK_KettleCord",
+      "Break"
+     ]
+    }
+   ],
+   "note": "the kettle's cord: over the worktop's edge and down to a white power strip on the floor (the ants climb it to the worktop)",
+   "kept_slots": [],
+   "triangles": 3764,
+   "bbox_min_m": [
+    -0.3883,
+    -0.0875,
+    -0.0001
+   ],
+   "bbox_max_m": [
+    0.081,
+    0.3265,
+    0.8603
+   ],
+   "materials": [
+    "Hero_SM_FK_KettleCord"
+   ],
+   "lod_triangles": [
+    3764,
+    1317,
+    451
+   ],
+   "ucx": 3,
+   "room": "fkitchen",
+   "ru": "Шнур чайника с удлинителем",
+   "size_uu": [
+    892,
+    787,
+    1635
+   ]
+  },
+  {
+   "name": "SM_FK_Oilcloth",
+   "file": "SM_FK_Oilcloth.fbx",
+   "set": "hero_fkitchen",
+   "break_class": "cloth",
+   "textures": {
+    "C": "SM_FK_Oilcloth/tex/T_SM_FK_Oilcloth_C.png",
+    "N": "SM_FK_Oilcloth/tex/T_SM_FK_Oilcloth_N.png",
+    "R": "SM_FK_Oilcloth/tex/T_SM_FK_Oilcloth_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_FK_Oilcloth_Brk0",
+     "file": "SM_FK_Oilcloth_Brk0.fbx",
+     "triangles": 8304,
+     "bbox_min_m": [
+      -0.3016,
+      -0.0269,
+      0.0107
+     ],
+     "bbox_max_m": [
+      0.3016,
+      0.8195,
+      0.7558
+     ],
+     "materials": [
+      "Hero_SM_FK_Oilcloth",
+      "Break"
+     ]
+    }
+   ],
+   "note": "oilcloth runner 0.60 m wide over the kitchen table, its near end down to the floor (the ants climb it): printed PVC, red check, welded edges",
+   "kept_slots": [],
+   "triangles": 8304,
+   "bbox_min_m": [
+    -0.3016,
+    -0.0269,
+    0.0107
+   ],
+   "bbox_max_m": [
+    0.3016,
+    0.8195,
+    0.7558
+   ],
+   "materials": [
+    "Hero_SM_FK_Oilcloth"
+   ],
+   "lod_triangles": [
+    8304,
+    2906,
+    996
+   ],
+   "ucx": 3,
+   "room": "fkitchen",
+   "ru": "Клеёнка на кухонном столе (свисает до пола)",
+   "size_uu": [
+    1146,
+    1608,
+    1416
+   ]
+  },
+  {
+   "name": "SM_FK_SinkWorktop",
+   "file": "SM_FK_SinkWorktop.fbx",
+   "set": "hero_fkitchen",
+   "break_class": "wood",
+   "textures": {
+    "C": "SM_FK_SinkWorktop/tex/T_SM_FK_SinkWorktop_C.png",
+    "N": "SM_FK_SinkWorktop/tex/T_SM_FK_SinkWorktop_N.png",
+    "R": "SM_FK_SinkWorktop/tex/T_SM_FK_SinkWorktop_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_FK_SinkWorktop_Brk0",
+     "file": "SM_FK_SinkWorktop_Brk0.fbx",
+     "triangles": 808,
+     "bbox_min_m": [
+      -0.0574,
+      -0.6,
+      0.8098
+     ],
+     "bbox_max_m": [
+      0.3,
+      0.0,
+      0.853
+     ],
+     "materials": [
+      "Hero_SM_FK_SinkWorktop",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_FK_SinkWorktop_Brk1",
+     "file": "SM_FK_SinkWorktop_Brk1.fbx",
+     "triangles": 216,
+     "bbox_min_m": [
+      -0.296,
+      -0.56,
+      0.792
+     ],
+     "bbox_max_m": [
+      0.296,
+      -0.02,
+      0.81
+     ],
+     "materials": [
+      "Hero_SM_FK_SinkWorktop",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_FK_SinkWorktop_Brk2",
+     "file": "SM_FK_SinkWorktop_Brk2.fbx",
+     "triangles": 808,
+     "bbox_min_m": [
+      -0.3,
+      -0.6,
+      0.8098
+     ],
+     "bbox_max_m": [
+      0.007,
+      0.0,
+      0.853
+     ],
+     "materials": [
+      "Hero_SM_FK_SinkWorktop",
+      "Break"
+     ]
+    }
+   ],
+   "note": "butcher-block worktop round the sink with the bowl's cut-out, silicone bead, drip groove",
+   "kept_slots": [],
+   "textures_owner": {
+    "C": "SM_FK_SinkWorktop/tex_owner/T_SM_FK_SinkWorktop_C.png",
+    "N": "SM_FK_SinkWorktop/tex_owner/T_SM_FK_SinkWorktop_N.png",
+    "R": "SM_FK_SinkWorktop/tex_owner/T_SM_FK_SinkWorktop_R.png"
+   },
+   "triangles": 1332,
+   "bbox_min_m": [
+    -0.3,
+    -0.6,
+    0.792
+   ],
+   "bbox_max_m": [
+    0.3,
+    0.0,
+    0.853
+   ],
+   "materials": [
+    "Hero_SM_FK_SinkWorktop"
+   ],
+   "lod_triangles": [
+    1332,
+    466,
+    158
+   ],
+   "ucx": 4,
+   "room": "fkitchen",
+   "ru": "Столешница вокруг мойки",
+   "size_uu": [
+    1140,
+    1140,
+    116
+   ]
+  }
+ ]
+}

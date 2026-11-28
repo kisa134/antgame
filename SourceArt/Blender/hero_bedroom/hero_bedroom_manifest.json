@@ -2,6 +2,164 @@
  "note": "Hero art of the flat, bedroom (Tools/blender/hero_flat.py, KAN-41): LOD0 + UCX in <name>.fbx, _LOD1/_LOD2, _Brk<i> pieces; tex/T_<name>_{C,N,R}.png; 'attach' = where a part sits on its parent and how it moves (metres, the parent's frame, front -Y)",
  "pieces": [
   {
+   "name": "SM_B_Bear",
+   "file": "SM_B_Bear.fbx",
+   "set": "hero_bedroom",
+   "break_class": "cloth",
+   "textures": {
+    "C": "SM_B_Bear/tex/T_SM_B_Bear_C.png",
+    "N": "SM_B_Bear/tex/T_SM_B_Bear_N.png",
+    "R": "SM_B_Bear/tex/T_SM_B_Bear_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_B_Bear_Brk0",
+     "file": "SM_B_Bear_Brk0.fbx",
+     "triangles": 2756,
+     "bbox_min_m": [
+      -0.086,
+      -0.0803,
+      0.004
+     ],
+     "bbox_max_m": [
+      0.086,
+      0.096,
+      0.2
+     ],
+     "materials": [
+      "Hero_SM_B_Bear",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B_Bear_Brk1",
+     "file": "SM_B_Bear_Brk1.fbx",
+     "triangles": 3408,
+     "bbox_min_m": [
+      -0.077,
+      -0.095,
+      0.158
+     ],
+     "bbox_max_m": [
+      0.077,
+      0.058,
+      0.297
+     ],
+     "materials": [
+      "Hero_SM_B_Bear",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B_Bear_Brk2",
+     "file": "SM_B_Bear_Brk2.fbx",
+     "triangles": 360,
+     "bbox_min_m": [
+      -0.1349,
+      -0.059,
+      0.0699
+     ],
+     "bbox_max_m": [
+      -0.0611,
+      0.015,
+      0.1861
+     ],
+     "materials": [
+      "Hero_SM_B_Bear",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B_Bear_Brk3",
+     "file": "SM_B_Bear_Brk3.fbx",
+     "triangles": 360,
+     "bbox_min_m": [
+      0.0611,
+      -0.059,
+      0.0699
+     ],
+     "bbox_max_m": [
+      0.1349,
+      0.015,
+      0.1861
+     ],
+     "materials": [
+      "Hero_SM_B_Bear",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B_Bear_Brk4",
+     "file": "SM_B_Bear_Brk4.fbx",
+     "triangles": 436,
+     "bbox_min_m": [
+      -0.1045,
+      -0.1657,
+      0.003
+     ],
+     "bbox_max_m": [
+      -0.0225,
+      -0.0201,
+      0.077
+     ],
+     "materials": [
+      "Hero_SM_B_Bear",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B_Bear_Brk5",
+     "file": "SM_B_Bear_Brk5.fbx",
+     "triangles": 436,
+     "bbox_min_m": [
+      0.0225,
+      -0.1657,
+      0.003
+     ],
+     "bbox_max_m": [
+      0.1045,
+      -0.0201,
+      0.077
+     ],
+     "materials": [
+      "Hero_SM_B_Bear",
+      "Break"
+     ]
+    }
+   ],
+   "note": "sitting plush teddy bear 0.30 m: felt muzzle and soles, glass eyes, satin bow, belly seam and patch (the ants climb it)",
+   "kept_slots": [],
+   "triangles": 7756,
+   "bbox_min_m": [
+    -0.1349,
+    -0.1657,
+    0.003
+   ],
+   "bbox_max_m": [
+    0.1349,
+    0.096,
+    0.297
+   ],
+   "materials": [
+    "Hero_SM_B_Bear"
+   ],
+   "lod_triangles": [
+    7756,
+    2714,
+    929
+   ],
+   "ucx": 3,
+   "room": "bedroom",
+   "ru": "Плюшевый мишка",
+   "size_uu": [
+    513,
+    497,
+    559
+   ]
+  },
+  {
    "name": "SM_B_Bed",
    "file": "SM_B_Bed.fbx",
    "set": "hero_bedroom",
@@ -142,6 +300,164 @@
     3047,
     3838,
     2090
+   ]
+  },
+  {
+   "name": "SM_B_Blocks",
+   "file": "SM_B_Blocks.fbx",
+   "set": "hero_bedroom",
+   "break_class": "wood",
+   "textures": {
+    "C": "SM_B_Blocks/tex/T_SM_B_Blocks_C.png",
+    "N": "SM_B_Blocks/tex/T_SM_B_Blocks_N.png",
+    "R": "SM_B_Blocks/tex/T_SM_B_Blocks_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_B_Blocks_Brk0",
+     "file": "SM_B_Blocks_Brk0.fbx",
+     "triangles": 1760,
+     "bbox_min_m": [
+      -0.0545,
+      -0.1052,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.0526,
+      0.003,
+      0.1333
+     ],
+     "materials": [
+      "Hero_SM_B_Blocks",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B_Blocks_Brk1",
+     "file": "SM_B_Blocks_Brk1.fbx",
+     "triangles": 1760,
+     "bbox_min_m": [
+      -0.0498,
+      -0.2026,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.0577,
+      -0.0965,
+      0.1333
+     ],
+     "materials": [
+      "Hero_SM_B_Blocks",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B_Blocks_Brk2",
+     "file": "SM_B_Blocks_Brk2.fbx",
+     "triangles": 1760,
+     "bbox_min_m": [
+      -0.0538,
+      -0.2056,
+      0.1333
+     ],
+     "bbox_max_m": [
+      0.0547,
+      -0.0965,
+      0.2666
+     ],
+     "materials": [
+      "Hero_SM_B_Blocks",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B_Blocks_Brk3",
+     "file": "SM_B_Blocks_Brk3.fbx",
+     "triangles": 1760,
+     "bbox_min_m": [
+      -0.0537,
+      -0.3013,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.0536,
+      -0.1953,
+      0.1333
+     ],
+     "materials": [
+      "Hero_SM_B_Blocks",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B_Blocks_Brk4",
+     "file": "SM_B_Blocks_Brk4.fbx",
+     "triangles": 1760,
+     "bbox_min_m": [
+      -0.0524,
+      -0.3054,
+      0.1333
+     ],
+     "bbox_max_m": [
+      0.0578,
+      -0.195,
+      0.2666
+     ],
+     "materials": [
+      "Hero_SM_B_Blocks",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B_Blocks_Brk5",
+     "file": "SM_B_Blocks_Brk5.fbx",
+     "triangles": 1760,
+     "bbox_min_m": [
+      -0.0578,
+      -0.3036,
+      0.2666
+     ],
+     "bbox_max_m": [
+      0.0525,
+      -0.1937,
+      0.3999
+     ],
+     "materials": [
+      "Hero_SM_B_Blocks",
+      "Break"
+     ]
+    }
+   ],
+   "note": "six painted beech building blocks stacked one, two and three high: a staircase 0.13 / 0.27 / 0.40 m (the ants' way up to the toy box)",
+   "kept_slots": [],
+   "triangles": 10560,
+   "bbox_min_m": [
+    -0.0578,
+    -0.3054,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.0578,
+    0.003,
+    0.3999
+   ],
+   "materials": [
+    "Hero_SM_B_Blocks"
+   ],
+   "lod_triangles": [
+    10560,
+    3696,
+    1266
+   ],
+   "ucx": 3,
+   "room": "bedroom",
+   "ru": "Кубики (лесенка к ящику с игрушками)",
+   "size_uu": [
+    220,
+    586,
+    760
    ]
   },
   {
@@ -1332,6 +1648,126 @@
     1134,
     122,
     3941
+   ]
+  },
+  {
+   "name": "SM_B_WindowSill",
+   "file": "SM_B_WindowSill.fbx",
+   "set": "hero_bedroom",
+   "break_class": "wood",
+   "textures": {
+    "C": "SM_B_WindowSill/tex/T_SM_B_WindowSill_C.png",
+    "N": "SM_B_WindowSill/tex/T_SM_B_WindowSill_N.png",
+    "R": "SM_B_WindowSill/tex/T_SM_B_WindowSill_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_B_WindowSill_Brk0",
+     "file": "SM_B_WindowSill_Brk0.fbx",
+     "triangles": 392,
+     "bbox_min_m": [
+      -0.6,
+      -0.2,
+      -0.0002
+     ],
+     "bbox_max_m": [
+      0.6,
+      0.0,
+      0.03
+     ],
+     "materials": [
+      "Hero_SM_B_WindowSill",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B_WindowSill_Brk1",
+     "file": "SM_B_WindowSill_Brk1.fbx",
+     "triangles": 380,
+     "bbox_min_m": [
+      -0.434,
+      -0.16,
+      -0.13
+     ],
+     "bbox_max_m": [
+      -0.406,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "Hero_SM_B_WindowSill",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B_WindowSill_Brk2",
+     "file": "SM_B_WindowSill_Brk2.fbx",
+     "triangles": 380,
+     "bbox_min_m": [
+      0.406,
+      -0.16,
+      -0.13
+     ],
+     "bbox_max_m": [
+      0.434,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "Hero_SM_B_WindowSill",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B_WindowSill_Brk3",
+     "file": "SM_B_WindowSill_Brk3.fbx",
+     "triangles": 240,
+     "bbox_min_m": [
+      -0.425,
+      -0.135,
+      0.0302
+     ],
+     "bbox_max_m": [
+      -0.335,
+      -0.045,
+      0.0304
+     ],
+     "materials": [
+      "Hero_SM_B_WindowSill",
+      "Break"
+     ]
+    }
+   ],
+   "note": "bedroom window sill 1.20 x 0.20 m: oak board with nosing and drip groove on two black steel brackets",
+   "kept_slots": [],
+   "triangles": 1312,
+   "bbox_min_m": [
+    -0.6,
+    -0.2,
+    -0.13
+   ],
+   "bbox_max_m": [
+    0.6,
+    0.0,
+    0.0304
+   ],
+   "materials": [
+    "Hero_SM_B_WindowSill"
+   ],
+   "lod_triangles": [
+    1312,
+    458,
+    156
+   ],
+   "ucx": 1,
+   "room": "bedroom",
+   "ru": "Подоконник спальни",
+   "size_uu": [
+    2280,
+    380,
+    305
    ]
   }
  ]

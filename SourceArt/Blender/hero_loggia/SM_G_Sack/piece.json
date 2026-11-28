@@ -1,0 +1,82 @@
+{
+ "name": "SM_G_Sack",
+ "file": "SM_G_Sack.fbx",
+ "set": "hero_loggia",
+ "break_class": "cloth",
+ "textures": {
+  "C": "SM_G_Sack/tex/T_SM_G_Sack_C.png",
+  "N": "SM_G_Sack/tex/T_SM_G_Sack_N.png",
+  "R": "SM_G_Sack/tex/T_SM_G_Sack_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_G_Sack_Brk0",
+   "file": "SM_G_Sack_Brk0.fbx",
+   "triangles": 4200,
+   "bbox_min_m": [
+    -0.2376,
+    -0.2427,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.2771,
+    0.2425,
+    0.3387
+   ],
+   "materials": [
+    "Hero_SM_G_Sack",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_G_Sack_Brk1",
+   "file": "SM_G_Sack_Brk1.fbx",
+   "triangles": 5112,
+   "bbox_min_m": [
+    -0.178,
+    -0.162,
+    0.2548
+   ],
+   "bbox_max_m": [
+    0.202,
+    0.1826,
+    0.352
+   ],
+   "materials": [
+    "Hero_SM_G_Sack",
+    "Break"
+   ]
+  }
+ ],
+ "note": "burlap sack of potatoes, the mouth rolled down, a stitched seam and two blue stripes (the ants climb it; the heavy food lies on the heap)",
+ "kept_slots": [],
+ "triangles": 9312,
+ "bbox_min_m": [
+  -0.2376,
+  -0.2427,
+  0.0
+ ],
+ "bbox_max_m": [
+  0.2771,
+  0.2425,
+  0.352
+ ],
+ "materials": [
+  "Hero_SM_G_Sack"
+ ],
+ "lod_triangles": [
+  9312,
+  3259,
+  1116
+ ],
+ "ucx": 2,
+ "room": "loggia",
+ "ru": "Мешок картошки",
+ "size_uu": [
+  978,
+  922,
+  669
+ ]
+}

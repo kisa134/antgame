@@ -295,7 +295,7 @@ if "hero_kitchen" in only:
     # SourceArt/Blender/hero_kitchen -> /Game/Hero/<Name>, the old model stays (-AntHeroArt=0)
     import_hero([n for n in os.environ.get("ANT_HERO_NAMES", "").replace("+", ",").split(",") if n and n != "all"] or None,
                 os.path.join(PROJ, "SourceArt", "Blender", "hero_kitchen"), "hero_kitchen_manifest.json", hero_dir_new)
-for flat_set in ("hero_bedroom", "hero_bath", "hero_hall"):
+for flat_set in ("hero_bedroom", "hero_bath", "hero_hall", "hero_fkitchen", "hero_fliving", "hero_corridor", "hero_loggia"):   # (the last four: KAN-41 pass 2, hero_flat_more.py)
     if flat_set in only:
         # the rooms of the new flat (hero_flat.py, KAN-41): SourceArt/Blender/hero_<room> -> /Game/Hero/<Name>; what opens
         # (doors, drawers, lids) is a piece of its own, its place on the parent is in the manifest ("attach")

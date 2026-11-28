@@ -1,0 +1,101 @@
+{
+ "name": "SM_FK_HoodCord",
+ "file": "SM_FK_HoodCord.fbx",
+ "set": "hero_fkitchen",
+ "break_class": "plastic",
+ "textures": {
+  "C": "SM_FK_HoodCord/tex/T_SM_FK_HoodCord_C.png",
+  "N": "SM_FK_HoodCord/tex/T_SM_FK_HoodCord_N.png",
+  "R": "SM_FK_HoodCord/tex/T_SM_FK_HoodCord_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_FK_HoodCord_Brk0",
+   "file": "SM_FK_HoodCord_Brk0.fbx",
+   "triangles": 2148,
+   "bbox_min_m": [
+    -0.0299,
+    -0.0493,
+    0.8546
+   ],
+   "bbox_max_m": [
+    0.0762,
+    0.0,
+    2.1902
+   ],
+   "materials": [
+    "Hero_SM_FK_HoodCord",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_FK_HoodCord_Brk1",
+   "file": "SM_FK_HoodCord_Brk1.fbx",
+   "triangles": 548,
+   "bbox_min_m": [
+    -0.05,
+    -0.052,
+    0.95
+   ],
+   "bbox_max_m": [
+    0.069,
+    0.0,
+    2.186
+   ],
+   "materials": [
+    "Hero_SM_FK_HoodCord",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_FK_HoodCord_Brk2",
+   "file": "SM_FK_HoodCord_Brk2.fbx",
+   "triangles": 800,
+   "bbox_min_m": [
+    0.057,
+    -0.0375,
+    2.153
+   ],
+   "bbox_max_m": [
+    0.144,
+    0.0,
+    2.231
+   ],
+   "materials": [
+    "Hero_SM_FK_HoodCord",
+    "Break"
+   ]
+  }
+ ],
+ "note": "the hood's cord: surface socket and plug, a hanging loop of slack, up the wall in nail clips to a junction box over the cabinets (the ants climb it)",
+ "kept_slots": [],
+ "triangles": 3496,
+ "bbox_min_m": [
+  -0.05,
+  -0.052,
+  0.8546
+ ],
+ "bbox_max_m": [
+  0.144,
+  0.0,
+  2.231
+ ],
+ "materials": [
+  "Hero_SM_FK_HoodCord"
+ ],
+ "lod_triangles": [
+  3496,
+  1222,
+  419
+ ],
+ "ucx": 3,
+ "room": "fkitchen",
+ "ru": "Шнур вытяжки с розеткой",
+ "size_uu": [
+  369,
+  99,
+  2615
+ ]
+}

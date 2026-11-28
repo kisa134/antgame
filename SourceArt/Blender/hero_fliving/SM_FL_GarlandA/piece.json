@@ -1,0 +1,82 @@
+{
+ "name": "SM_FL_GarlandA",
+ "file": "SM_FL_GarlandA.fbx",
+ "set": "hero_fliving",
+ "break_class": "paper",
+ "textures": {
+  "C": "SM_FL_GarlandA/tex/T_SM_FL_GarlandA_C.png",
+  "N": "SM_FL_GarlandA/tex/T_SM_FL_GarlandA_N.png",
+  "R": "SM_FL_GarlandA/tex/T_SM_FL_GarlandA_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_FL_GarlandA_Brk0",
+   "file": "SM_FL_GarlandA_Brk0.fbx",
+   "triangles": 404,
+   "bbox_min_m": [
+    -0.0366,
+    -0.8985,
+    0.757
+   ],
+   "bbox_max_m": [
+    0.2366,
+    0.0185,
+    2.0026
+   ],
+   "materials": [
+    "Hero_SM_FL_GarlandA",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_FL_GarlandA_Brk1",
+   "file": "SM_FL_GarlandA_Brk1.fbx",
+   "triangles": 252,
+   "bbox_min_m": [
+    0.005,
+    -0.8444,
+    0.6996
+   ],
+   "bbox_max_m": [
+    0.1925,
+    -0.0361,
+    1.9445
+   ],
+   "materials": [
+    "Hero_SM_FL_GarlandA",
+    "Break"
+   ]
+  }
+ ],
+ "note": "birthday bunting from the bookshelf's top down to the festive table: cotton tape, paper pennants in four colours, paper tape at both ends (the ants walk along it)",
+ "kept_slots": [],
+ "triangles": 656,
+ "bbox_min_m": [
+  -0.0366,
+  -0.8985,
+  0.6996
+ ],
+ "bbox_max_m": [
+  0.2366,
+  0.0185,
+  2.0026
+ ],
+ "materials": [
+  "Hero_SM_FL_GarlandA"
+ ],
+ "lod_triangles": [
+  656,
+  228,
+  78
+ ],
+ "ucx": 1,
+ "room": "fliving",
+ "ru": "Гирлянда из флажков: стеллаж — стол",
+ "size_uu": [
+  519,
+  1742,
+  2476
+ ]
+}

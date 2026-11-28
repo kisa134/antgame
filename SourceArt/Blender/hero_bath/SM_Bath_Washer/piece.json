@@ -109,7 +109,7 @@
   {
    "name": "SM_Bath_Washer_Brk5",
    "file": "SM_Bath_Washer_Brk5.fbx",
-   "triangles": 2292,
+   "triangles": 1160,
    "bbox_min_m": [
     -0.25,
     -0.3,
@@ -118,26 +118,7 @@
    "bbox_max_m": [
     0.25,
     0.25,
-    0.635
-   ],
-   "materials": [
-    "Hero_SM_Bath_Washer",
-    "Break"
-   ]
-  },
-  {
-   "name": "SM_Bath_Washer_Brk6",
-   "file": "SM_Bath_Washer_Brk6.fbx",
-   "triangles": 188,
-   "bbox_min_m": [
-    -0.25,
-    -0.25,
-    0.014
-   ],
-   "bbox_max_m": [
-    0.25,
-    0.25,
-    0.3
+    0.644
    ],
    "materials": [
     "Hero_SM_Bath_Washer",
@@ -145,9 +126,9 @@
    ]
   }
  ],
- "note": "front-loading washing machine: enamelled cabinet, laminate top, control strip, kick plate with filter flap, gasket, perforated drum with lifters and a towel, hoses and cord behind",
+ "note": "front-loading washing machine: enamelled cabinet, laminate top, control strip, kick plate with filter flap, gasket, the tub; hoses and cord behind (the drum is SM_Bath_Washer_Drum)",
  "kept_slots": [],
- "triangles": 6136,
+ "triangles": 4816,
  "bbox_min_m": [
   -0.3,
   -0.3345,
@@ -162,15 +143,16 @@
   "Hero_SM_Bath_Washer"
  ],
  "lod_triangles": [
-  6136,
-  2147,
-  736
+  4816,
+  1685,
+  577
  ],
- "ucx": 14,
+ "ucx": 13,
  "room": "bath",
  "ru": "Стиральная машина",
  "children": [
-  "SM_Bath_Washer_Door"
+  "SM_Bath_Washer_Door",
+  "SM_Bath_Washer_Drum"
  ],
  "size_uu": [
   1140,

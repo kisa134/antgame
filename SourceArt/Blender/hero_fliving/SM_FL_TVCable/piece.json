@@ -1,0 +1,82 @@
+{
+ "name": "SM_FL_TVCable",
+ "file": "SM_FL_TVCable.fbx",
+ "set": "hero_fliving",
+ "break_class": "plastic",
+ "textures": {
+  "C": "SM_FL_TVCable/tex/T_SM_FL_TVCable_C.png",
+  "N": "SM_FL_TVCable/tex/T_SM_FL_TVCable_N.png",
+  "R": "SM_FL_TVCable/tex/T_SM_FL_TVCable_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_FL_TVCable_Brk0",
+   "file": "SM_FL_TVCable_Brk0.fbx",
+   "triangles": 3324,
+   "bbox_min_m": [
+    -0.0853,
+    -0.0744,
+    -0.0009
+   ],
+   "bbox_max_m": [
+    0.3822,
+    0.3005,
+    0.5098
+   ],
+   "materials": [
+    "Hero_SM_FL_TVCable",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_FL_TVCable_Brk1",
+   "file": "SM_FL_TVCable_Brk1.fbx",
+   "triangles": 3232,
+   "bbox_min_m": [
+    -0.3434,
+    -0.0975,
+    -0.0001
+   ],
+   "bbox_max_m": [
+    0.173,
+    0.0324,
+    0.089
+   ],
+   "materials": [
+    "Hero_SM_FL_TVCable",
+    "Break"
+   ]
+  }
+ ],
+ "note": "the TV's cables over the front edge of its stand: two mains cords and the aerial cable in velcro ties down to a black power strip (the ants climb them)",
+ "kept_slots": [],
+ "triangles": 6556,
+ "bbox_min_m": [
+  -0.3434,
+  -0.0975,
+  -0.0009
+ ],
+ "bbox_max_m": [
+  0.3822,
+  0.3005,
+  0.5098
+ ],
+ "materials": [
+  "Hero_SM_FL_TVCable"
+ ],
+ "lod_triangles": [
+  6556,
+  2294,
+  785
+ ],
+ "ucx": 3,
+ "room": "fliving",
+ "ru": "Кабели телевизора с удлинителем",
+ "size_uu": [
+  1379,
+  756,
+  970
+ ]
+}

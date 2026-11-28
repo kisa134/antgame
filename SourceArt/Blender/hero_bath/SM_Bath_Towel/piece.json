@@ -14,16 +14,16 @@
   {
    "name": "SM_Bath_Towel_Brk0",
    "file": "SM_Bath_Towel_Brk0.fbx",
-   "triangles": 2146,
+   "triangles": 5952,
    "bbox_min_m": [
-    -0.1612,
-    -0.1414,
-    0.7834
+    -0.1657,
+    -0.1387,
+    0.7831
    ],
    "bbox_max_m": [
-    0.161,
-    -0.0438,
-    1.621
+    0.1637,
+    -0.0023,
+    2.0062
    ],
    "materials": [
     "Hero_SM_Bath_Towel",
@@ -33,15 +33,34 @@
   {
    "name": "SM_Bath_Towel_Brk1",
    "file": "SM_Bath_Towel_Brk1.fbx",
-   "triangles": 1650,
+   "triangles": 936,
    "bbox_min_m": [
-    -0.161,
-    -0.3102,
-    0.0009
+    -0.02,
+    -0.0401,
+    1.925
    ],
    "bbox_max_m": [
-    0.1612,
-    -0.1042,
+    0.02,
+    0.0,
+    2.0
+   ],
+   "materials": [
+    "Hero_SM_Bath_Towel",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_Bath_Towel_Brk2",
+   "file": "SM_Bath_Towel_Brk2.fbx",
+   "triangles": 4820,
+   "bbox_min_m": [
+    -0.1677,
+    -0.3101,
+    0.0051
+   ],
+   "bbox_max_m": [
+    0.1672,
+    -0.1126,
     0.8123
    ],
    "materials": [
@@ -50,30 +69,30 @@
    ]
   }
  ],
- "note": "terry towel over the top rung, down to the floor (the ants climb it)",
+ "note": "terry bath sheet on a chrome hook right under the vent grille (1.99 m), down in front of the towel rail to the floor (the ants climb it to the grille)",
  "kept_slots": [],
- "triangles": 3560,
+ "triangles": 11408,
  "bbox_min_m": [
-  -0.1612,
-  -0.3102,
-  0.0009
+  -0.1677,
+  -0.3101,
+  0.0051
  ],
  "bbox_max_m": [
-  0.1612,
-  -0.0438,
-  1.621
+  0.1672,
+  0.0,
+  2.0062
  ],
  "materials": [
   "Hero_SM_Bath_Towel"
  ],
  "lod_triangles": [
-  3560,
-  1246,
-  426
+  11408,
+  3992,
+  1368
  ],
- "ucx": 2,
+ "ucx": 3,
  "room": "bath",
- "ru": "Полотенце на сушителе (свисает до пола)",
+ "ru": "Полотенце на крючке под решёткой (до пола)",
  "attach": {
   "parent": "SM_Bath_TowelRail",
   "at_m": [
@@ -86,8 +105,8 @@
   "move": "rest"
  },
  "size_uu": [
-  613,
-  506,
-  3078
+  636,
+  589,
+  3802
  ]
 }

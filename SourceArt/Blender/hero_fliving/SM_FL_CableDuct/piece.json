@@ -1,0 +1,101 @@
+{
+ "name": "SM_FL_CableDuct",
+ "file": "SM_FL_CableDuct.fbx",
+ "set": "hero_fliving",
+ "break_class": "plastic",
+ "textures": {
+  "C": "SM_FL_CableDuct/tex/T_SM_FL_CableDuct_C.png",
+  "N": "SM_FL_CableDuct/tex/T_SM_FL_CableDuct_N.png",
+  "R": "SM_FL_CableDuct/tex/T_SM_FL_CableDuct_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_FL_CableDuct_Brk0",
+   "file": "SM_FL_CableDuct_Brk0.fbx",
+   "triangles": 336,
+   "bbox_min_m": [
+    -1.445,
+    -0.0414,
+    2.4186
+   ],
+   "bbox_max_m": [
+    -0.083,
+    0.0,
+    2.4414
+   ],
+   "materials": [
+    "Hero_SM_FL_CableDuct",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_FL_CableDuct_Brk1",
+   "file": "SM_FL_CableDuct_Brk1.fbx",
+   "triangles": 416,
+   "bbox_min_m": [
+    -1.486,
+    -0.043,
+    2.0
+   ],
+   "bbox_max_m": [
+    -1.434,
+    0.0,
+    2.4415
+   ],
+   "materials": [
+    "Hero_SM_FL_CableDuct",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_FL_CableDuct_Brk2",
+   "file": "SM_FL_CableDuct_Brk2.fbx",
+   "triangles": 2164,
+   "bbox_min_m": [
+    -1.6108,
+    -0.21,
+    2.0
+   ],
+   "bbox_max_m": [
+    0.006,
+    0.16,
+    2.446
+   ],
+   "materials": [
+    "Hero_SM_FL_CableDuct",
+    "Break"
+   ]
+  }
+ ],
+ "note": "white cable trunking under the living room's ceiling: sleeve through the wall, run, elbow, drop to the bookshelf's top, cables coiled there (the ants' road)",
+ "kept_slots": [],
+ "triangles": 2916,
+ "bbox_min_m": [
+  -1.6108,
+  -0.21,
+  2.0
+ ],
+ "bbox_max_m": [
+  0.006,
+  0.16,
+  2.446
+ ],
+ "materials": [
+  "Hero_SM_FL_CableDuct"
+ ],
+ "lod_triangles": [
+  2916,
+  1020,
+  349
+ ],
+ "ucx": 5,
+ "room": "fliving",
+ "ru": "Кабель-канал в гостиной",
+ "size_uu": [
+  3072,
+  703,
+  847
+ ]
+}

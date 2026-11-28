@@ -99,6 +99,13 @@ namespace
 		}
 		// KAN-40/41, the flat's bedroom, bath and hall sets: the class of each is the one of its art manifest (the rest of them is wood)
 		if (Has(N, { TEXT("entrydoor") })) { return -1; }   // (the front door's frame belongs to the wall)
+		// (KAN-41 pass 2, what were the flat's last grey boxes: cables, the cable channel and the thresholds belong to the walls)
+		if (Has(N, { TEXT("kettlecord"), TEXT("tvcable"), TEXT("cableduct"), TEXT("routercable"), TEXT("threshold") })) { return -1; }
+		if (Has(N, { TEXT("sm_b_bear"), TEXT("sm_fk_oilcloth"), TEXT("sm_fl_tablecloth"), TEXT("sm_g_sheet"), TEXT("sm_g_sack") })) { return Cloth; }
+		if (Has(N, { TEXT("sm_hall_boot") })) { return Plastic; }
+		if (Has(N, { TEXT("sm_g_carton") })) { return Paper; }
+		if (Has(N, { TEXT("sm_g_dryrack") })) { bFixed = true; return Metal; }   // (sprung between the floor and the ceiling)
+		if (Has(N, { TEXT("sm_g_shelf") })) { bFixed = true; return Wood; }
 		if (Has(N, { TEXT("sm_bath_tub"), TEXT("sm_bath_toilet"), TEXT("sm_bath_sink") })) { bFixed = true; WakeMul = 5.f; return China; }   // sanitary ware: plumbed in and heavy
 		if (Has(N, { TEXT("sm_bath_washer") })) { return Appliance; }
 		if (Has(N, { TEXT("towelrail") })) { bFixed = true; return Metal; }

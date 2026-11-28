@@ -66,6 +66,7 @@ struct FAntLabVariant
 	TArray<FString> ArtNames, ArtGroups, ArtTexts;   // what the rows point into and the group of every row; not changed after loading
 	TSet<FString> ArtBuilt;                          // groups whose models this build has: their grey boxes are not built
 	TSet<FString> ArtClimb;                          // groups ants climb (the rest is smooth furniture, like the boxes it replaces)
+	TSet<FString> ArtGhost;                          // groups built without collision: hanging cloth (a curtain, a sheet); its box (tag "proxy") stays under it unseen as what the ants climb
 	TArray<FAntLabHome> Homes;
 	TArray<FAntLabBasin> Basins;
 	TArray<FAntLabPetSpot> CatSpots, DogSpots;

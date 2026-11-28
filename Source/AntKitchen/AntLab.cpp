@@ -350,6 +350,10 @@ namespace
 		{
 			for (const TSharedPtr<FJsonValue>& J : *Arr) { V->ArtClimb.Add(J->AsString()); }
 		}
+		if (R->TryGetArrayField(TEXT("ghost_art"), Arr))
+		{
+			for (const TSharedPtr<FJsonValue>& J : *Arr) { V->ArtGhost.Add(J->AsString()); }
+		}
 		if (R->TryGetArrayField(TEXT("homes"), Arr))
 		{
 			for (const TSharedPtr<FJsonValue>& J : *Arr)

@@ -1,0 +1,101 @@
+{
+ "name": "SM_G_Carton1",
+ "file": "SM_G_Carton1.fbx",
+ "set": "hero_loggia",
+ "break_class": "paper",
+ "textures": {
+  "C": "SM_G_Carton1/tex/T_SM_G_Carton1_C.png",
+  "N": "SM_G_Carton1/tex/T_SM_G_Carton1_N.png",
+  "R": "SM_G_Carton1/tex/T_SM_G_Carton1_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_G_Carton1_Brk0",
+   "file": "SM_G_Carton1_Brk0.fbx",
+   "triangles": 108,
+   "bbox_min_m": [
+    -0.25,
+    -0.45,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.25,
+    0.0,
+    0.396
+   ],
+   "materials": [
+    "Hero_SM_G_Carton1",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_G_Carton1_Brk1",
+   "file": "SM_G_Carton1_Brk1.fbx",
+   "triangles": 240,
+   "bbox_min_m": [
+    -0.25,
+    -0.449,
+    0.3904
+   ],
+   "bbox_max_m": [
+    0.25,
+    -0.001,
+    0.4
+   ],
+   "materials": [
+    "Hero_SM_G_Carton1",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_G_Carton1_Brk2",
+   "file": "SM_G_Carton1_Brk2.fbx",
+   "triangles": 312,
+   "bbox_min_m": [
+    -0.2506,
+    -0.4511,
+    0.162
+   ],
+   "bbox_max_m": [
+    0.2506,
+    -0.201,
+    0.4006
+   ],
+   "materials": [
+    "Hero_SM_G_Carton1",
+    "Break"
+   ]
+  }
+ ],
+ "note": "cardboard box 0.50 x 0.45 x 0.40 m, taped shut, arrows and a shipping label (the first step of the ants' staircase)",
+ "kept_slots": [],
+ "triangles": 660,
+ "bbox_min_m": [
+  -0.2506,
+  -0.4511,
+  0.0
+ ],
+ "bbox_max_m": [
+  0.2506,
+  0.0,
+  0.4006
+ ],
+ "materials": [
+  "Hero_SM_G_Carton1"
+ ],
+ "lod_triangles": [
+  660,
+  230,
+  78
+ ],
+ "ucx": 1,
+ "room": "loggia",
+ "ru": "Коробка картонная (нижняя)",
+ "size_uu": [
+  952,
+  857,
+  761
+ ]
+}

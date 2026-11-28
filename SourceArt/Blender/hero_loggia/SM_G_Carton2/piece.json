@@ -1,0 +1,101 @@
+{
+ "name": "SM_G_Carton2",
+ "file": "SM_G_Carton2.fbx",
+ "set": "hero_loggia",
+ "break_class": "paper",
+ "textures": {
+  "C": "SM_G_Carton2/tex/T_SM_G_Carton2_C.png",
+  "N": "SM_G_Carton2/tex/T_SM_G_Carton2_N.png",
+  "R": "SM_G_Carton2/tex/T_SM_G_Carton2_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_G_Carton2_Brk0",
+   "file": "SM_G_Carton2_Brk0.fbx",
+   "triangles": 108,
+   "bbox_min_m": [
+    -0.2,
+    -0.4,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.2,
+    0.0,
+    0.396
+   ],
+   "materials": [
+    "Hero_SM_G_Carton2",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_G_Carton2_Brk1",
+   "file": "SM_G_Carton2_Brk1.fbx",
+   "triangles": 240,
+   "bbox_min_m": [
+    -0.2,
+    -0.399,
+    0.3904
+   ],
+   "bbox_max_m": [
+    0.2,
+    -0.001,
+    0.4
+   ],
+   "materials": [
+    "Hero_SM_G_Carton2",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_G_Carton2_Brk2",
+   "file": "SM_G_Carton2_Brk2.fbx",
+   "triangles": 816,
+   "bbox_min_m": [
+    -0.2057,
+    -0.4057,
+    0.004
+   ],
+   "bbox_max_m": [
+    0.2057,
+    0.0007,
+    0.4142
+   ],
+   "materials": [
+    "Hero_SM_G_Carton2",
+    "Break"
+   ]
+  }
+ ],
+ "note": "cardboard box 0.40 x 0.40 x 0.40 m, taped and tied with twine, a «fragile» glass (the second step)",
+ "kept_slots": [],
+ "triangles": 1164,
+ "bbox_min_m": [
+  -0.2057,
+  -0.4057,
+  0.0
+ ],
+ "bbox_max_m": [
+  0.2057,
+  0.0007,
+  0.4142
+ ],
+ "materials": [
+  "Hero_SM_G_Carton2"
+ ],
+ "lod_triangles": [
+  1164,
+  407,
+  139
+ ],
+ "ucx": 1,
+ "room": "loggia",
+ "ru": "Коробка картонная (средняя)",
+ "size_uu": [
+  782,
+  772,
+  787
+ ]
+}

@@ -1212,16 +1212,16 @@
     {
      "name": "SM_Bath_Towel_Brk0",
      "file": "SM_Bath_Towel_Brk0.fbx",
-     "triangles": 2146,
+     "triangles": 5952,
      "bbox_min_m": [
-      -0.1612,
-      -0.1414,
-      0.7834
+      -0.1657,
+      -0.1387,
+      0.7831
      ],
      "bbox_max_m": [
-      0.161,
-      -0.0438,
-      1.621
+      0.1637,
+      -0.0023,
+      2.0062
      ],
      "materials": [
       "Hero_SM_Bath_Towel",
@@ -1231,15 +1231,34 @@
     {
      "name": "SM_Bath_Towel_Brk1",
      "file": "SM_Bath_Towel_Brk1.fbx",
-     "triangles": 1650,
+     "triangles": 936,
      "bbox_min_m": [
-      -0.161,
-      -0.3102,
-      0.0009
+      -0.02,
+      -0.0401,
+      1.925
      ],
      "bbox_max_m": [
-      0.1612,
-      -0.1042,
+      0.02,
+      0.0,
+      2.0
+     ],
+     "materials": [
+      "Hero_SM_Bath_Towel",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_Bath_Towel_Brk2",
+     "file": "SM_Bath_Towel_Brk2.fbx",
+     "triangles": 4820,
+     "bbox_min_m": [
+      -0.1677,
+      -0.3101,
+      0.0051
+     ],
+     "bbox_max_m": [
+      0.1672,
+      -0.1126,
       0.8123
      ],
      "materials": [
@@ -1248,30 +1267,30 @@
      ]
     }
    ],
-   "note": "terry towel over the top rung, down to the floor (the ants climb it)",
+   "note": "terry bath sheet on a chrome hook right under the vent grille (1.99 m), down in front of the towel rail to the floor (the ants climb it to the grille)",
    "kept_slots": [],
-   "triangles": 3560,
+   "triangles": 11408,
    "bbox_min_m": [
-    -0.1612,
-    -0.3102,
-    0.0009
+    -0.1677,
+    -0.3101,
+    0.0051
    ],
    "bbox_max_m": [
-    0.1612,
-    -0.0438,
-    1.621
+    0.1672,
+    0.0,
+    2.0062
    ],
    "materials": [
     "Hero_SM_Bath_Towel"
    ],
    "lod_triangles": [
-    3560,
-    1246,
-    426
+    11408,
+    3992,
+    1368
    ],
-   "ucx": 2,
+   "ucx": 3,
    "room": "bath",
-   "ru": "Полотенце на сушителе (свисает до пола)",
+   "ru": "Полотенце на крючке под решёткой (до пола)",
    "attach": {
     "parent": "SM_Bath_TowelRail",
     "at_m": [
@@ -1284,9 +1303,9 @@
     "move": "rest"
    },
    "size_uu": [
-    613,
-    506,
-    3078
+    636,
+    589,
+    3802
    ]
   },
   {
@@ -1745,7 +1764,7 @@
     {
      "name": "SM_Bath_Washer_Brk5",
      "file": "SM_Bath_Washer_Brk5.fbx",
-     "triangles": 2292,
+     "triangles": 1160,
      "bbox_min_m": [
       -0.25,
       -0.3,
@@ -1754,26 +1773,7 @@
      "bbox_max_m": [
       0.25,
       0.25,
-      0.635
-     ],
-     "materials": [
-      "Hero_SM_Bath_Washer",
-      "Break"
-     ]
-    },
-    {
-     "name": "SM_Bath_Washer_Brk6",
-     "file": "SM_Bath_Washer_Brk6.fbx",
-     "triangles": 188,
-     "bbox_min_m": [
-      -0.25,
-      -0.25,
-      0.014
-     ],
-     "bbox_max_m": [
-      0.25,
-      0.25,
-      0.3
+      0.644
      ],
      "materials": [
       "Hero_SM_Bath_Washer",
@@ -1781,9 +1781,9 @@
      ]
     }
    ],
-   "note": "front-loading washing machine: enamelled cabinet, laminate top, control strip, kick plate with filter flap, gasket, perforated drum with lifters and a towel, hoses and cord behind",
+   "note": "front-loading washing machine: enamelled cabinet, laminate top, control strip, kick plate with filter flap, gasket, the tub; hoses and cord behind (the drum is SM_Bath_Washer_Drum)",
    "kept_slots": [],
-   "triangles": 6136,
+   "triangles": 4816,
    "bbox_min_m": [
     -0.3,
     -0.3345,
@@ -1798,15 +1798,16 @@
     "Hero_SM_Bath_Washer"
    ],
    "lod_triangles": [
-    6136,
-    2147,
-    736
+    4816,
+    1685,
+    577
    ],
-   "ucx": 14,
+   "ucx": 13,
    "room": "bath",
    "ru": "Стиральная машина",
    "children": [
-    "SM_Bath_Washer_Door"
+    "SM_Bath_Washer_Door",
+    "SM_Bath_Washer_Drum"
    ],
    "size_uu": [
     1140,
@@ -1926,6 +1927,120 @@
     838,
     194,
     813
+   ]
+  },
+  {
+   "name": "SM_Bath_Washer_Drum",
+   "file": "SM_Bath_Washer_Drum.fbx",
+   "set": "hero_bath",
+   "break_class": "metal",
+   "textures": {
+    "C": "SM_Bath_Washer_Drum/tex/T_SM_Bath_Washer_Drum_C.png",
+    "N": "SM_Bath_Washer_Drum/tex/T_SM_Bath_Washer_Drum_N.png",
+    "R": "SM_Bath_Washer_Drum/tex/T_SM_Bath_Washer_Drum_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_Bath_Washer_Drum_Brk0",
+     "file": "SM_Bath_Washer_Drum_Brk0.fbx",
+     "triangles": 1760,
+     "bbox_min_m": [
+      -0.205,
+      0.05,
+      -0.205
+     ],
+     "bbox_max_m": [
+      0.205,
+      0.5,
+      0.205
+     ],
+     "materials": [
+      "Hero_SM_Bath_Washer_Drum",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_Bath_Washer_Drum_Brk1",
+     "file": "SM_Bath_Washer_Drum_Brk1.fbx",
+     "triangles": 564,
+     "bbox_min_m": [
+      -0.2,
+      0.09,
+      -0.1803
+     ],
+     "bbox_max_m": [
+      0.1144,
+      0.45,
+      0.1803
+     ],
+     "materials": [
+      "Hero_SM_Bath_Washer_Drum",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_Bath_Washer_Drum_Brk2",
+     "file": "SM_Bath_Washer_Drum_Brk2.fbx",
+     "triangles": 188,
+     "bbox_min_m": [
+      -0.1268,
+      0.1166,
+      -0.196
+     ],
+     "bbox_max_m": [
+      0.1168,
+      0.3834,
+      -0.13
+     ],
+     "materials": [
+      "Hero_SM_Bath_Washer_Drum",
+      "Break"
+     ]
+    }
+   ],
+   "note": "the washing machine's drum, its own piece on its axis (Y) so that it turns: perforated steel shell, rolled rim, lifters, spider, a towel inside",
+   "kept_slots": [],
+   "triangles": 2512,
+   "bbox_min_m": [
+    -0.205,
+    0.05,
+    -0.205
+   ],
+   "bbox_max_m": [
+    0.205,
+    0.5,
+    0.205
+   ],
+   "materials": [
+    "Hero_SM_Bath_Washer_Drum"
+   ],
+   "lod_triangles": [
+    2512,
+    879,
+    300
+   ],
+   "ucx": 1,
+   "room": "bath",
+   "ru": "Барабан стиральной машины (вращается)",
+   "attach": {
+    "parent": "SM_Bath_Washer",
+    "at_m": [
+     [
+      0.0,
+      -0.3,
+      0.43
+     ]
+    ],
+    "move": "hinge",
+    "axis": "Y",
+    "open_deg": 120
+   },
+   "size_uu": [
+    779,
+    855,
+    779
    ]
   }
  ]

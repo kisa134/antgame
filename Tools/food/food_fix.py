@@ -26,6 +26,12 @@ FIX = {      # (ragged: when a boolean cut fails and the food is cut by planes i
     "Cookie": dict(fix=True, ragged=True), "Bread": dict(fix=True, ragged=True), "Pea": dict(fix=True, ragged=True),
     "Crisp": dict(fix=True, ragged=True), "Nut": dict(fix=True, ragged=True),
     "Cake": dict(keep_whole=True, ragged=True),
+    # 29.11 (the tails of pass 3): two of the chocolate's four pieces and both halves of the watermelon had no inner material on
+    # their cut (the boolean fell back to the solver that drops it: see _pieces_from_parts below). The chocolate: the pieces only,
+    # as the cake - the whole bar and its textures stay (its UV comes out the same: checked in export_lod0); it snaps: ragged.
+    # The watermelon is decimated on the way and does not come out with the same UV twice, so it is made whole again, the pass 3
+    # way (clean unwrap, AO without the pieces in the scene); it is cut with a knife: flat.
+    "Chocolate": dict(keep_whole=True, ragged=True), "Watermelon": dict(fix=True),
 }
 FX = {}                                  # the flags of the food being made (empty: the pipeline as it was)
 MARGIN_PX = 16
@@ -740,6 +746,17 @@ for _fid, _prep in (("Bread", _bread_prep), ("Pea", _pea_prep), ("Crisp", _crisp
     reshape(_fid, _prep)
 # (the cookie breaks into three, as the food table says: two breaks side by side - its old two crossed, made four, and one was dropped)
 reshape("Cookie", _cookie_prep, [((-0.14, 0, 0), (1.0, 0.25, 0.1), 0.06), ((0.16, 0, 0), (1.0, -0.3, 0.1), 0.06)])
+
+def recut(fid, cuts):
+    """the same spec, other cuts"""
+    old = OWN[fid]["spec"]
+    def spec(o, imgs, tint, L):
+        sp = old(o, imgs, tint, L); sp["cuts"] = cuts
+        return sp
+    OWN[fid]["spec"] = spec
+# (29.11: the sugar cube breaks into three, as the food table says: its two cuts crossed, made four, and the fourth was dropped -
+#  a quarter of the cube vanished when it broke. Two breaks side by side, leaning apart: three slabs, nothing lost)
+recut("Sugar", [((-0.15, 0, 0), (1.0, 0.2, 0.15), 0.06), ((0.17, 0, 0), (1.0, -0.25, 0.1), 0.06)])
 
 # ================================================================ CAKE: the pieces only - a ragged break, a crumbly face
 _cake_spec_v4 = OWN["Cake"]["spec"]
