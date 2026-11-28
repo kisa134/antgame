@@ -1,0 +1,82 @@
+{
+ "name": "SM_Hall_Boot",
+ "file": "SM_Hall_Boot.fbx",
+ "set": "hero_hall",
+ "break_class": "plastic",
+ "textures": {
+  "C": "SM_Hall_Boot/tex/T_SM_Hall_Boot_C.png",
+  "N": "SM_Hall_Boot/tex/T_SM_Hall_Boot_N.png",
+  "R": "SM_Hall_Boot/tex/T_SM_Hall_Boot_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_Hall_Boot_Brk0",
+   "file": "SM_Hall_Boot_Brk0.fbx",
+   "triangles": 2672,
+   "bbox_min_m": [
+    -0.0841,
+    -0.148,
+    0.0248
+   ],
+   "bbox_max_m": [
+    0.0504,
+    0.1769,
+    0.4501
+   ],
+   "materials": [
+    "Hero_SM_Hall_Boot",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_Hall_Boot_Brk1",
+   "file": "SM_Hall_Boot_Brk1.fbx",
+   "triangles": 976,
+   "bbox_min_m": [
+    -0.0579,
+    -0.1545,
+    0.0009
+   ],
+   "bbox_max_m": [
+    0.0549,
+    0.1545,
+    0.0342
+   ],
+   "materials": [
+    "Hero_SM_Hall_Boot",
+    "Break"
+   ]
+  }
+ ],
+ "note": "tall green rubber boot leaning on the shoe rack: moulded shaft, black lugged sole with a welt, strap and buckle, pull loop (the ants climb it)",
+ "kept_slots": [],
+ "triangles": 3648,
+ "bbox_min_m": [
+  -0.0841,
+  -0.1545,
+  0.0009
+ ],
+ "bbox_max_m": [
+  0.0549,
+  0.1769,
+  0.4501
+ ],
+ "materials": [
+  "Hero_SM_Hall_Boot"
+ ],
+ "lod_triangles": [
+  3648,
+  1275,
+  436
+ ],
+ "ucx": 1,
+ "room": "hall",
+ "ru": "Сапог резиновый у обувницы",
+ "size_uu": [
+  264,
+  630,
+  853
+ ]
+}
