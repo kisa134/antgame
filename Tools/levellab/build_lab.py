@@ -76,7 +76,7 @@ def flat_art():
     global _FLAT
     if _FLAT is None:
         _FLAT = {}
-        for s in ('hero_living', 'hero_bedroom', 'hero_bath', 'hero_hall'):
+        for s in ('hero_living', 'hero_bedroom', 'hero_bath', 'hero_hall', 'hero_fkitchen', 'hero_fliving', 'hero_corridor', 'hero_loggia'):
             f = os.path.join(ROOT, 'SourceArt', 'Blender', s, s + '_manifest.json')
             if not os.path.isfile(f):
                 continue
@@ -98,6 +98,7 @@ PART_TEXT = {
     'SM_Bath_Toilet_TankLid': ('Снять крышку бачка', 'Вернуть крышку бачка'),
     'SM_Bath_Tub_Panel': ('Сдвинуть экран ванны', 'Задвинуть экран ванны'),
     'SM_Bath_Washer_Door': ('Открыть люк стиральной машины', 'Закрыть люк стиральной машины'),
+    'SM_Bath_Washer_Drum': ('Провернуть барабан', 'Вернуть барабан'),
     'SM_Hall_EntryDoor_Leaf': ('Открыть входную дверь', 'Закрыть входную дверь'),
 }
 
@@ -118,6 +119,7 @@ class Flat:
         self.nest, self.cake, self.human = None, None, None
         self.art, self.movers, self.homes, self.slots, self.basins = [], [], [], [], []
         self.climb_art = []
+        self.ghost_art = []     # groups built without collision (hanging cloth: its box, tag 'proxy', stays under it unseen)
         self._idx = {}
         self.pets = dict(cat=[], dog=[])
         self.notes = []
@@ -161,7 +163,7 @@ class Flat:
             b['art'] = art      # the grey box stands in for this art group: not built where the group's models are there
         self.boxes.append(b)
 
-    def beam(self, bid, a, b, w, t, kind, col, climb=True):
+    def beam(self, bid, a, b, w, t, kind, col, climb=True, art=''):
         """A thin board/cable/garland from point a to point b (centre line on its top face), w wide, t thick."""
         ax, ay, az = a; bx, by, bz = b
         dx, dy, dz = bx - ax, by - ay, bz - az
@@ -171,8 +173,10 @@ class Flat:
         c = ((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2 - t / 2)
         self.boxes.append(dict(id='%s#%d' % (bid, next(self._n)), kind=kind, c=[round(v, 4) for v in c], s=[round(L, 4), w, t],
                                r=[round(pitch, 3), round(yaw, 3), 0.0], climb=1 if climb else 0, col=col, room=self.room_at(c[0], c[1])))
+        if art:
+            self.boxes[-1]['art'] = art
 
-    def slab(self, bid, mn, mx, holes, kind, col, climb=False, axis=None):
+    def slab(self, bid, mn, mx, holes, kind, col, climb=False, axis=None, art=''):
         """A box with rectangular holes through it along its thinnest axis (or `axis`). holes: [(a0, a1, b0, b1)] in the two
         other axes, in order (e.g. a wall along X with thickness in Y: holes are (x0, x1, z0, z1))."""
         s = [mx[i] - mn[i] for i in range(3)]
@@ -187,7 +191,7 @@ class Flat:
                 if c0 > z + 1e-6:
                     p0, p1 = list(mn), list(mx)
                     p0[u], p1[u], p0[v], p1[v] = a0, a1, z, c0
-                    self.box(bid, p0, p1, kind, col, climb)
+                    self.box(bid, p0, p1, kind, col, climb, art=art)
                 z = max(z, c1)
 
     def wall(self, bid, mn, mx, holes=(), col='#c8c8c4'):
@@ -292,7 +296,7 @@ class Flat:
                     continue
                 txt = PART_TEXT[pn]
                 if mv == 'hinge':     # (Blender's angle about its own axis; the mirrored Y turns its sense round)
-                    axis = {'Z': [0, 0, 1], 'X': [1, 0, 0]}[t['axis']]
+                    axis = {'Z': [0, 0, 1], 'X': [1, 0, 0], 'Y': [0, 1, 0]}[t['axis']]
                     self.movers.append(dict(inst=k, type=0, axis=r3(rot_z(yaw, axis), 4), angle=-float(t['open_deg']), slide=[0.0, 0.0, 0.0],
                                             flags=0, auto=0.0, open=txt[0], close=txt[1], g=g))
                 else:                  # slide, lift
@@ -385,7 +389,7 @@ def variant_A():
     F.wall('outN', (-O, 6.9, 0), (8.42 + O, 6.9 + O, CEIL), [(3.08, 4.22, 0.0, 2.18), (6.0, 7.2, 0.85, 2.3)], OUTW)
     F.box('doorBack', (3.08, 7.0, 0.0), (4.22, 6.9 + O, 2.18), 'wall', '#2c2a28')
     F.box('glassN', (6.0, 7.02, 0.85), (7.2, 7.06, 2.3), 'glass', GLASS)
-    F.box('sillN', (6.0, 6.7, 0.82), (7.2, 6.9, 0.85), 'top', TOP)
+    F.box('sillN', (6.0, 6.7, 0.82), (7.2, 6.9, 0.85), 'top', TOP, art='bsill')
     F.box('frontdoor', (3.2, 6.88, 0.0), (4.1, 6.9, 2.05), 'furn', '#6d5a48', art='frontdoor')                          # the front door, shut
     F.wall('outW', (-O, -1.5, 0), (0.0, 6.9, CEIL), [], OUTW)
     F.wall('outE', (8.42, -1.5, 0), (8.42 + O, 6.9, CEIL), [], OUTW)
@@ -393,8 +397,8 @@ def variant_A():
     F.wall('outS', (0.0, -0.3, 0), (8.42, 0.0, CEIL), [(0.8, 1.8, 0.88, 2.4), (2.0, 2.8, 0.0, 2.1), (4.5, 5.6, 0.88, 2.4), (6.0, 6.8, 0.0, 2.1)], OUTW)
     F.box('glassK', (0.8, -0.17, 0.88), (1.8, -0.13, 2.4), 'glass', GLASS, art='kwin')
     F.box('glassL', (4.5, -0.17, 0.88), (5.6, -0.13, 2.4), 'glass', GLASS, art='lwin')
-    F.box('thrK', (2.0, -0.3, 0.0), (2.8, 0.0, 0.02), 'climb', CLIMB, climb=True)
-    F.box('thrL', (6.0, -0.3, 0.0), (6.8, 0.0, 0.02), 'climb', CLIMB, climb=True)
+    F.box('thrK', (2.0, -0.3, 0.0), (2.8, 0.0, 0.02), 'climb', CLIMB, climb=True, art='thrk')
+    F.box('thrL', (6.0, -0.3, 0.0), (6.8, 0.0, 0.02), 'climb', CLIMB, climb=True, art='thrl')
     # loggia front: a concrete parapet, glazing above (one pane is an open transom: the wind and the rain come in there)
     F.wall('parapet', (0.0, -1.5, 0), (8.42, -1.4, 1.0), [], OUTW)
     F.box('glassG', (0.0, -1.48, 1.0), (8.42, -1.44, CEIL), 'glass', GLASS)
@@ -433,30 +437,33 @@ def variant_A():
     F.box('kCabW', (0.0, 1.2, 0.0), (0.6, 3.0, 0.81), 'furn', FURN, art='drawers')                     # the west run
     F.box('kTopW', (0.0, 1.2, 0.81), (0.62, 3.0, 0.85), 'top', TOP, art='ktopw')
     F.box('kettle', (0.1, 2.1, 0.85), (0.32, 2.32, 1.1), 'furn', FURN2, art='kettle')
-    F.box('kCable', (0.62, 2.2, 0.0), (0.64, 2.24, 0.85), 'climb', CLIMB, climb=True)    # the kettle's cable down to the socket
+    F.box('kCable', (0.62, 2.2, 0.0), (0.64, 2.24, 0.85), 'climb', CLIMB, climb=True, art='kcord')    # the kettle's cable down to the socket
     F.box('fridge', (0.0, 0.45, 0.0), (0.62, 1.15, 1.85), 'furn', '#d9dcdf', art='fridge')            # enamel: not climbable
     F.box('sinkL', (0.84, 3.0, 0.0), (0.86, 3.4, 0.81), 'furn', FURN, art='sink')                   # the sink cabinet: hollow, the back corner open for the pipes
     F.box('sinkR', (1.42, 3.0, 0.0), (1.44, 3.6, 0.81), 'furn', FURN, art='sink')
     F.box('sinkD', (0.86, 3.0, 0.03), (1.42, 3.02, 0.81), 'furn', FURN2, art='sink')                 # its door: a 3 cm gap under it
-    F.slab('sinkT', (0.84, 3.0, 0.81), (1.44, 3.6, 0.85), [(0.884, 1.396, 3.094, 3.544)], 'top', TOP, axis=2)   # (KAN-40: a hole for the bowl)
+    F.slab('sinkT', (0.84, 3.0, 0.81), (1.44, 3.6, 0.85), [(0.884, 1.396, 3.094, 3.544)], 'top', TOP, axis=2, art='ksinktop')   # (KAN-40: a hole for the bowl)
     F.cover.append(dict(min=[0.86, 3.02, 0.0], max=[1.42, 3.6, 0.81], name='под мойкой'))
     F.box('stove', (1.44, 3.0, 0.0), (2.04, 3.6, 0.85), 'furn', '#7d8186', art='range')
-    F.box('towel', (1.6, 2.97, 0.0), (1.88, 3.0, 0.85), 'climb', CLIMB, climb=True)      # the tea towel on the oven handle
+    F.box('towel', (1.6, 2.97, 0.0), (1.88, 3.0, 0.85), 'climb', CLIMB, climb=True, art='towel')      # the tea towel on the oven handle
     F.box('wcabN', (0.84, 3.28, 1.45), (2.04, 3.6, 2.15), 'furn', FURN, art='wcabn0')
     F.box('wcabW', (0.0, 1.2, 1.45), (0.33, 3.0, 2.15), 'furn', FURN, art='wcabw0')
-    F.box('hoodCable', (2.04, 3.55, 0.85), (2.06, 3.6, 2.15), 'climb', CLIMB, climb=True) # the hood's cable up to the cabinet tops
+    F.box('hoodCable', (2.04, 3.55, 0.85), (2.06, 3.6, 2.15), 'climb', CLIMB, climb=True, art='hoodcord') # the hood's cable up to the cabinet tops
     F.box('kTable', (1.4, 1.0, 0.72), (2.4, 1.8, 0.75), 'top', TOP, art='ktable')
     for (lx, ly) in ((1.43, 1.03), (2.33, 1.03), (1.43, 1.73), (2.33, 1.73)):
         F.box('kLeg', (lx, ly, 0.0), (lx + 0.04, ly + 0.04, 0.72), 'furn', FURN, art='ktable')
-    F.box('kCloth', (1.6, 0.98, 0.0), (2.2, 1.0, 0.75), 'climb', CLIMB, climb=True)      # the oilcloth hangs down to the floor on one side
+    F.box('kCloth', (1.6, 0.98, 0.0), (2.2, 1.0, 0.75), 'climb', CLIMB, climb=True, art='kcloth')      # the oilcloth hangs down to the floor on one side
     for cy in (0.55, 1.85):
         F.box('kChair', (1.62, cy, 0.42), (2.02, cy + 0.4, 0.45), 'furn', FURN2, art='kchair0' if cy < 1.0 else 'kchair1')
         for (lx, ly) in ((1.63, cy + 0.01), (1.98, cy + 0.01), (1.63, cy + 0.36), (1.98, cy + 0.36)):
             F.box('kChairLeg', (lx, ly, 0.0), (lx + 0.03, ly + 0.03, 0.42), 'furn', FURN, art='kchair0' if cy < 1.0 else 'kchair1')
     F.box('kSill', (0.8, 0.0, 0.85), (1.8, 0.25, 0.88), 'top', TOP, art='ksill')
-    F.box('kCurt1', (0.8, 0.25, 0.0), (1.0, 0.27, 0.88), 'climb', CLIMB, climb=True)      # the curtain: floor -> sill
-    F.box('kCurt2', (0.8, 0.10, 0.88), (1.0, 0.12, 2.43), 'climb', CLIMB, climb=True)     # its upper part: sill -> rod
-    F.box('kRod', (0.7, 0.12, 2.40), (1.9, 0.16, 2.43), 'climb', CLIMB, climb=True)
+    # (KAN-41 pass 2) the curtain hangs drawn back beside the window, from the pole to the floor in one plane 0.142 off the wall
+    # (the pole's brackets): on the window it would hang through the sill, which is 0.25 deep here. Its east edge touches the
+    # sill's west end: floor -> sill -> pole as before. Under the model (cloth: it sways) this box stays, unseen, as what the
+    # ants climb (tag 'proxy'); the pole is the kitchen's own, 2.36 m long, over the window and the balcony door.
+    F.box('kCurt', (0.52, 0.13, 0.0), (0.80, 0.155, 2.40), 'climb', CLIMB, climb=True, tag='proxy', art='kcurt')
+    F.box('kRod', (0.42, 0.125, 2.398), (2.78, 0.159, 2.432), 'climb', CLIMB, climb=True, art='krod')
     F.box('radiator', (0.9, 0.04, 0.12), (1.7, 0.12, 0.7), 'climb', '#c9c9c9', climb=True, art='kradiator')
     F.zone('hot', (1.48, 3.04, 0.85), (2.0, 3.56, 0.95), 'конфорки (включены): горячо', temp=75, rate=14)
     F.zone('hot', (0.88, 0.0, 0.1), (1.72, 0.2, 0.75), 'батарея', temp=48, rate=6)
@@ -466,30 +473,29 @@ def variant_A():
     # ---- living room
     F.box('tvStand', (3.12, 1.0, 0.0), (3.6, 2.6, 0.5), 'furn', FURN, art='tvstand')
     F.box('tv', (3.15, 1.3, 0.5), (3.25, 2.3, 1.2), 'furn', '#2a2c30', art='tv')
-    F.box('tvCable', (3.6, 1.75, 0.0), (3.62, 1.79, 0.5), 'climb', CLIMB, climb=True)
+    F.box('tvCable', (3.6, 1.75, 0.0), (3.62, 1.79, 0.5), 'climb', CLIMB, climb=True, art='tvcable')
     F.box('shelf', (5.0, 3.25, 0.0), (6.6, 3.6, 2.0), 'furn', FURN, art='bookshelf')
     F.box('fTable', (5.0, 1.2, 0.72), (6.6, 2.4, 0.75), 'top', TOP, art='ftable')                     # the birthday table
     for (lx, ly) in ((5.03, 1.23), (6.53, 1.23), (5.03, 2.33), (6.53, 2.33)):
         F.box('fLeg', (lx, ly, 0.0), (lx + 0.04, ly + 0.04, 0.72), 'furn', FURN, art='ftable')
-    F.box('fCloth', (5.0, 1.18, 0.0), (6.6, 1.2, 0.75), 'climb', CLIMB, climb=True)      # the festive tablecloth, down to the floor
+    F.box('fCloth', (5.0, 1.18, 0.0), (6.6, 1.2, 0.75), 'climb', CLIMB, climb=True, art='fcloth')      # the festive tablecloth, down to the floor
     F.box('lSill', (4.5, 0.0, 0.85), (5.6, 0.25, 0.88), 'top', TOP, art='lsill')
-    F.box('lCurt1', (4.5, 0.25, 0.0), (4.7, 0.27, 0.88), 'climb', CLIMB, climb=True)
-    F.box('lCurt2', (4.5, 0.10, 0.88), (4.7, 0.12, 2.48), 'climb', CLIMB, climb=True)
-    F.box('lRod', (4.3, 0.12, 2.45), (7.0, 0.16, 2.48), 'climb', CLIMB, climb=True)
-    F.beam('garland1', (6.4, 3.27, 2.0), (6.2, 2.39, 0.75), 0.03, 0.01, 'climb', CLIMB)  # the garland: shelf top -> table
-    F.beam('garland2', (5.8, 0.15, 2.48), (5.8, 1.21, 0.75), 0.03, 0.01, 'climb', CLIMB) # and rod -> table
+    F.box('lCurt', (4.20, 0.13, 0.0), (4.50, 0.155, 2.45), 'climb', CLIMB, climb=True, tag='proxy', art='lcurt')     # (as the kitchen's: beside the window)
+    F.box('lRod', (4.1, 0.125, 2.433), (7.0, 0.159, 2.467), 'climb', CLIMB, climb=True, art='lrod')
+    F.beam('garland1', (6.4, 3.27, 2.0), (6.2, 2.39, 0.75), 0.03, 0.01, 'climb', CLIMB, art='garland1')  # the garland: shelf top -> table
+    F.beam('garland2', (5.8, 0.142, 2.467), (5.8, 1.21, 0.75), 0.03, 0.01, 'climb', CLIMB, art='garland2') # and rod -> table
     F.box('sofaBase', (7.5, 0.8, 0.12), (8.42, 2.9, 0.45), 'furn', FURN2, art='sofa')
     F.box('sofaBack', (8.2, 0.8, 0.45), (8.42, 2.9, 0.85), 'furn', FURN2, art='sofa')
     for (lx, ly) in ((7.52, 0.82), (8.36, 0.82), (7.52, 2.84), (8.36, 2.84)):
         F.box('sofaLeg', (lx, ly, 0.0), (lx + 0.04, ly + 0.04, 0.12), 'furn', FURN, art='sofa')
-    F.box('blanket', (7.48, 1.5, 0.0), (7.5, 2.0, 0.45), 'climb', CLIMB, climb=True)
+    F.box('blanket', (7.48, 1.5, 0.0), (7.5, 2.0, 0.45), 'climb', CLIMB, climb=True, art='blanket')
     F.cover.append(dict(min=[7.5, 0.8, 0.0], max=[8.42, 2.9, 0.12], name='под диваном'))
     # the cable channel: from the vent block's top hole along the corridor, through the wall, along the living room to the shelf
-    F.box('cabC', (0.6, 3.72, 2.42), (3.64, 3.76, 2.44), 'climb', CLIMB, climb=True)
-    F.box('cabThru', (3.56, 3.56, 2.42), (3.64, 3.76, 2.44), 'climb', CLIMB, climb=True)
-    F.box('cabL', (3.56, 3.56, 2.42), (5.04, 3.6, 2.44), 'climb', CLIMB, climb=True)
-    F.box('cabDrop', (5.0, 3.56, 2.0), (5.04, 3.6, 2.44), 'climb', CLIMB, climb=True)
-    F.box('cabFloor', (2.0, 3.72, 0.0), (2.02, 3.76, 2.44), 'climb', CLIMB, climb=True)  # the router cable down to the corridor floor
+    F.box('cabC', (0.6, 3.72, 2.42), (3.64, 3.76, 2.44), 'climb', CLIMB, climb=True, art='cabc')
+    F.box('cabThru', (3.56, 3.56, 2.42), (3.64, 3.76, 2.44), 'climb', CLIMB, climb=True, art='cabl')
+    F.box('cabL', (3.56, 3.56, 2.42), (5.04, 3.6, 2.44), 'climb', CLIMB, climb=True, art='cabl')
+    F.box('cabDrop', (5.0, 3.56, 2.0), (5.04, 3.6, 2.44), 'climb', CLIMB, climb=True, art='cabl')
+    F.box('cabFloor', (2.0, 3.72, 0.0), (2.02, 3.76, 2.44), 'climb', CLIMB, climb=True, art='cabrouter')  # the router cable down to the corridor floor
     F.box('ductS', (0.62, 3.42, 2.28), (0.82, 3.44, 2.38), 'shell_in', SHELL_IN, climb=True)
     F.box('ductN', (0.62, 5.32, 2.28), (0.82, 5.34, 2.38), 'shell_in', SHELL_IN, climb=True)
 
@@ -503,10 +509,10 @@ def variant_A():
     F.box('wardrobe', (4.6, 6.3, 0.0), (5.8, 6.9, 2.2), 'furn', FURN, art='wardrobe')
     F.box('toybox', (5.0, 3.9, 0.0), (5.6, 4.35, 0.4), 'furn', '#9a8fb0', art='toybox')
     for i, h in enumerate((0.13, 0.26, 0.4)):                                            # the kid's blocks, a staircase up to the toy box
-        F.box('block', (5.6, 3.95 + 0.1 * i, 0.0), (5.7, 4.05 + 0.1 * i, h), 'climb', CLIMB, climb=True)
+        F.box('block', (5.6, 3.95 + 0.1 * i, 0.0), (5.7, 4.05 + 0.1 * i, h), 'climb', CLIMB, climb=True, art='blocks')
     F.box('bear', (7.0, 6.3, 0.0), (7.3, 6.6, 0.3), 'climb', CLIMB, climb=True, art='bear')          # a plush bear
     F.zone('soft', (6.4, 4.2, 0.55), (8.3, 5.8, 0.7), 'мягкое: на одеяле не слышно шагов (пока только в данных)')
-    F.box('skirtB', (4.6, 3.72, 0.05), (8.42, 3.74, 0.08), 'furn', '#7b6a58')            # the bedroom's skirting board
+    F.box('skirtB', (4.6, 3.72, 0.05), (8.42, 3.74, 0.08), 'furn', '#7b6a58', art='bskirt')            # the bedroom's skirting board
 
     # ---- bath
     F.box('washer', (0.0, 5.5, 0.0), (0.6, 6.1, 0.85), 'furn', '#dcdfe2', art='washer')
@@ -535,21 +541,21 @@ def variant_A():
 
     # ---- hall (the shoe rack stands at the west wall: in front of the door, where the grey plan had it, the door could not open)
     F.box('shoeRack', (2.98, 5.35, 0.0), (3.3, 6.25, 0.58), 'furn', FURN, art='shoerack')
-    F.box('boot', (3.3, 5.75, 0.0), (3.42, 6.05, 0.45), 'climb', CLIMB, climb=True)       # a tall boot leans on the rack
+    F.box('boot', (3.3, 5.75, 0.0), (3.42, 6.05, 0.45), 'climb', CLIMB, climb=True, art='boot')       # a tall boot leans on the rack
     F.box('hatShelf', (4.2, 5.3, 1.75), (4.48, 6.4, 1.78), 'top', TOP, art='hatshelf')
     F.box('coat', (4.17, 5.45, 0.05), (4.2, 5.75, 1.78), 'climb', CLIMB, climb=True, art='coat')     # a long coat on the hook
     F.box('coat2', (4.17, 5.9, 0.6), (4.2, 6.2, 1.78), 'climb', CLIMB, climb=True, art='coat')       # a short jacket (does not reach the floor)
 
     # ---- loggia
-    F.box('box1', (7.6, -1.4, 0.0), (8.1, -0.95, 0.4), 'climb', CLIMB, climb=True)       # cardboard boxes, a staircase
-    F.box('box2', (7.7, -1.4, 0.4), (8.1, -1.0, 0.8), 'climb', CLIMB, climb=True)
-    F.box('box3', (7.8, -1.4, 0.8), (8.2, -1.05, 1.2), 'climb', CLIMB, climb=True)
-    F.box('gShelf', (8.0, -1.4, 1.18), (8.42, -0.9, 1.2), 'top', TOP)
-    F.box('rackRail', (3.6, -0.62, 1.38), (5.2, -0.58, 1.42), 'climb', CLIMB, climb=True)
+    F.box('box1', (7.6, -1.4, 0.0), (8.1, -0.95, 0.4), 'climb', CLIMB, climb=True, art='gbox1')       # cardboard boxes, a staircase
+    F.box('box2', (7.7, -1.4, 0.4), (8.1, -1.0, 0.8), 'climb', CLIMB, climb=True, art='gbox2')
+    F.box('box3', (7.8, -1.4, 0.8), (8.2, -1.05, 1.2), 'climb', CLIMB, climb=True, art='gbox3')
+    F.box('gShelf', (8.0, -1.4, 1.18), (8.42, -0.9, 1.2), 'top', TOP, art='gshelf')
+    F.box('rackRail', (3.6, -0.62, 1.38), (5.2, -0.58, 1.42), 'climb', CLIMB, climb=True, art='grack')
     for lx in (3.6, 5.16):
-        F.box('rackLeg', (lx, -0.62, 0.0), (lx + 0.04, -0.58, 1.38), 'furn', FURN)
-    F.box('sheet', (4.2, -0.6, 0.0), (4.8, -0.58, 1.42), 'climb', CLIMB, climb=True)      # the sheet drying on the rack, down to the floor
-    F.box('sack', (6.7, -1.2, 0.0), (7.2, -0.7, 0.35), 'furn', '#8a7650')
+        F.box('rackLeg', (lx, -0.62, 0.0), (lx + 0.04, -0.58, 1.38), 'furn', FURN, art='grack')
+    F.box('sheet', (4.2, -0.6, 0.0), (4.8, -0.58, 1.42), 'climb', CLIMB, climb=True, tag='proxy', art='gsheet')      # the sheet drying on the rack, down to the floor
+    F.box('sack', (6.7, -1.2, 0.0), (7.2, -0.7, 0.35), 'furn', '#8a7650', art='gsack')
     F.zone('cold', (0.0, -1.4, 0.0), (8.42, -0.3, CEIL), 'лоджия: холодно', temp=5, rate=2)
     F.zone('wet', (3.0, -1.4, 0.0), (3.6, -1.0, 0.03), 'лужа под форточкой')
     F.box('gPuddle', (3.0, -1.4, 0.0), (3.6, -1.0, 0.005), 'decal', WATER, collide=False)
@@ -608,7 +614,7 @@ def variant_A():
     #      Names: those of Tools/blender/hero_flat.py (the sets hero_bedroom, hero_bath, hero_hall, branch code/ANT-flat-art).
     #      yaw turns the model's own axes (in the engine a model's front is its +Y): 180 = the front looks south, 270 = east,
     #      0 = north, 90 = west.
-    S('bear', ['SM_B_Bear'], (7.0, 6.3, 0.0), (7.3, 6.6, 0.3), yaw=180, note='плюшевый мишка на полу (модели ещё нет)')
+    #      (29.11: the last of them, the bear, is made: no place is kept any more)
     # ---- the bedroom, bath and hall sets (KAN-41) at their true size, every part on its point (docs/flat-art-list.md); doors,
     #      drawers, lids and the front door are movers. What is cloth and reaches the floor is a group of its own: the ants climb it.
     Hm = F.hero
@@ -620,6 +626,13 @@ def variant_A():
     Hm('nightstand1', 'SM_B_Nightstand', (8.42, 6.08), yaw=90)
     Hm('wardrobe', 'SM_B_Wardrobe', (5.385, 6.9), yaw=180)
     Hm('dresser', 'SM_B_Dresser', (4.6, 5.255), yaw=270)
+    # (KAN-41 pass 2) the kid's blocks, a staircase to the toy box; the bear on the floor by the window; the window sill on its
+    # brackets; the skirting board of the south wall, 5 cm off the floor as its box was (the gap under it is the hatch «skirt»)
+    Hm('blocks', 'SM_B_Blocks', (5.65, 3.95), yaw=0, by='origin')
+    Hm('bear', 'SM_B_Bear', (7.15, 6.45), yaw=180, by='mid')
+    Hm('bsill', 'SM_B_WindowSill', (6.6, 6.9), yaw=180, by='origin', z=0.82)
+    for k in range(4):
+        F.fit('bskirt', 'SM_L_Skirting', (4.6 + 0.955 * k, 3.72, 0.05), (4.6 + 0.955 * (k + 1), 3.737, 0.166), index=k)
     G('toybox', [602, 603, 604, 605], (8306, 520, 0), (9854, 1427, 780), (4.783, 3.886, 0.0), (4.783 + 1548 / UU, 3.886 + 907 / UU, 780 / UU), yaw=180)
     # bath: the tub along the north wall (its screen to the south, the mixer at the west end), the washing machine at the west
     # wall, the washbasin with the mirror cabinet over it at the east wall, the towel rail under the vent grille
@@ -638,7 +651,49 @@ def variant_A():
     Hm('hatshelf', 'SM_Hall_CoatRack', (4.48, 5.85), yaw=90, by='origin', parts={'SM_Hall_Coat': 'coat', 'SM_Hall_Jacket': 'coat'})
     Hm('hmirror', 'SM_Hall_Mirror', (2.98, 6.56), yaw=270, by='origin')
     Hm('shoerack', 'SM_L_ShoeRack', (2.98, 5.8), yaw=270)
-    F.climb_art += ['duvet', 'mat', 'btowel', 'paper', 'coat', 'washer', 'shoerack']   # cloth, paper, the hoses behind the washer, the rack's slats
+    Hm('boot', 'SM_Hall_Boot', (3.375, 5.9), yaw=0, by='origin')      # (pass 2) the tall boot leaning on the rack, its toe to the door
+    F.climb_art += ['duvet', 'mat', 'btowel', 'paper', 'coat', 'washer', 'shoerack']
+    F.climb_art += ['blocks', 'boot']                                  # (pass 2)
+    # ---- KAN-41 pass 2 (29.11): the last grey boxes of the kitchen, the living room, the corridor and the loggia
+    #      (Tools/blender/hero_flat_more.py: the sets hero_fkitchen, hero_fliving, hero_corridor, hero_loggia), each on its box's place.
+    #      Cloth the game simulates (AntCloth) is the kitchen's own curtain panel and throw, the tablecloth and the sheet.
+    RANGE = ((-1491, 2880, 0), (-9, 5008, 1740), (1.44, 3.0, 0.0), (2.04, 3.6, 0.85))
+    G('towel', [163], *RANGE)                                          # the tea towel on the oven's handle, down to the floor (the kitchen's own row)
+    Hm('kcord', 'SM_FK_KettleCord', (0.62, 2.22), yaw=270, by='origin')
+    Hm('hoodcord', 'SM_FK_HoodCord', (2.05, 3.6), yaw=180, by='origin')
+    Hm('kcloth', 'SM_FK_Oilcloth', (1.9, 1.0), yaw=180, by='origin')
+    Hm('ksinktop', 'SM_FK_SinkWorktop', (1.14, 3.6), yaw=180, by='origin')
+    def curtain(g, x, x0, x1, ztop):
+        """a curtain panel (cloth) at x on the south wall, its pole from x0 to x1 with two brackets and six rings; ztop: the pole's axis"""
+        F.fit(g + 'curt', 'SM_V3_CurtainPanel', (x - 0.147, 0.100, 0.018), (x + 0.147, 0.184, ztop - 0.017))
+        F.fit(g + 'rod', 'SM_V3_CurtainRod', (x0, 0.125, ztop - 0.017), (x1, 0.159, ztop + 0.017))
+        for bx in (x0 + 0.06, x1 - 0.06):
+            F.place(g + 'rod', 'SM_V3_RodBracket', (bx, 0.0, ztop))
+        for k in range(6):
+            F.place(g + 'rod', 'SM_V3_CurtainRing', (x - 0.11 + 0.044 * k, 0.142, ztop))
+    curtain('k', 0.66, 0.422, 2.778, 2.415)
+    curtain('l', 4.35, 4.10, 7.00, 2.45)
+    Hm('fcloth', 'SM_FL_Tablecloth', (5.8, 1.8), yaw=0, by='origin')
+    Hm('garland1', 'SM_FL_GarlandA', (6.2, 2.39), yaw=0, by='origin')
+    Hm('garland2', 'SM_FL_GarlandB', (5.8, 1.21), yaw=0, by='origin')
+    # the throw over the front of the sofa's seat down to the floor: the kitchen's own row, with the sofa's mapping along its
+    # depth and height, moved along the sofa to where its box hung (y 1.5..2.0)
+    G('blanket', [488], (12138, -324, 0), (18094, 1424, 2109), (7.5, 0.8, 0.0), (8.42, 2.9, 0.85), yaw=270)
+    Hm('tvcable', 'SM_FL_TVCable', (3.6, 1.77), yaw=270, by='origin')
+    Hm('cabl', 'SM_FL_CableDuct', (3.56, 3.6), yaw=180, by='origin')
+    Hm('cabc', 'SM_FC_CableDuct', (0.6, 3.72), yaw=0, by='origin')
+    Hm('cabrouter', 'SM_FC_RouterCable', (2.01, 3.72), yaw=0, by='origin')
+    Hm('gbox1', 'SM_G_Carton1', (7.85, -1.4), yaw=0, by='origin')
+    Hm('gbox2', 'SM_G_Carton2', (7.9, -1.4), yaw=0, by='origin', z=0.4)
+    Hm('gbox3', 'SM_G_Carton3', (8.0, -1.4), yaw=0, by='origin', z=0.8)
+    Hm('gshelf', 'SM_G_Shelf', (8.42, -1.15), yaw=90, by='origin')
+    Hm('grack', 'SM_G_DryRack', (4.4, -0.6), yaw=0, by='origin', parts={'SM_G_Sheet': 'gsheet'})
+    Hm('gsack', 'SM_G_Sack', (6.95, -0.95), yaw=0, by='origin')
+    Hm('thrk', 'SM_G_Threshold', (2.4, -0.15), yaw=0, by='origin')
+    Hm('thrl', 'SM_G_Threshold', (6.4, -0.15), yaw=0, by='origin')
+    F.climb_art += ['towel', 'kcord', 'hoodcord', 'kcloth', 'krod', 'lrod', 'fcloth', 'garland1', 'garland2', 'blanket', 'tvcable', 'cabl', 'cabc',
+                    'cabrouter', 'gbox1', 'gbox2', 'gbox3', 'grack', 'gsack', 'thrk', 'thrl']
+    F.ghost_art += ['kcurt', 'lcurt', 'gsheet']   # cloth, paper, the hoses behind the washer, the rack's slats
     # ---- the pets (KAN-40): where the cat and the dog sleep, sit and sniff (do: 0 sleep, 1 eat or sniff, 2 sit; high: on furniture)
     F.pets = dict(
         cat=[dict(at=[7.95, 1.25, 0.45], do=0, time=55, high=1, yaw=180),     # asleep on the south end of the sofa
@@ -842,7 +897,7 @@ def export(F):
                 origin_uu=[60000.0, 0.0, 0.0], bounds=[min(xs), min(ys), max(xs), max(ys)], ceiling=CEIL,
                 rooms=F.rooms, boxes=F.boxes, zones=F.zones, hatches=F.hatches, cover=F.cover, nest=F.nest,
                 food=F.food, cake=F.cake, human=F.human, nodes=list(F.nodes.values()), edges=F.edges,
-                art=F.art, movers=F.movers, homes=F.homes, slots=F.slots, climb_art=F.climb_art, pets=F.pets, water=dict(basins=F.basins))
+                art=F.art, movers=F.movers, homes=F.homes, slots=F.slots, climb_art=F.climb_art, ghost_art=F.ghost_art, pets=F.pets, water=dict(basins=F.basins))
 
 # ---------------------------------------------------------------------------------------------------------- the check
 

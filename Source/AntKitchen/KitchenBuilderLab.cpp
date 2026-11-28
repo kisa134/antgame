@@ -28,13 +28,17 @@ void AKitchenBuilder::BuildLab()
 	const bool bClimbAll = FParse::Param(FCommandLine::Get(), TEXT("AntLabClimbAll"));
 	const bool bNoCeiling = FParse::Param(FCommandLine::Get(), TEXT("AntLabNoCeiling"));
 	int32 Solid = 0, NoClimb = 0, Stood = 0;
+	TMap<FString, UStaticMeshComponent*> ProxyByGroup;   // the unseen climbing box of a group of hanging cloth
 	const bool bRealWater = UAntFluidWorld::Wanted();
 	for (const FAntLabBox& B : V->Boxes)
 	{
 		// KAN-40: a box whose model is there steps aside; the painted water of the tub gives way to the real one
 		// (a "bowl" box stays under its model as an unseen solid: the bath set's tub has no bowl in its collision, the water ran out of it)
 		const bool bStoodAside = !B.Art.IsEmpty() && V->ArtBuilt.Contains(B.Art);
-		const bool bBowl = bStoodAside && B.Tag == TEXT("bowl");
+		// (KAN-41 pass 2: a "proxy" box stays the same way under hanging cloth - a curtain, the sheet on the loggia: the cloth sways
+		//  and has no grip, the ants climb the unseen box, as they climb the curtains' proxies in the kitchen)
+		const bool bProxy = bStoodAside && B.Tag == TEXT("proxy");
+		const bool bBowl = bStoodAside && (B.Tag == TEXT("bowl") || bProxy);
 		if ((bStoodAside && !bBowl) || (bRealWater && B.Tag == TEXT("fluid")))
 		{
 			++Stood;
@@ -47,6 +51,7 @@ void AKitchenBuilder::BuildLab()
 		}
 		C->ComponentTags.Add(TEXT("AntLab"));
 		if (bBowl) { C->SetVisibility(false); C->SetCastShadow(false); }
+		if (bProxy) { C->ComponentTags.AddUnique(TEXT("Surf_Fabric")); ProxyByGroup.Add(B.Art, C); }
 		// KAN-40: what the grey box stands for, for fire, water and current (without it the box mesh reads as cardboard and the floor burns)
 		if (B.Kind == TEXT("glass")) { C->ComponentTags.Add(TEXT("AntMat_glass")); }
 		else if (B.Kind == TEXT("furn") || B.Kind == TEXT("top") || B.Kind == TEXT("door")) { C->ComponentTags.Add(TEXT("AntMat_wood")); }
@@ -93,6 +98,13 @@ void AKitchenBuilder::BuildLab()
 		}
 		++Models;
 		C->ComponentTags.Add(TEXT("AntLabArt"));
+		if (V->ArtGhost.Contains(V->ArtGroups[n]))
+		{
+			// hanging cloth: no collision of its own; its proxy is what AntCloth leaves out of the cloth's own collision and
+			// switches off when the cloth falls (CurtainProxy(row), as in the kitchen)
+			C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			if (UStaticMeshComponent** Px = ProxyByGroup.Find(V->ArtGroups[n])) { CurtainProxies.Add(n, *Px); }
+		}
 		if (!bClimbAll && !V->ArtClimb.Contains(V->ArtGroups[n]))
 		{
 			C->ComponentTags.Add(TEXT("AntNoClimb"));   // smooth furniture, like the box it replaces

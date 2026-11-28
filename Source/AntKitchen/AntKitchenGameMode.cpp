@@ -36,6 +36,7 @@
 #include "AntFighter.h"
 #include "AntTutorial.h"
 #include "AntLab.h"
+#include "AntCloth.h"
 #include "AntDifficulty.h"
 
 namespace GMColors
@@ -218,6 +219,7 @@ void AAntKitchenGameMode::BeginPlay()
 	{
 		AntLab::SpawnHatches(GetWorld());
 		AntLab::LogCheck();   // the automatic check, in every lab log
+		AntCloth::ResetAll(GetWorld());   // (KAN-41 pass 2: the flat's curtains, tablecloth, plaid and sheet become cloth; the kitchen asks for this in ApplyV3Doors)
 	}
 	SpawnInitialLoot();
 

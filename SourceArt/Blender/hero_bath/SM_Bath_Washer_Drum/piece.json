@@ -1,0 +1,114 @@
+{
+ "name": "SM_Bath_Washer_Drum",
+ "file": "SM_Bath_Washer_Drum.fbx",
+ "set": "hero_bath",
+ "break_class": "metal",
+ "textures": {
+  "C": "SM_Bath_Washer_Drum/tex/T_SM_Bath_Washer_Drum_C.png",
+  "N": "SM_Bath_Washer_Drum/tex/T_SM_Bath_Washer_Drum_N.png",
+  "R": "SM_Bath_Washer_Drum/tex/T_SM_Bath_Washer_Drum_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_Bath_Washer_Drum_Brk0",
+   "file": "SM_Bath_Washer_Drum_Brk0.fbx",
+   "triangles": 1760,
+   "bbox_min_m": [
+    -0.205,
+    0.05,
+    -0.205
+   ],
+   "bbox_max_m": [
+    0.205,
+    0.5,
+    0.205
+   ],
+   "materials": [
+    "Hero_SM_Bath_Washer_Drum",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_Bath_Washer_Drum_Brk1",
+   "file": "SM_Bath_Washer_Drum_Brk1.fbx",
+   "triangles": 564,
+   "bbox_min_m": [
+    -0.2,
+    0.09,
+    -0.1803
+   ],
+   "bbox_max_m": [
+    0.1144,
+    0.45,
+    0.1803
+   ],
+   "materials": [
+    "Hero_SM_Bath_Washer_Drum",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_Bath_Washer_Drum_Brk2",
+   "file": "SM_Bath_Washer_Drum_Brk2.fbx",
+   "triangles": 188,
+   "bbox_min_m": [
+    -0.1268,
+    0.1166,
+    -0.196
+   ],
+   "bbox_max_m": [
+    0.1168,
+    0.3834,
+    -0.13
+   ],
+   "materials": [
+    "Hero_SM_Bath_Washer_Drum",
+    "Break"
+   ]
+  }
+ ],
+ "note": "the washing machine's drum, its own piece on its axis (Y) so that it turns: perforated steel shell, rolled rim, lifters, spider, a towel inside",
+ "kept_slots": [],
+ "triangles": 2512,
+ "bbox_min_m": [
+  -0.205,
+  0.05,
+  -0.205
+ ],
+ "bbox_max_m": [
+  0.205,
+  0.5,
+  0.205
+ ],
+ "materials": [
+  "Hero_SM_Bath_Washer_Drum"
+ ],
+ "lod_triangles": [
+  2512,
+  879,
+  300
+ ],
+ "ucx": 1,
+ "room": "bath",
+ "ru": "Барабан стиральной машины (вращается)",
+ "attach": {
+  "parent": "SM_Bath_Washer",
+  "at_m": [
+   [
+    0.0,
+    -0.3,
+    0.43
+   ]
+  ],
+  "move": "hinge",
+  "axis": "Y",
+  "open_deg": 120
+ },
+ "size_uu": [
+  779,
+  855,
+  779
+ ]
+}

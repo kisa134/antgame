@@ -694,11 +694,9 @@ def build_washer():
     parts.append((box("FlapSlot", 0.19, 0.23, yp - 0.0053, yp - 0.0045, 0.086, 0.09, RUBK(), 0, 0), 5))
     parts.append((lathe("Bezel", closed([(rh, 0.0), (rh + 0.004, 0.005), (0.208, 0.005), (0.214, 0.0)]), CHROME(), (0, yp, zc), 48, 0, (PI / 2, 0, 0)), 5))
     parts.append((lathe("Gasket", closed([(rh + 0.002, 0.0), (rh - 0.006, -0.012), (0.135, -0.022), (0.14, -0.036), (0.126, -0.05), (0.12, -0.05), (0.132, -0.036), (0.128, -0.02), (rh - 0.012, -0.008), (rh - 0.004, 0.0)]), RUB(), (0, yp, zc), 48, 0, (PI / 2, 0, 0)), 6))
-    drum = lathe("Drum", [(0, -0.49), (0.19, -0.49), (0.20, -0.47), (0.20, -0.07), (0.128, -0.052), (0.128, -0.058), (0.205, -0.078), (0.205, -0.48), (0.195, -0.50), (0, -0.50)], M("DrumSteel", perforated), (0, yp, zc), 48, 0, (PI / 2, 0, 0))
-    parts.append((drum, 6)); hs.box(-0.12, 0.12, -0.25, 0.19, zc - 0.205, zc - 0.185)
-    for a in (30, 150, 270):
-        parts.append((box("Lifter", -0.02, 0.02, -0.21, 0.15, zc + 0.165, zc + 0.20, gp, 0.008, 3, Matrix.Rotation(math.radians(a), 4, "Y"), (0, 0, zc)), 6))
-    parts.append((box("Towel", -0.11, 0.10, -0.17, 0.07, zc - 0.196, zc - 0.13, TERRY("TowelTeal", (0.10, 0.34, 0.38)), 0.028, 3, Rz(12)), 7))
+    # (the drum with its lifters and the towel in it is a piece of its own, SM_Bath_Washer_Drum, so that it can turn:
+    #  hero_flat_more.py build_washer_drum; here only the fixed tub behind it, seen through the drum's holes and round its rim)
+    parts.append((lathe("Tub", [(0.128, -0.050), (0.212, -0.062), (0.214, -0.50), (0, -0.512)], GREYP(), (0, yp, zc), 40, 0, (PI / 2, 0, 0)), 6))
     for sx in (-1, 1):
         for sy in (-1, 1):
             ft = lathe("Foot", [(0, 0.0), (0.02, 0.0), (0.022, 0.004), (0.016, 0.012), (0.008, 0.014), (0.008, 0.022), (0, 0.022)], BLACKP(), (sx * (hw - 0.05), sy * (hw - 0.05), 0), 16); parts.append((ft, 3)); hs.add(ft)
@@ -1104,6 +1102,9 @@ HALL = {
                          "coir door mat in a ribbed rubber tray"),
 }
 ROOMS = {"bedroom": BEDROOM, "bath": BATH, "hall": HALL}
+# KAN-41 pass 2: what was still a grey box in the flat (more pieces of these rooms; the kitchen, the living room, the corridor
+# and the loggia as rooms "fkitchen", "fliving", "corridor", "loggia"). The file shares this one's names.
+exec(compile(open(os.path.join(HERE, "hero_flat_more.py"), encoding="utf-8").read(), os.path.join(HERE, "hero_flat_more.py"), "exec"))
 
 # ================================================================================================ manifest, review, main
 def save_manifest(man):

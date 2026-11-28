@@ -48,6 +48,9 @@ namespace
 			{ TEXT("SM_V3_CurtainPanel"), AntClothKind::Curtain, true },
 			{ TEXT("SM_V31_Throw"), AntClothKind::Plaid, true },
 			{ TEXT("SM_V3_BlanketFort"), AntClothKind::Fort, true },
+			// (KAN-41 pass 2, the flat: the festive tablecloth down to the floor; the sheet drying on the loggia)
+			{ TEXT("SM_FL_Tablecloth"), AntClothKind::LongCloth, true },
+			{ TEXT("SM_G_Sheet"), AntClothKind::Sheet, true },
 		};
 		return R;
 	}
