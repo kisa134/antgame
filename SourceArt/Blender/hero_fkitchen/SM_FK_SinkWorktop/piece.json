@@ -1,0 +1,106 @@
+{
+ "name": "SM_FK_SinkWorktop",
+ "file": "SM_FK_SinkWorktop.fbx",
+ "set": "hero_fkitchen",
+ "break_class": "wood",
+ "textures": {
+  "C": "SM_FK_SinkWorktop/tex/T_SM_FK_SinkWorktop_C.png",
+  "N": "SM_FK_SinkWorktop/tex/T_SM_FK_SinkWorktop_N.png",
+  "R": "SM_FK_SinkWorktop/tex/T_SM_FK_SinkWorktop_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_FK_SinkWorktop_Brk0",
+   "file": "SM_FK_SinkWorktop_Brk0.fbx",
+   "triangles": 808,
+   "bbox_min_m": [
+    -0.0574,
+    -0.6,
+    0.8098
+   ],
+   "bbox_max_m": [
+    0.3,
+    0.0,
+    0.853
+   ],
+   "materials": [
+    "Hero_SM_FK_SinkWorktop",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_FK_SinkWorktop_Brk1",
+   "file": "SM_FK_SinkWorktop_Brk1.fbx",
+   "triangles": 216,
+   "bbox_min_m": [
+    -0.296,
+    -0.56,
+    0.792
+   ],
+   "bbox_max_m": [
+    0.296,
+    -0.02,
+    0.81
+   ],
+   "materials": [
+    "Hero_SM_FK_SinkWorktop",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_FK_SinkWorktop_Brk2",
+   "file": "SM_FK_SinkWorktop_Brk2.fbx",
+   "triangles": 808,
+   "bbox_min_m": [
+    -0.3,
+    -0.6,
+    0.8098
+   ],
+   "bbox_max_m": [
+    0.007,
+    0.0,
+    0.853
+   ],
+   "materials": [
+    "Hero_SM_FK_SinkWorktop",
+    "Break"
+   ]
+  }
+ ],
+ "note": "butcher-block worktop round the sink with the bowl's cut-out, silicone bead, drip groove",
+ "kept_slots": [],
+ "textures_owner": {
+  "C": "SM_FK_SinkWorktop/tex_owner/T_SM_FK_SinkWorktop_C.png",
+  "N": "SM_FK_SinkWorktop/tex_owner/T_SM_FK_SinkWorktop_N.png",
+  "R": "SM_FK_SinkWorktop/tex_owner/T_SM_FK_SinkWorktop_R.png"
+ },
+ "triangles": 1332,
+ "bbox_min_m": [
+  -0.3,
+  -0.6,
+  0.792
+ ],
+ "bbox_max_m": [
+  0.3,
+  0.0,
+  0.853
+ ],
+ "materials": [
+  "Hero_SM_FK_SinkWorktop"
+ ],
+ "lod_triangles": [
+  1332,
+  466,
+  158
+ ],
+ "ucx": 4,
+ "room": "fkitchen",
+ "ru": "Столешница вокруг мойки",
+ "size_uu": [
+  1140,
+  1140,
+  116
+ ]
+}
