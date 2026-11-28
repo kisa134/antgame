@@ -1,0 +1,44 @@
+{
+ "name": "SM_FL_Tablecloth",
+ "file": "SM_FL_Tablecloth.fbx",
+ "set": "hero_fliving",
+ "break_class": "cloth",
+ "tiling": true,
+ "textures": {
+  "C": "SM_FL_Tablecloth/tex/T_SM_FL_Tablecloth_C.png",
+  "N": "SM_FL_Tablecloth/tex/T_SM_FL_Tablecloth_N.png",
+  "R": "SM_FL_Tablecloth/tex/T_SM_FL_Tablecloth_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [],
+ "note": "festive tablecloth down to the floor on all sides: a seamless 300 uu linen weave with a red and gold check (AntCloth tiles it and simulates it; the ants climb it and pull it)",
+ "kept_slots": [],
+ "triangles": 11420,
+ "bbox_min_m": [
+  -0.8497,
+  -0.6681,
+  0.0139
+ ],
+ "bbox_max_m": [
+  0.8552,
+  0.6427,
+  0.7555
+ ],
+ "materials": [
+  "Hero_SM_FL_Tablecloth"
+ ],
+ "lod_triangles": [
+  11420,
+  4568,
+  1712
+ ],
+ "ucx": 1,
+ "room": "fliving",
+ "ru": "Скатерть праздничная (до пола)",
+ "size_uu": [
+  3239,
+  2491,
+  1409
+ ]
+}

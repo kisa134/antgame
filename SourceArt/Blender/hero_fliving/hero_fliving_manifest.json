@@ -1,0 +1,396 @@
+{
+ "note": "Hero art of the flat, fliving (Tools/blender/hero_flat.py, KAN-41): LOD0 + UCX in <name>.fbx, _LOD1/_LOD2, _Brk<i> pieces; tex/T_<name>_{C,N,R}.png; 'attach' = where a part sits on its parent and how it moves (metres, the parent's frame, front -Y)",
+ "pieces": [
+  {
+   "name": "SM_FL_CableDuct",
+   "file": "SM_FL_CableDuct.fbx",
+   "set": "hero_fliving",
+   "break_class": "plastic",
+   "textures": {
+    "C": "SM_FL_CableDuct/tex/T_SM_FL_CableDuct_C.png",
+    "N": "SM_FL_CableDuct/tex/T_SM_FL_CableDuct_N.png",
+    "R": "SM_FL_CableDuct/tex/T_SM_FL_CableDuct_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_FL_CableDuct_Brk0",
+     "file": "SM_FL_CableDuct_Brk0.fbx",
+     "triangles": 336,
+     "bbox_min_m": [
+      -1.445,
+      -0.0414,
+      2.4186
+     ],
+     "bbox_max_m": [
+      -0.083,
+      0.0,
+      2.4414
+     ],
+     "materials": [
+      "Hero_SM_FL_CableDuct",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_FL_CableDuct_Brk1",
+     "file": "SM_FL_CableDuct_Brk1.fbx",
+     "triangles": 416,
+     "bbox_min_m": [
+      -1.486,
+      -0.043,
+      2.0
+     ],
+     "bbox_max_m": [
+      -1.434,
+      0.0,
+      2.4415
+     ],
+     "materials": [
+      "Hero_SM_FL_CableDuct",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_FL_CableDuct_Brk2",
+     "file": "SM_FL_CableDuct_Brk2.fbx",
+     "triangles": 2164,
+     "bbox_min_m": [
+      -1.6108,
+      -0.21,
+      2.0
+     ],
+     "bbox_max_m": [
+      0.006,
+      0.16,
+      2.446
+     ],
+     "materials": [
+      "Hero_SM_FL_CableDuct",
+      "Break"
+     ]
+    }
+   ],
+   "note": "white cable trunking under the living room's ceiling: sleeve through the wall, run, elbow, drop to the bookshelf's top, cables coiled there (the ants' road)",
+   "kept_slots": [],
+   "triangles": 2916,
+   "bbox_min_m": [
+    -1.6108,
+    -0.21,
+    2.0
+   ],
+   "bbox_max_m": [
+    0.006,
+    0.16,
+    2.446
+   ],
+   "materials": [
+    "Hero_SM_FL_CableDuct"
+   ],
+   "lod_triangles": [
+    2916,
+    1020,
+    349
+   ],
+   "ucx": 5,
+   "room": "fliving",
+   "ru": "Кабель-канал в гостиной",
+   "size_uu": [
+    3072,
+    703,
+    847
+   ]
+  },
+  {
+   "name": "SM_FL_GarlandA",
+   "file": "SM_FL_GarlandA.fbx",
+   "set": "hero_fliving",
+   "break_class": "paper",
+   "textures": {
+    "C": "SM_FL_GarlandA/tex/T_SM_FL_GarlandA_C.png",
+    "N": "SM_FL_GarlandA/tex/T_SM_FL_GarlandA_N.png",
+    "R": "SM_FL_GarlandA/tex/T_SM_FL_GarlandA_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_FL_GarlandA_Brk0",
+     "file": "SM_FL_GarlandA_Brk0.fbx",
+     "triangles": 404,
+     "bbox_min_m": [
+      -0.0366,
+      -0.8985,
+      0.757
+     ],
+     "bbox_max_m": [
+      0.2366,
+      0.0185,
+      2.0026
+     ],
+     "materials": [
+      "Hero_SM_FL_GarlandA",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_FL_GarlandA_Brk1",
+     "file": "SM_FL_GarlandA_Brk1.fbx",
+     "triangles": 252,
+     "bbox_min_m": [
+      0.005,
+      -0.8444,
+      0.6996
+     ],
+     "bbox_max_m": [
+      0.1925,
+      -0.0361,
+      1.9445
+     ],
+     "materials": [
+      "Hero_SM_FL_GarlandA",
+      "Break"
+     ]
+    }
+   ],
+   "note": "birthday bunting from the bookshelf's top down to the festive table: cotton tape, paper pennants in four colours, paper tape at both ends (the ants walk along it)",
+   "kept_slots": [],
+   "triangles": 656,
+   "bbox_min_m": [
+    -0.0366,
+    -0.8985,
+    0.6996
+   ],
+   "bbox_max_m": [
+    0.2366,
+    0.0185,
+    2.0026
+   ],
+   "materials": [
+    "Hero_SM_FL_GarlandA"
+   ],
+   "lod_triangles": [
+    656,
+    228,
+    78
+   ],
+   "ucx": 1,
+   "room": "fliving",
+   "ru": "Гирлянда из флажков: стеллаж — стол",
+   "size_uu": [
+    519,
+    1742,
+    2476
+   ]
+  },
+  {
+   "name": "SM_FL_GarlandB",
+   "file": "SM_FL_GarlandB.fbx",
+   "set": "hero_fliving",
+   "break_class": "paper",
+   "textures": {
+    "C": "SM_FL_GarlandB/tex/T_SM_FL_GarlandB_C.png",
+    "N": "SM_FL_GarlandB/tex/T_SM_FL_GarlandB_N.png",
+    "R": "SM_FL_GarlandB/tex/T_SM_FL_GarlandB_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_FL_GarlandB_Brk0",
+     "file": "SM_FL_GarlandB_Brk0.fbx",
+     "triangles": 1116,
+     "bbox_min_m": [
+      -0.0355,
+      -0.011,
+      0.757
+     ],
+     "bbox_max_m": [
+      0.0355,
+      1.0903,
+      2.4723
+     ],
+     "materials": [
+      "Hero_SM_FL_GarlandB",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_FL_GarlandB_Brk1",
+     "file": "SM_FL_GarlandB_Brk1.fbx",
+     "triangles": 360,
+     "bbox_min_m": [
+      -0.0085,
+      0.0326,
+      0.7127
+     ],
+     "bbox_max_m": [
+      0.0085,
+      1.0349,
+      2.4094
+     ],
+     "materials": [
+      "Hero_SM_FL_GarlandB",
+      "Break"
+     ]
+    }
+   ],
+   "note": "birthday bunting from the curtain pole down to the festive table: cotton tape tied round the pole, paper pennants (the ants walk along it)",
+   "kept_slots": [],
+   "triangles": 1476,
+   "bbox_min_m": [
+    -0.0355,
+    -0.011,
+    0.7127
+   ],
+   "bbox_max_m": [
+    0.0355,
+    1.0903,
+    2.4723
+   ],
+   "materials": [
+    "Hero_SM_FL_GarlandB"
+   ],
+   "lod_triangles": [
+    1476,
+    515,
+    177
+   ],
+   "ucx": 1,
+   "room": "fliving",
+   "ru": "Гирлянда из флажков: карниз — стол",
+   "size_uu": [
+    135,
+    2092,
+    3343
+   ]
+  },
+  {
+   "name": "SM_FL_TVCable",
+   "file": "SM_FL_TVCable.fbx",
+   "set": "hero_fliving",
+   "break_class": "plastic",
+   "textures": {
+    "C": "SM_FL_TVCable/tex/T_SM_FL_TVCable_C.png",
+    "N": "SM_FL_TVCable/tex/T_SM_FL_TVCable_N.png",
+    "R": "SM_FL_TVCable/tex/T_SM_FL_TVCable_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_FL_TVCable_Brk0",
+     "file": "SM_FL_TVCable_Brk0.fbx",
+     "triangles": 3324,
+     "bbox_min_m": [
+      -0.0853,
+      -0.0744,
+      -0.0009
+     ],
+     "bbox_max_m": [
+      0.3822,
+      0.3005,
+      0.5098
+     ],
+     "materials": [
+      "Hero_SM_FL_TVCable",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_FL_TVCable_Brk1",
+     "file": "SM_FL_TVCable_Brk1.fbx",
+     "triangles": 3232,
+     "bbox_min_m": [
+      -0.3434,
+      -0.0975,
+      -0.0001
+     ],
+     "bbox_max_m": [
+      0.173,
+      0.0324,
+      0.089
+     ],
+     "materials": [
+      "Hero_SM_FL_TVCable",
+      "Break"
+     ]
+    }
+   ],
+   "note": "the TV's cables over the front edge of its stand: two mains cords and the aerial cable in velcro ties down to a black power strip (the ants climb them)",
+   "kept_slots": [],
+   "triangles": 6556,
+   "bbox_min_m": [
+    -0.3434,
+    -0.0975,
+    -0.0009
+   ],
+   "bbox_max_m": [
+    0.3822,
+    0.3005,
+    0.5098
+   ],
+   "materials": [
+    "Hero_SM_FL_TVCable"
+   ],
+   "lod_triangles": [
+    6556,
+    2294,
+    785
+   ],
+   "ucx": 3,
+   "room": "fliving",
+   "ru": "Кабели телевизора с удлинителем",
+   "size_uu": [
+    1379,
+    756,
+    970
+   ]
+  },
+  {
+   "name": "SM_FL_Tablecloth",
+   "file": "SM_FL_Tablecloth.fbx",
+   "set": "hero_fliving",
+   "break_class": "cloth",
+   "tiling": true,
+   "textures": {
+    "C": "SM_FL_Tablecloth/tex/T_SM_FL_Tablecloth_C.png",
+    "N": "SM_FL_Tablecloth/tex/T_SM_FL_Tablecloth_N.png",
+    "R": "SM_FL_Tablecloth/tex/T_SM_FL_Tablecloth_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [],
+   "note": "festive tablecloth down to the floor on all sides: a seamless 300 uu linen weave with a red and gold check (AntCloth tiles it and simulates it; the ants climb it and pull it)",
+   "kept_slots": [],
+   "triangles": 11420,
+   "bbox_min_m": [
+    -0.8497,
+    -0.6681,
+    0.0139
+   ],
+   "bbox_max_m": [
+    0.8552,
+    0.6427,
+    0.7555
+   ],
+   "materials": [
+    "Hero_SM_FL_Tablecloth"
+   ],
+   "lod_triangles": [
+    11420,
+    4568,
+    1712
+   ],
+   "ucx": 1,
+   "room": "fliving",
+   "ru": "Скатерть праздничная (до пола)",
+   "size_uu": [
+    3239,
+    2491,
+    1409
+   ]
+  }
+ ]
+}
