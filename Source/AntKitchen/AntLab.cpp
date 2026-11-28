@@ -1,5 +1,7 @@
 ﻿#include "AntLab.h"
 #include "AntCharacter.h"
+#include "AntMovementComponent.h"
+#include "UObject/UObjectIterator.h"
 #include "AntKitchenGameMode.h"
 #include "AntGameState.h"
 #include "AntRun.h"
@@ -521,6 +523,12 @@ bool Activate(TCHAR Id)
 
 const FAntLabVariant* Get() { return GLab.Get(); }
 
+bool NoClimb()
+{
+	static const bool b = FParse::Param(FCommandLine::Get(), TEXT("AntLabNoClimb"));
+	return b;
+}
+
 int32 RoomIndexAt(const FVector& P, float Grow)
 {
 	const FAntLabVariant* V = Get();
@@ -856,6 +864,56 @@ bool DevCommand(AAntKitchenGameMode* GM, const TArray<FString>& A)
 			UE_LOG(LogTemp, Display, TEXT("ANTLAB grab: going for «%s» at %s"), *Best->LootName, *Best->GetActorLocation().ToCompactString());
 		}
 	}
+	else if (Sub == TEXT("climb") && W)
+	{
+		// KAN-44 dev: every solid thing of the flat an ant can bump into, by whether its harness holds on it (UAntMovementComponent::IsStickable)
+		const FBox Area = PlayArea().ExpandBy(300.f);
+		int32 Yes = 0, Moving = 0, Tagged = 0, Other = 0;
+		TArray<FString> Names;
+		for (TObjectIterator<UPrimitiveComponent> It; It; ++It)
+		{
+			const UPrimitiveComponent* C = *It;
+			if (C->GetWorld() != W || !C->IsRegistered() || !C->IsQueryCollisionEnabled() || !Area.IsInside(C->Bounds.Origin)) { continue; }
+			if (C->GetCollisionResponseToChannel(ECC_Pawn) != ECR_Block) { continue; }
+			const AActor* O = C->GetOwner();
+			const ECollisionChannel T = C->GetCollisionObjectType();
+			if (!O || O->IsA<APawn>() || T == ECC_PhysicsBody || T == ECC_Pawn) { continue; }   // (creatures; food and props have their own rule)
+			if (C->ComponentHasTag(TEXT("AntNoClimb"))) { ++Tagged; }
+			else if (T == ECC_WorldStatic || T == ECC_AntClimbable) { ++Yes; Moving += T == ECC_AntClimbable ? 1 : 0; }
+			else
+			{
+				++Other;
+				const UStaticMeshComponent* SM = Cast<UStaticMeshComponent>(C);
+				if (Names.Num() < 16) { Names.AddUnique(FString::Printf(TEXT("%s/%s type %d"), *O->GetClass()->GetName(), SM && SM->GetStaticMesh() ? *SM->GetStaticMesh()->GetName() : *C->GetClass()->GetName(), (int32)T)); }
+			}
+		}
+		UE_LOG(LogTemp, Display, TEXT("ANTLAB climb: %d solid surfaces in the flat, ants hold on %d (%d of them moving parts), %d carry AntNoClimb%s, %d of another collision type%s%s"),
+			Yes + Tagged + Other, Yes, Moving, Tagged, NoClimb() ? TEXT(" (-AntLabNoClimb)") : TEXT(""), Other, Names.Num() ? TEXT(": ") : TEXT(""), *FString::Join(Names, TEXT("; ")));
+	}
+	else if (Sub == TEXT("surf") && W)
+	{
+		// KAN-44 dev: what every ant stands on right now (me, then up to N others): floor, wall or ceiling, and the thing under its feet
+		int32 Left = A.IsValidIndex(2) ? FCString::Atoi(*A[2]) : 4;
+		for (TActorIterator<AAntCharacter> It(W); It; ++It)
+		{
+			AAntCharacter* Ant = *It;
+			const UAntMovementComponent* M = Cast<UAntMovementComponent>(Ant->GetCharacterMovement());
+			if (Ant->bDead || Ant->Creature != 0 || !M || (Ant != Me && Left-- <= 0)) { continue; }
+			const FVector P = Ant->GetActorLocation();
+			const FVector N = M->GetSurfaceNormal();
+			FHitResult H;
+			FCollisionQueryParams Q(SCENE_QUERY_STAT(AntLabSurf), false, Ant);
+			const UPrimitiveComponent* C = W->LineTraceSingleByObjectType(H, P, P - N * 200.f, UAntMovementComponent::SurfaceObjects(), Q) ? H.GetComponent() : nullptr;
+			const UStaticMeshComponent* SM = Cast<UStaticMeshComponent>(C);
+			TArray<FString> Tags;
+			if (C) { for (const FName& T : C->ComponentTags) { Tags.Add(T.ToString()); } }
+			UE_LOG(LogTemp, Display, TEXT("ANTLAB surf: %s team %d at %s, %.0f above the floor, %s on a %s (normal %.2f %.2f %.2f), under it %s/%s type %d [%s]"),
+				Ant == Me ? TEXT("ME") : (Ant->IsPlayerControlled() ? TEXT("player") : TEXT("bot")), (int32)Ant->Team, *P.ToCompactString(), P.Z - V->Origin.Z,
+				M->IsCrawling() ? TEXT("crawling") : TEXT("FALLING"), N.Z > 0.7f ? TEXT("FLOOR") : (N.Z < -0.7f ? TEXT("CEILING") : TEXT("WALL")), N.X, N.Y, N.Z,
+				C && C->GetOwner() ? *C->GetOwner()->GetClass()->GetName() : TEXT("nothing"), SM && SM->GetStaticMesh() ? *SM->GetStaticMesh()->GetName() : TEXT("-"), C ? (int32)C->GetCollisionObjectType() : -1,
+				*FString::Join(Tags, TEXT(",")));
+		}
+	}
 	else if (Sub == TEXT("ceiling"))
 	{
 		const bool bShow = A.IsValidIndex(2) ? FCString::Atoi(*A[2]) != 0 : true;
@@ -870,7 +928,7 @@ bool DevCommand(AAntKitchenGameMode* GM, const TArray<FString>& A)
 	}
 	else
 	{
-		UE_LOG(LogTemp, Display, TEXT("ANTLAB commands: lab info | check | open <id|all> | shut <id|all> | tp <node|food N|cake|nest> | near | grab | ceiling 0|1"));
+		UE_LOG(LogTemp, Display, TEXT("ANTLAB commands: lab info | check | open <id|all> | shut <id|all> | tp <node|food N|cake|nest> | near | grab | ceiling 0|1 | climb | surf [N]"));
 	}
 	return true;
 }
@@ -909,7 +967,7 @@ void AAntLabHatch::EnsurePlate()
 	}
 	const FAntLabHatchDef& D = V->Hatches[HatchIndex];
 	Plate = BoxPart(nullptr, -D.S * 0.5f, D.S * 0.5f, FLinearColor(0.85f, 0.12f, 0.1f), true);
-	if (Plate) { Plate->ComponentTags.Add(TEXT("AntNoClimb")); }
+	if (Plate && AntLab::NoClimb()) { Plate->ComponentTags.Add(TEXT("AntNoClimb")); }
 	UsePointsLocal.Reset();
 	for (const FVector& U : D.Use) { UsePointsLocal.Add(U - GetActorLocation()); }
 	UE_LOG(LogTemp, Display, TEXT("ANTLAB hatch «%s» in place on this machine (%s), %s"), *D.Id, GetNetMode() == NM_Client ? TEXT("client") : TEXT("server"), bOpen ? TEXT("open") : TEXT("shut"));
