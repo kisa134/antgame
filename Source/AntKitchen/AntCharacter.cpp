@@ -49,6 +49,9 @@
 #include "AntFighter.h"
 #include "AntCosmetics.h"
 #include "AntDifficulty.h"
+#include "RenderCore.h"
+#include "Engine/StaticMesh.h"
+#include "Camera/PlayerCameraManager.h"
 
 AAntCharacter::AAntCharacter(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer.SetDefaultSubobjectClass<UAntMovementComponent>(ACharacter::CharacterMovementComponentName))
@@ -1599,7 +1602,7 @@ AKitchenInteractable* AAntCharacter::FindNearestInteractable(float* OutDistance)
 	for (TActorIterator<AKitchenInteractable> It(GetWorld()); It; ++It)
 	{
 		AKitchenInteractable* I = *It;
-		if (!I || !I->CanInteract(this))
+		if (!I || I->IsWrecked() || !I->CanInteract(this))   // (KAN-44: a door that went with its cabinet is not there to use)
 		{
 			continue;
 		}
@@ -1891,6 +1894,90 @@ void AAntCharacter::ServerBite_Implementation()
 	}
 }
 
+namespace
+{
+	/** Dev, -AntBodycamOld: the bodycam as it was before KAN-44 (to compare). */
+	bool AntBodycamOld()
+	{
+		static const bool b = FParse::Param(FCommandLine::Get(), TEXT("AntBodycamOld"));
+		return b;
+	}
+	constexpr float BodycamNear = 0.4f;
+	/** The near plane of this machine's views: close for the lens on the head, the project's own otherwise. */
+	void SetBodycamNear(bool bOn)
+	{
+		static const float ProjectNear = GNearClippingPlane;
+		const float Want = (bOn && !AntBodycamOld()) ? FMath::Min(ProjectNear, BodycamNear) : ProjectNear;
+		if (!FMath::IsNearlyEqual(GNearClippingPlane, Want)) { SetNearClipPlaneGlobals(Want); }
+	}
+}
+
+FVector AAntCharacter::BodycamLens() const
+{
+	const FVector C = GetActorLocation();
+	// The old ball ant: its head is a ball at (26, 0, 6) of the body frame, 12 high.
+	FVector Lens = C + (VisNormal * 19.f + VisHeading * 30.f) * VisScale();
+	const UStaticMeshComponent* H = Rig ? Rig->GetPiece(1) : nullptr;
+	if (H && H->GetStaticMesh() && H->IsVisible())
+	{
+		// The jointed ant: over the head piece wherever it is and however it is turned - clear of its top by a little more than
+		// the near plane, a third of the way from its middle to its front.
+		const FBoxSphereBounds B = H->GetStaticMesh()->GetBounds();
+		const FTransform T = H->GetComponentTransform();
+		const FVector E = B.BoxExtent * T.GetScale3D().GetAbs();
+		auto Reach = [&T, &E](const FVector& D)
+		{
+			return (float)(FMath::Abs(FVector::DotProduct(D, T.GetUnitAxis(EAxis::X))) * E.X + FMath::Abs(FVector::DotProduct(D, T.GetUnitAxis(EAxis::Y))) * E.Y
+				+ FMath::Abs(FVector::DotProduct(D, T.GetUnitAxis(EAxis::Z))) * E.Z);
+		};
+		Lens = T.TransformPosition(B.Origin) + VisNormal * (Reach(VisNormal) + BodycamNear + 0.35f) + VisHeading * (Reach(VisHeading) * 0.35f);
+	}
+	// Never through a wall or a ceiling: a ball the size of the near plane is swept from the centre of the ant (always in the
+	// open: its collision ball is 4 uu) to the lens, and the lens stops where the ball does.
+	FHitResult Hit;
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(AntBodycam), false, this);
+	if (Carrying) { Q.AddIgnoredActor(Carrying); }
+	if (GetWorld() && GetWorld()->SweepSingleByObjectType(Hit, C, Lens, FQuat::Identity, UAntMovementComponent::SurfaceObjects(), FCollisionShape::MakeSphere(BodycamNear + 0.3f), Q))
+	{
+		Lens = Hit.bStartPenetrating ? C : Hit.Location;
+	}
+	return Lens - C;
+}
+
+FString AAntCharacter::DescribeBodycam() const
+{
+	const APlayerController* PC = Cast<APlayerController>(GetController());
+	const FVector C = GetActorLocation();
+	const FVector Cam = PC && PC->PlayerCameraManager ? PC->PlayerCameraManager->GetCameraLocation() : C;
+	const FVector Rel = Cam - C;
+	// Which pieces of the body the lens is in (their own boxes), and how far the nearest box is.
+	static const TCHAR* Names[] = { TEXT("thorax"), TEXT("head"), TEXT("jaw"), TEXT("petiole"), TEXT("gaster") };
+	FString Inside;
+	float Nearest = 1.e9f;
+	for (int32 i = 0; Rig && i < 5; ++i)
+	{
+		const UStaticMeshComponent* P = Rig->GetPiece(i);
+		if (!P || !P->GetStaticMesh()) { continue; }
+		const FBox Lb = P->GetStaticMesh()->GetBoundingBox();
+		const FTransform T = P->GetComponentTransform();
+		const FVector L = T.InverseTransformPosition(Cam);
+		if (Lb.IsInside(L)) { Inside += FString(Names[i]) + TEXT(" "); }
+		Nearest = FMath::Min(Nearest, FMath::Sqrt((float)Lb.ComputeSquaredDistanceToPoint(L)) * (float)T.GetScale3D().GetAbsMax());
+	}
+	const UAntMovementComponent* M = Cast<UAntMovementComponent>(GetCharacterMovement());
+	const FVector N = M ? M->GetSurfaceNormal() : FVector::UpVector;
+	return FString::Printf(TEXT("bodycam %d (blend %.2f%s) on a %s, speed %.0f: lens %.2f ahead and %.2f above the centre of the ant, %.2f from its place on the head, arm lag %s, near plane %.2f, inside: %s, nearest piece %.2f uu"),
+		bBodycam ? 1 : 0, BodycamAlpha, AntBodycamOld() ? TEXT(", -AntBodycamOld") : TEXT(""), !M || !M->IsCrawling() ? TEXT("FALL") : (N.Z > 0.7f ? TEXT("FLOOR") : (N.Z < -0.7f ? TEXT("CEILING") : TEXT("WALL"))),
+		(float)GetVelocity().Size(), (float)FVector::DotProduct(Rel, VisHeading), (float)FVector::DotProduct(Rel, VisNormal), (float)FVector::Dist(Cam, C + BodycamLens()),
+		SpringArm && SpringArm->bEnableCameraLag ? TEXT("ON") : TEXT("off"), GNearClippingPlane, Inside.IsEmpty() ? TEXT("nothing") : *Inside, Nearest);
+}
+
+void AAntCharacter::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (bBodycam) { SetBodycamNear(false); }   // (the near plane is this machine's, not this ant's: it goes back with the ant)
+	Super::EndPlay(Reason);
+}
+
 void AAntCharacter::ToggleBodycam()
 {
 	bBodycam = !bBodycam;
@@ -1940,6 +2027,7 @@ void AAntCharacter::ApplyCameraLook()
 	}
 	Camera->PostProcessBlendWeight = 1.f;
 	Camera->SetFieldOfView(bBodycam ? 112.f : 95.f);
+	SetBodycamNear(bBodycam);   // KAN-44: the lens sits a hair above the head; the project's 2 uu near plane cut the head and the wall in front open
 	// Fisheye-ish lens for the bodycam.
 	if (APlayerController* PC = Cast<APlayerController>(GetController()))
 	{
@@ -2539,11 +2627,37 @@ void AAntCharacter::UpdateVisuals(float DeltaSeconds)
 	if (IsLocallyControlled())
 	{
 		SpringArm->SocketOffset = FVector::ZeroVector;
-		// Bodycam: camera on the ant's head, shaky and wide. Normal: close third person.
-		const FVector Head = (VisNormal * 14.f + VisHeading * 16.f) * AntShrink;
-		SpringArm->TargetOffset = FMath::VInterpTo(SpringArm->TargetOffset, bBodycam ? Head * 0.8f : VisNormal * 30.f * AntShrink, DeltaSeconds, 8.f);
+		// Bodycam: the lens on the ant's head, shaky and wide. Normal: close third person.
+		// KAN-44: the lens used to fall into the body. The causes, all of them here: the arm's position lag (18/s) left it v/18
+		// behind the ant - 16 uu at a run and 25 at a sprint, with a body 15 uu long; the offset was eased (8/s), so in a turn and
+		// over an edge onto a wall it trailed the head; it was a constant in world units and not the head (which nods, turns and
+		// grows with the caste); and it stood 5.6 uu from the centre of a 4.1 uu collision ball behind a 2 uu near plane, so a wall
+		// the ant faced was cut open. Now the lens is rigid on the head piece, nothing about it lags, and a wall pushes it back in.
+		BodycamAlpha = FMath::FInterpConstantTo(BodycamAlpha, bBodycam ? 1.f : 0.f, DeltaSeconds, 5.f);
+		const FVector Third = VisNormal * 30.f * AntShrink;
+		if (AntBodycamOld())
+		{
+			const FVector Head = (VisNormal * 14.f + VisHeading * 16.f) * AntShrink;
+			SpringArm->TargetOffset = FMath::VInterpTo(SpringArm->TargetOffset, bBodycam ? Head * 0.8f : Third, DeltaSeconds, 8.f);
+		}
+		else if (BodycamAlpha <= 0.f)
+		{
+			SpringArm->bEnableCameraLag = true;
+			SpringArm->TargetOffset = FMath::VInterpTo(SpringArm->TargetOffset, Third, DeltaSeconds, 8.f);
+		}
+		else
+		{
+			SpringArm->bEnableCameraLag = false;
+			SpringArm->TargetOffset = FMath::Lerp(Third, BodycamLens(), FMath::SmoothStep(0.f, 1.f, BodycamAlpha));
+		}
 		const float WantLen = bBodycam ? 0.f : (VisNormal.Z < 0.6f ? 175.f : 125.f) * AntShrink;
 		SpringArm->TargetArmLength = FMath::FInterpTo(SpringArm->TargetArmLength, WantLen, DeltaSeconds, bBodycam ? 12.f : 4.f);
+		if (bBodycam && SpringArm->TargetArmLength < 0.5f && !AntBodycamOld()) { SpringArm->TargetArmLength = 0.f; }
+		if (BodycamLogEvery > 0.f && GetWorld()->GetTimeSeconds() >= BodycamLogAt)
+		{
+			BodycamLogAt = GetWorld()->GetTimeSeconds() + BodycamLogEvery;
+			UE_LOG(LogTemp, Display, TEXT("ANTCAM %s"), *DescribeBodycam());
+		}
 		// The lens: focused on whatever is under the crosshair, never nearer than MinFocus. Everything in front of the
 		// focal plane stays sharp (no foreground blur), so looking at something close just softens the far room.
 		if (bMiniDof && Controller)

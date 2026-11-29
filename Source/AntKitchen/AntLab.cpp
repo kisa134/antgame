@@ -1,6 +1,7 @@
 ﻿#include "AntLab.h"
 #include "AntCharacter.h"
 #include "AntMovementComponent.h"
+#include "AntArmy.h"
 #include "UObject/UObjectIterator.h"
 #include "AntKitchenGameMode.h"
 #include "AntGameState.h"
@@ -900,13 +901,14 @@ bool DevCommand(AAntKitchenGameMode* GM, const TArray<FString>& A)
 	else if (Sub == TEXT("climb") && W)
 	{
 		// KAN-44 dev: every solid thing of the flat an ant can bump into, by whether its harness holds on it (UAntMovementComponent::IsStickable)
-		const FBox Area = PlayArea().ExpandBy(300.f);
+		const FBox Flat = PlayArea();   // (flat on the floor: only its X and Y are a limit)
+		const FBox2D Area(FVector2D(Flat.Min) - FVector2D(300.f), FVector2D(Flat.Max) + FVector2D(300.f));
 		int32 Yes = 0, Moving = 0, Tagged = 0, Other = 0;
 		TArray<FString> Names;
 		for (TObjectIterator<UPrimitiveComponent> It; It; ++It)
 		{
 			const UPrimitiveComponent* C = *It;
-			if (C->GetWorld() != W || !C->IsRegistered() || !C->IsQueryCollisionEnabled() || !Area.IsInside(C->Bounds.Origin)) { continue; }
+			if (C->GetWorld() != W || !C->IsRegistered() || !C->IsQueryCollisionEnabled() || !Area.IsInside(FVector2D(C->Bounds.Origin))) { continue; }
 			if (C->GetCollisionResponseToChannel(ECC_Pawn) != ECR_Block) { continue; }
 			const AActor* O = C->GetOwner();
 			const ECollisionChannel T = C->GetCollisionObjectType();
@@ -925,13 +927,26 @@ bool DevCommand(AAntKitchenGameMode* GM, const TArray<FString>& A)
 	}
 	else if (Sub == TEXT("surf") && W)
 	{
-		// KAN-44 dev: what every ant stands on right now (me, then up to N others): floor, wall or ceiling, and the thing under its feet
-		int32 Left = A.IsValidIndex(2) ? FCString::Atoi(*A[2]) : 4;
+		// KAN-44 dev: what the ants stand on right now (me, then the N of my colony nearest to me): floor, wall or ceiling, and the thing under their feet
+		TArray<AAntCharacter*> Ants;
 		for (TActorIterator<AAntCharacter> It(W); It; ++It)
 		{
-			AAntCharacter* Ant = *It;
+			if (!It->bDead && It->Creature == 0 && *It != Me && (!Me || It->Team == Me->Team)) { Ants.Add(*It); }
+		}
+		const FVector MyAt = Me ? Me->GetActorLocation() : FVector::ZeroVector;
+		Ants.Sort([&MyAt](const AAntCharacter& L, const AAntCharacter& R) { return FVector::DistSquared(L.GetActorLocation(), MyAt) < FVector::DistSquared(R.GetActorLocation(), MyAt); });
+		Ants.SetNum(FMath::Min(Ants.Num(), A.IsValidIndex(2) ? FCString::Atoi(*A[2]) : 4));
+		if (Me) { Ants.Insert(Me, 0); }
+		if (const AAntArmy* Squad = Me ? AAntArmy::FindFor(Me) : nullptr)
+		{
+			// (the squad is drawn workers on the commander's trail: its head is the actor)
+			UE_LOG(LogTemp, Display, TEXT("ANTLAB surf: my squad of %d, its head at %s, %.0f above the floor, %.0f from me"), Squad->Count, *Squad->GetActorLocation().ToCompactString(), Squad->GetActorLocation().Z - V->Origin.Z,
+				(float)FVector::Dist(Squad->GetActorLocation(), MyAt));
+		}
+		for (AAntCharacter* Ant : Ants)
+		{
 			const UAntMovementComponent* M = Cast<UAntMovementComponent>(Ant->GetCharacterMovement());
-			if (Ant->bDead || Ant->Creature != 0 || !M || (Ant != Me && Left-- <= 0)) { continue; }
+			if (!M) { continue; }
 			const FVector P = Ant->GetActorLocation();
 			const FVector N = M->GetSurfaceNormal();
 			FHitResult H;

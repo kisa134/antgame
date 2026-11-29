@@ -35,6 +35,16 @@ public:
 
 	float InteractRadius = 230.f;
 
+	/** KAN-44: the hinged art part of this thing (a door, a drawer, a lid) and its row in KitchenArt::Instances(). AntWreck takes the
+	 *  part over when the piece of furniture it hangs on moves or breaks (AntWreck.cpp, "parts"). */
+	UPROPERTY() UStaticMeshComponent* WreckPart = nullptr;
+	int32 WreckPartInst = -1;
+	void SetWreckPart(UStaticMeshComponent* Part, const TCHAR* Name, int32 Index);
+	/** Every machine: a wreck body stands in for the part (what rides its hinge is hidden with it, nobody can use it) / the part is back. */
+	void SetWrecked(bool bIn);
+	bool IsWrecked() const { return bWrecked; }
+	bool bWrecked = false;
+
 	virtual void BeginPlay() override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	/** KAN-40, a flat (AntLab): the variant this gadget was spawned in and the scale of its art group's home (KitchenArt::FHome::Tm).

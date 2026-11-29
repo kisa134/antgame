@@ -110,6 +110,54 @@ void AKitchenInteractable::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 	DOREPLIFETIME_CONDITION(AKitchenInteractable, HomeScale, COND_InitialOnly);
 }
 
+void AKitchenInteractable::SetWreckPart(UStaticMeshComponent* Part, const TCHAR* Name, int32 Index)
+{
+	if (!Part)
+	{
+		return;
+	}
+	const TConstArrayView<FKitchenArtInst> All = KitchenArt::Instances();
+	for (int32 i = 0; i < All.Num(); ++i)
+	{
+		if (All[i].Index == Index && FCString::Stricmp(All[i].Name, Name) == 0)
+		{
+			WreckPart = Part;
+			WreckPartInst = i;
+			return;
+		}
+	}
+}
+
+void AKitchenInteractable::SetWrecked(bool bIn)
+{
+	if (bWrecked == bIn || !WreckPart)
+	{
+		return;
+	}
+	bWrecked = bIn;
+	// (the part itself is AntWreck's to hide and to bring back; this is what travels on the same hinge: the plates in a rack)
+	TArray<USceneComponent*> Kids;
+	if (USceneComponent* Pivot = WreckPart->GetAttachParent()) { Pivot->GetChildrenComponents(true, Kids); }
+	for (USceneComponent* K : Kids)
+	{
+		UStaticMeshComponent* C = Cast<UStaticMeshComponent>(K);
+		if (!C || C == WreckPart)
+		{
+			continue;
+		}
+		if (bIn)
+		{
+			if (C->IsVisible()) { C->SetVisibility(false); C->ComponentTags.AddUnique(TEXT("WreckHid")); }
+			if (C->GetCollisionEnabled() != ECollisionEnabled::NoCollision) { C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->ComponentTags.AddUnique(TEXT("WreckNoCol")); }
+		}
+		else
+		{
+			if (C->ComponentTags.Remove(FName(TEXT("WreckHid"))) > 0) { C->SetVisibility(true); }
+			if (C->ComponentTags.Remove(FName(TEXT("WreckNoCol"))) > 0) { C->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics); }
+		}
+	}
+}
+
 void AKitchenInteractable::BeginPlay()
 {
 	if (!HasAuthority())
@@ -365,7 +413,12 @@ void AKitchenDoor::Build()
 	Hinge = AntKit::AddPivot(this, Root, FVector::ZeroVector);
 	// The modelled kitchen has a real door for every kind (hinge and motion as below); the boxes are the old kitchen.
 	const bool bArt = KitchenArt::Enabled();
-	auto ArtDoor = [this, bArt](const TCHAR* Name) { return bArt && KitchenArt::AddAt(this, Hinge, Name, 0, KitchenArt::ESolid::Moving, false, TEXT("ArtDoor")) != nullptr; };
+	auto ArtDoor = [this, bArt](const TCHAR* Name)
+	{
+		UStaticMeshComponent* C = bArt ? KitchenArt::AddAt(this, Hinge, Name, 0, KitchenArt::ESolid::Moving, false, TEXT("ArtDoor")) : nullptr;
+		SetWreckPart(C, Name, 0);   // KAN-44: it goes with the fridge, the oven, the microwave it hangs on
+		return C != nullptr;
+	};
 
 	switch (Kind)
 	{
