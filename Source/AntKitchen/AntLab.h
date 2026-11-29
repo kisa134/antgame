@@ -21,7 +21,7 @@ class AAntCharacter;
  * choice travels to the clients in AAntGameState::LabVariant. Process-wide: one world plays at a time.
  * Units: the JSON is in metres from the flat's inner south-west corner; everything below is already in uu (world).
  */
-struct FAntLabBox { FVector C; FVector S; FRotator R; FLinearColor Col; FString Kind; FString Room; FString Tag; FString Art; bool bClimb = false; bool bCollide = true; };
+struct FAntLabBox { FVector C; FVector S; FRotator R; FLinearColor Col; FString Kind; FString Room; FString Tag; FString Art; bool bClimb = false; bool bCollide = true; FString Id; /* KAN-45: the data's own name of the box ("wKC#57") */ };
 /** KAN-40. A basin of the liquid simulation (UAntFluidWorld), world uu: the rectangle, the level of its bed (measured at Ref), how far above and below it the bed is looked for, the cell. */
 struct FAntLabBasin { FString Name; FVector2D Min, Max, Ref; float Z = 0.f, Up = 45.f, Down = 40.f, Dx = 25.f, Fill = -1.e9f; int32 Sub = 1; };
 /** KAN-40. Where an art group of the kitchen stands in the flat: K (the kitchen, a plain offset) and L (the flat: offset, yaw, scale per axis). */

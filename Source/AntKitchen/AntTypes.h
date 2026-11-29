@@ -115,6 +115,8 @@ namespace AntSfx
 		StepWood, StepMetal, StepFabric, StepSoil, StepGrass, Count };
 	/** Footstep id for the surface the foot is on (components tagged Surf_* by the kitchen builder; default: hard tile). */
 	ANTKITCHEN_API uint8 StepFor(const class UPrimitiveComponent* Surface);
+	/** KAN-45: the same, where the foot lands: one floor slab of a lab flat wears a different finish in every room. */
+	ANTKITCHEN_API uint8 StepFor(const class UPrimitiveComponent* Surface, const FVector& At);
 	ANTKITCHEN_API class USoundBase* Get(uint8 Id);
 	/** Shared distance falloff for looping world sounds. */
 	ANTKITCHEN_API class USoundAttenuation* Attenuation();

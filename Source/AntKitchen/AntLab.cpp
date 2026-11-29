@@ -4,6 +4,7 @@
 #include "AntGameState.h"
 #include "AntRun.h"
 #include "AntRaid.h"
+#include "AntLabFinish.h"
 #include "KitchenBuilder.h"
 #include "KitchenLoot.h"
 #include "HumanCharacter.h"
@@ -125,6 +126,7 @@ namespace
 				B.bClimb = Num(O, TEXT("climb")) > 0.5;
 				B.bCollide = Num(O, TEXT("nocol")) < 0.5;
 				B.Art = Str(O, TEXT("art"));
+				B.Id = Str(O, TEXT("id"));
 				V->Boxes.Add(B);
 			}
 		}
@@ -855,6 +857,10 @@ bool DevCommand(AAntKitchenGameMode* GM, const TArray<FString>& A)
 			Me->ApplyTeleport(Best->GetActorLocation() + FVector(60.f, 0.f, 20.f));
 			UE_LOG(LogTemp, Display, TEXT("ANTLAB grab: going for «%s» at %s"), *Best->LootName, *Best->GetActorLocation().ToCompactString());
 		}
+	}
+	else if (Sub == TEXT("finish"))
+	{
+		AntLabFinish::DevCommand(GM, A);   // KAN-45: lab finish <0..3> | lab finish room <id> <n> | lab finish info
 	}
 	else if (Sub == TEXT("ceiling"))
 	{

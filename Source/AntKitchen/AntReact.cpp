@@ -2,6 +2,7 @@
 // reactive objects of the chains C7..C20. Server-authoritative; every machine draws from the replicated numbers.
 #include "AntReact.h"
 #include "AntMatter.h"
+#include "AntLabFinish.h"
 #include "AntCharacter.h"
 #include "AntKitchenGameMode.h"
 #include "AntRun.h"
@@ -2869,6 +2870,11 @@ bool DevCommand(AAntKitchenGameMode* GM, const TArray<FString>& A)
 			{
 				FString Why;
 				const FAntMatProps* M = AntMaterials::ForComponent(H.GetComponent(), &Why);
+				FString Fin;   // KAN-45: a lab flat's wall or floor: the finish at this point
+				if (AntLabFinish::MatAt(H.GetComponent(), H.ImpactPoint, Fin))
+				{
+					if (const FAntMatProps* F = AntMaterials::Find(Fin)) { M = F; Why = TEXT("отделка ") + Fin; }
+				}
 				const UStaticMeshComponent* S = Cast<UStaticMeshComponent>(H.GetComponent());
 				Line = FString::Printf(TEXT("%s / %s (%s) в %s: %s [%s]"), *GetNameSafe(H.GetActor()), *GetNameSafe(H.GetComponent()), S && S->GetStaticMesh() ? *S->GetStaticMesh()->GetName() : TEXT("-"),
 					*H.ImpactPoint.ToCompactString(), M ? *AntMaterials::Describe(*M) : TEXT("материал не известен"), *Why);

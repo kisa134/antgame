@@ -85,6 +85,11 @@ namespace AntState
 	ANTKITCHEN_API void SetSpots(UPrimitiveComponent* C, ESource Source, TConstArrayView<FSpot> Spots);
 	/** Adds a spot at a WORLD point (merges with a spot of the same kind it overlaps: the larger radius, the stronger strength). */
 	ANTKITCHEN_API void AddSpot(UPrimitiveComponent* C, ESource Source, const FVector& World, float Radius, EKind Kind, float Strength);
+	/**
+	 * KAN-45. Skin is drawn in place of Host (a finish panel on a face of a hidden wall): whatever Host shows, Skin shows too -
+	 * the overall values and the spots that reach it (moved into its own space). Skin may still have states of its own.
+	 */
+	ANTKITCHEN_API void AddSkin(UPrimitiveComponent* Host, UPrimitiveComponent* Skin);
 	/** Everything of one source on C (values and spots). */
 	ANTKITCHEN_API void ClearSource(UPrimitiveComponent* C, ESource Source);
 	/** Everything of one source on every component (a new raid). */
