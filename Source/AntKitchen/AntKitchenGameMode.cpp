@@ -206,15 +206,12 @@ void AAntKitchenGameMode::BeginPlay()
 
 	SpawnHuman();
 	const bool bLab = AntLab::Get() != nullptr;
-	// (KAN-40: a flat has its gadgets too, each where its art group stands: SpawnGadgets. Still not there: the background swarm.)
+	// (KAN-40: a flat has its gadgets too, each where its art group stands: SpawnGadgets. KAN-47: and the swarm of the worker trails.)
 	SpawnGadgets();
 	AKitchenSpillBottle::SpawnAll(GetWorld());   // level v2: the oil and the water bottle ants can tip over
 	RunBeginPlay();
-	if (!bLab)
-	{
-		SpawnSwarm();
-	}
-	else
+	SpawnSwarm();
+	if (bLab)
 	{
 		AntLab::SpawnHatches(GetWorld());
 		AntLab::LogCheck();   // the automatic check, in every lab log
@@ -236,7 +233,12 @@ void AAntKitchenGameMode::BeginPlay()
 		AddBots(0, AllyBots);
 		if (AntLab::Get())
 		{
-			return;   // the lab: no fire ants, spider or flies
+			// A flat: no fire-ant bots (the red clan plays the raid, AntClan); the spider (her web is low in the toilet) and two flies.
+			SpawnSpider();
+			SpawnFly();
+			SpawnFly();
+			UE_LOG(LogTemp, Display, TEXT("ANTLAB creatures: spider %s at %s, flies %d"), Spider ? TEXT("in her lair") : TEXT("none"), *AKitchenBuilder::SpiderLair().ToCompactString(), FlyCount);
+			return;
 		}
 		AddBots(1, RivalBots);
 		SpawnSpider();
@@ -383,6 +385,9 @@ void AAntKitchenGameMode::SpawnGadgets()
 			{ EAntShape::Sphere, FVector(-400.f, -1000.f, 1450.f), FVector(90.f), FLinearColor(0.5f, 0.85f, 0.3f), 1.f, TEXT("ktable") },
 			{ EAntShape::Cylinder, FVector(-900.f, -300.f, 1450.f), FVector(70.f, 70.f, 80.f), FLinearColor(0.75f, 0.75f, 0.8f), 1.2f, TEXT("ktable") },  // thimble
 			{ EAntShape::Cylinder, FVector(3600.f, 3800.f, 20.f), FVector(70.f, 70.f, 10.f), FLinearColor(0.75f, 0.6f, 0.3f), 2.f, TEXT("fridge") },      // coin under the fridge
+			// KAN-47: the sugar cubes on the worktop over the drawers (the kitchen's lay by the microwave)
+			{ EAntShape::Cube, FVector(-4700.f, 3600.f, 1750.f), FVector(70.f), FLinearColor(1.f, 1.f, 1.f), 0.8f, TEXT("drawers") },
+			{ EAntShape::Cube, FVector(-4620.f, 3660.f, 1750.f), FVector(70.f), FLinearColor(1.f, 1.f, 1.f), 0.8f, TEXT("drawers") },
 		};
 		for (const FLabProp& D : LabProps)
 		{
@@ -395,6 +400,57 @@ void AAntKitchenGameMode::SpawnGadgets()
 				P->Color = D.Color;
 				P->Mass = D.Mass;
 			});
+		}
+		// KAN-47: the junk of the floor, at the flat's own places (metres of the flat): the bottle cap by the kitchen table, two peas
+		// by the range, the meatball on the living-room floor.
+		struct FLabFloorProp { EAntShape Shape; FVector M; FVector Size; FLinearColor Color; float Mass; };
+		const FLabFloorProp FloorProps[] =
+		{
+			{ EAntShape::Cylinder, FVector(2.55f, 1.95f, 0.f), FVector(120.f, 120.f, 30.f), FLinearColor(0.8f, 0.1f, 0.1f), 1.5f },
+			{ EAntShape::Sphere,   FVector(1.60f, 2.70f, 0.f), FVector(55.f),               FLinearColor(0.3f, 0.75f, 0.2f), 0.6f },
+			{ EAntShape::Sphere,   FVector(1.66f, 2.74f, 0.f), FVector(55.f),               FLinearColor(0.3f, 0.75f, 0.2f), 0.6f },
+			{ EAntShape::Sphere,   FVector(5.20f, 2.55f, 0.f), FVector(100.f),              FLinearColor(0.9f, 0.5f, 0.1f), 1.5f },
+		};
+		for (const FLabFloorProp& D : FloorProps)
+		{
+			Spawn(AKitchenProp::StaticClass(), Lab->W(D.M) + FVector(0.f, 0.f, D.Size.Z * 0.5f + 20.f), FRotator::ZeroRotator, [&D](AActor* A)
+			{
+				AKitchenProp* P = CastChecked<AKitchenProp>(A);
+				P->ShapeIndex = (uint8)D.Shape;
+				P->Size = D.Size;
+				P->Color = D.Color;
+				P->Mass = D.Mass;
+			});
+		}
+		{
+			// KAN-47, the stash (the kitchen's lies under the loose tile): under the bath tub, behind its sliding screen; if the tub
+			// is a solid block there, under the bed; failing that, the far corner of the loggia.
+			auto GroupAt = [Lab](const TCHAR* G, FVector& Out)
+			{
+				for (int32 i = 0; i < Lab->Art.Num() && i < Lab->ArtGroups.Num(); ++i)
+				{
+					if (Lab->ArtGroups[i] == G && Lab->Art[i].Role == KitchenArt::Static) { Out = FVector(Lab->Art[i].Loc); return true; }
+				}
+				return false;
+			};
+			FCollisionObjectQueryParams Solid(ECC_WorldStatic);
+			Solid.AddObjectTypesToQuery(ECC_WorldDynamic);
+			FVector At = Lab->W(FVector(0.2f, -1.25f, 0.f)) + FVector(0.f, 0.f, 45.f);
+			const TCHAR* Where = TEXT("the corner of the loggia");
+			FVector G;
+			for (const TCHAR* Name : { TEXT("tub"), TEXT("bed") })
+			{
+				if (!GroupAt(Name, G)) { continue; }
+				const FVector P(G.X, G.Y, Lab->Origin.Z + 45.f);
+				if (!GetWorld()->OverlapAnyTestByObjectType(P, FQuat::Identity, Solid, FCollisionShape::MakeSphere(40.f))) { At = P; Where = Name; break; }
+			}
+			SpawnStash(At, 90, 16, 3);
+			UE_LOG(LogTemp, Display, TEXT("ANTLOOT flat stash under %s at %s"), Where, *At.ToCompactString());
+		}
+		// Fly food in a flat: the kitchen bin (they heal and refuel there).
+		if (KitchenArt::Has(TEXT("bin")))
+		{
+			Spawn(AFlyFeeder::StaticClass(), KitchenArt::Home(TEXT("bin")).At(FVector(6000.f, -1500.f, 1600.f)), FRotator::ZeroRotator, [](AActor* A) { CastChecked<AFlyFeeder>(A)->Kind = 1; });
 		}
 		// The family and the pets of a flat (KAN-40): the dog and the cat at the first of their places (the variant's data), the kid on the
 		// floor in front of the sofa, grandma in her armchair. Each of them settles itself from where the furniture stands.
@@ -629,7 +685,7 @@ void AAntKitchenGameMode::SpawnSpider()
 			}
 			C->Possess(Spider);
 		}
-		Broadcast(TEXT("В углу над мусоркой сплёл паутину ПАУК. Он охотится на всех муравьёв"), Bad);
+		Broadcast(AntLab::Get() ? TEXT("В туалете за унитазом сплёл паутину ПАУК. Он охотится на всех муравьёв") : TEXT("В углу над мусоркой сплёл паутину ПАУК. Он охотится на всех муравьёв"), Bad);
 	}
 }
 
@@ -1876,10 +1932,6 @@ void AAntKitchenGameMode::WarTick()
 
 void AAntKitchenGameMode::SpawnTrophy(int32 Slot)
 {
-	if (AntLab::Get())
-	{
-		return;   // KAN-37 lab: one cake and the variant's food, nothing on the kitchen's trophy spots
-	}
 	struct FTrophy { const TCHAR* Name; int32 Value; int32 Weight; FLinearColor Color; EAntShape Shape; FVector Scale; FVector Where; };
 	static const FTrophy Defs[] =
 	{
@@ -1901,6 +1953,17 @@ void AAntKitchenGameMode::SpawnTrophy(int32 Slot)
 	constexpr int32 NumDefs = UE_ARRAY_COUNT(Defs);
 	constexpr int32 FirstBehindDoors = 7;
 	const bool bArt = KitchenArt::Enabled();
+	// KAN-47, a flat: every trophy spot belongs to a piece of the kitchen; it lies on (or in) that piece where it stands in the flat.
+	// The two base cabinets a flat does not have give no spot.
+	static const TCHAR* const DefGroup[] =
+	{
+		TEXT("ktable"), TEXT("fridge"), TEXT("microwave"), TEXT("microwave"), TEXT("bin"), TEXT("range"), TEXT("bookshelf"),
+		TEXT("fridge"), TEXT("fridge"), TEXT("wcabn1"), nullptr, TEXT("tvstand"), nullptr,
+	};
+	static_assert(UE_ARRAY_COUNT(DefGroup) == UE_ARRAY_COUNT(Defs), "one art group per trophy spot");
+	const bool bFlat = AntLab::Get() != nullptr;
+	auto Usable = [bFlat](int32 i) { return !bFlat || (DefGroup[i] && KitchenArt::Has(DefGroup[i])); };
+	auto WhereOf = [bFlat](int32 i) { return bFlat ? KitchenArt::Home(DefGroup[i]).At(Defs[i].Where) : Defs[i].Where; };
 	// Pick a free spot (no trophy within 400 of it). Two of the three trophies lie inside something that has to be opened.
 	int32 Inside = 0;
 	for (TActorIterator<AKitchenLoot> It(GetWorld()); It; ++It)
@@ -1910,14 +1973,16 @@ void AAntKitchenGameMode::SpawnTrophy(int32 Slot)
 	TArray<int32> Free, FreeInside;
 	for (int32 i = 0; i < (bArt ? NumDefs : FirstBehindDoors); ++i)
 	{
+		if (!Usable(i)) { continue; }
+		const FVector Spot = WhereOf(i);
 		bool bTaken = false;
 		for (TActorIterator<AKitchenLoot> It(GetWorld()); It; ++It)
 		{
-			if (It->bTrophy && FVector::Dist(It->GetActorLocation(), Defs[i].Where) < 400.f) { bTaken = true; break; }
+			if (It->bTrophy && FVector::Dist(It->GetActorLocation(), Spot) < 400.f) { bTaken = true; break; }
 		}
 		if (!bTaken)
 		{
-			(KitchenContainers::At(Defs[i].Where) >= 0 ? FreeInside : Free).Add(i);
+			(KitchenContainers::At(Spot) >= 0 ? FreeInside : Free).Add(i);
 		}
 	}
 	if (bArt && Inside < 2 && FreeInside.Num() > 0)
@@ -1932,7 +1997,9 @@ void AAntKitchenGameMode::SpawnTrophy(int32 Slot)
 	{
 		return;
 	}
-	const FTrophy& T = Defs[Free[Rng.RandRange(0, Free.Num() - 1)]];
+	const int32 Pick = Free[Rng.RandRange(0, Free.Num() - 1)];
+	const FTrophy& T = Defs[Pick];
+	const FVector TWhere = WhereOf(Pick);
 	FAntFoodDef D;
 	D.Name = T.Name;
 	D.Value = T.Value;
@@ -1940,13 +2007,13 @@ void AAntKitchenGameMode::SpawnTrophy(int32 Slot)
 	D.Color = T.Color;
 	D.Shape = T.Shape;
 	D.Scale = T.Scale;
-	AKitchenLoot* L = GetWorld()->SpawnActorDeferred<AKitchenLoot>(AKitchenLoot::StaticClass(), FTransform(T.Where), nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+	AKitchenLoot* L = GetWorld()->SpawnActorDeferred<AKitchenLoot>(AKitchenLoot::StaticClass(), FTransform(TWhere), nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	if (L)
 	{
 		L->InitFood(D);
 		L->bTrophy = true;
-		L->FinishSpawning(FTransform(T.Where));
-		const int32 In = KitchenContainers::At(T.Where);
+		L->FinishSpawning(FTransform(TWhere));
+		const int32 In = KitchenContainers::At(TWhere);
 		UE_LOG(LogTemp, Display, TEXT("ANTLOOT trophy «%s» %s"), T.Name, In >= 0 ? KitchenContainers::Get(In).Where : TEXT("на виду"));
 	}
 }

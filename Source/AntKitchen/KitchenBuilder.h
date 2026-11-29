@@ -46,7 +46,7 @@ public:
 	static void HeavySpots(TArray<FVector>& Out);
 	static FVector HumanSpawn();
 	/** The spider's web: high on the east wall, above the fire ants' nest. */
-	static FVector SpiderLair() { return FVector(6980.f, 2600.f, 4300.f); }
+	static FVector SpiderLair();
 	static FVector HumanFleePoint();
 	static FBox HotBurner();
 	static FBox PlayArea();
@@ -100,6 +100,8 @@ private:
 	void Build();
 	/** KAN-37: the boxes, lights and nest of the active lab variant (KitchenBuilderLab.cpp). */
 	void BuildLab();
+	/** The spider's web on the wall at SpiderLair() (the kitchen: the east wall over the bin; a flat: low in the corner of the toilet). */
+	void BuildSpiderWeb(float Scale);
 	UStaticMeshComponent* Part(EAntShape Shape, const FVector& Center, const FVector& Size, const FRotator& Rot, const FLinearColor& Color, bool bCollide);
 	UStaticMeshComponent* Box(const FVector& Min, const FVector& Max, const FLinearColor& Color, bool bCollide = true);
 	/** Map v4: paper-thin skins on the faces of a wall box that look into another room, outside or into a reveal. */

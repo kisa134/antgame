@@ -10,6 +10,7 @@
 #include "KitchenBuilder.h"
 #include "LevelV2.h"
 #include "LevelV3.h"
+#include "AntLab.h"
 #include "CanvasItem.h"
 #include "RenderUtils.h"
 #include "Engine/Canvas.h"
@@ -248,7 +249,8 @@ namespace AntMinimap
 		else
 		{
 			// The whole flat: the yard on the west to the living room's far wall (level v3's districts).
-			const FBox2D Flat(FVector2D(-15300.f, -12200.f), FVector2D(20400.f, 5600.f));
+			FBox2D Flat(FVector2D(-15300.f, -12200.f), FVector2D(20400.f, 5600.f));
+			if (const FAntLabVariant* Lab = AntLab::Get()) { Flat = Lab->Bounds.ExpandBy(300.f); }   // a flat: its own rooms (the loggia too)
 			MW = 560.f * S;
 			MH = MW * (Flat.Max.Y - Flat.Min.Y) / (Flat.Max.X - Flat.Min.X);
 			X.Centre = Flat.GetCenter();
@@ -281,6 +283,30 @@ namespace AntMinimap
 			for (const FLevelV2Box& B : LevelV3::TargetBounds())
 			{
 				const FVector2D P[4] = { X(FVector2D(B.X0, B.Y0)), X(FVector2D(B.X1, B.Y0)), X(FVector2D(B.X1, B.Y1)), X(FVector2D(B.X0, B.Y1)) };
+				for (int32 i = 0; i < 4; ++i) { Line(Cv, P[i], P[(i + 1) % 4], FMath::Max(1.f, 2.f * S), WithA(C::Sugar, 0.45f), X.Clip); }
+			}
+		}
+		else if (const FAntLabVariant* Lab = AntLab::Get())
+		{
+			// KAN-47, a flat: the plan is its rooms (the rectangles of the variant's data) and the walls round each of them.
+			for (const FAntLabRoom& R : Lab->Rooms)
+			{
+				const FVector2D A = R.Rect.Min, B = R.Rect.Max;
+				TArray<FVector2D> P = { X(A), X(FVector2D(B.X, A.Y)), X(B), X(FVector2D(A.X, B.Y)) };
+				ClipPoly(P, X.Clip);
+				const FLinearColor Tone = (R.Id == TEXT("living") || R.Id == TEXT("bedroom")) ? Hex(0x5A4636, 0.92f)
+					: R.Id == TEXT("loggia") ? Hex(0x3C4A2E, 0.85f)
+					: (R.Id == TEXT("bath") || R.Id == TEXT("wc")) ? Hex(0x46525C, 0.92f)
+					: (R.Id == TEXT("corridor") || R.Id == TEXT("hall")) ? Hex(0x4E4034, 0.92f)
+					: Hex(0x6B5440, 0.92f);   // the kitchen
+				if (P.Num() >= 3) { AddPoly(T, P, Tone); }
+				Labels.Add({ R.Name, X((A + B) * 0.5f), (float)((B.X - A.X) * (B.Y - A.Y)) });
+			}
+			Tris(Cv, T);
+			for (const FAntLabRoom& R : Lab->Rooms)
+			{
+				const FVector2D A = R.Rect.Min, B = R.Rect.Max;
+				const FVector2D P[4] = { X(A), X(FVector2D(B.X, A.Y)), X(B), X(FVector2D(A.X, B.Y)) };
 				for (int32 i = 0; i < 4; ++i) { Line(Cv, P[i], P[(i + 1) % 4], FMath::Max(1.f, 2.f * S), WithA(C::Sugar, 0.45f), X.Clip); }
 			}
 		}
@@ -334,7 +360,8 @@ namespace AntMinimap
 			if (!Text.IsEmpty()) { Label(Text, P.X, P.Y + Size + 1.f, Col, 1); }
 		};
 		Spot(AKitchenBuilder::NestLocation(0), TEXT("ГНЕЗДО"), C::Amber, 7.f * S);
-		if (LevelV3::Enabled()) { Spot(LevelV2::SouthEntrance(), GMode == Whole ? FString() : FString(TEXT("ЮЖН. ВХОД")), C::AmberDeep, 5.f * S); }
+		if (const FAntLabVariant* Lab = AntLab::Get()) { Spot(Lab->Nest2, GMode == Whole ? FString() : FString(TEXT("2-й вход")), C::AmberDeep, 5.f * S); }
+		else if (LevelV3::Enabled()) { Spot(LevelV2::SouthEntrance(), GMode == Whole ? FString() : FString(TEXT("ЮЖН. ВХОД")), C::AmberDeep, 5.f * S); }
 		if (Raid && Raid->bCakeKnown && (Raid->Cake == AntCake::Lying || Raid->Cake == AntCake::Clan || Raid->Cake == AntCake::InHill))
 		{
 			const float Beat = 0.75f + 0.25f * FMath::Sin(W->GetTimeSeconds() * 5.f);

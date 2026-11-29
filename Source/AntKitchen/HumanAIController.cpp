@@ -320,7 +320,7 @@ void AHumanAIController::Tick(float DeltaSeconds)
 			RtStep = Due;
 			RtPhase = 1;
 			RtSince = TimeNow;
-			RtGiveUp = TimeNow + 50.f;
+			RtGiveUp = TimeNow + (AntLab::Get() ? 90.f : 50.f);   // (a flat: the way goes round the walls through the corridor)
 			H->Task.Step = (uint8)Due;
 			H->Task.Phase = 1;
 			H->Task.Start = TimeNow;
@@ -882,7 +882,7 @@ bool AHumanAIController::TickRoutine(AHumanCharacter* H, float Dt)
 		RtStep = S;
 		RtPhase = S >= 0 ? 1 : 0;
 		RtSince = Now;
-		RtGiveUp = Now + 50.f;
+		RtGiveUp = Now + (AntLab::Get() ? 90.f : 50.f);
 		H->Task.Step = S >= 0 ? (uint8)S : 255;
 		H->Task.Phase = RtPhase;
 		H->Task.Start = Now;
@@ -898,7 +898,7 @@ bool AHumanAIController::TickRoutine(AHumanCharacter* H, float Dt)
 	if (RtPhase == 0)
 	{
 		RtPhase = 1;   // back to it after whatever interrupted him
-		RtGiveUp = Now + 50.f;
+		RtGiveUp = Now + (AntLab::Get() ? 90.f : 50.f);
 		H->Task.Phase = 1;
 		if (Now - RtSince > 8.f) { Log(W, Dad, TEXT("resumes"), S, Me); RtSince = Now; }
 	}

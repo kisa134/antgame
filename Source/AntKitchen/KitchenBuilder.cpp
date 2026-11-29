@@ -146,7 +146,15 @@ FVector AKitchenBuilder::YardPoop() { return KitchenArt::Enabled() ? FVector(130
 FVector AKitchenBuilder::YardBin() { return KitchenArt::Enabled() ? FVector(18600.f, -11000.f, 0.f) : FVector(4200.f, -13000.f, 0.f); }
 FVector AKitchenBuilder::HumanSpawn() { if (const FAntLabVariant* Lab = AntLab::Get()) { return FVector(Lab->HumanSpawn, Lab->Origin.Z + 1720.f); } return FVector(3800.f, -3200.f, 1720.f); }
 FVector AKitchenBuilder::HumanFleePoint() { if (AntLab::Get()) { return HumanSpawn(); } return FVector(5600.f, -4200.f, 1720.f); }
-FBox AKitchenBuilder::HotBurner() { return FBox(FVector(-610.f, 3240.f, 1735.f), FVector(-90.f, 3760.f, 1900.f)); }
+FBox AKitchenBuilder::HotBurner()
+{
+	const FBox Kitchen(FVector(-610.f, 3240.f, 1735.f), FVector(-90.f, 3760.f, 1900.f));
+	if (AntLab::Get() && KitchenArt::Has(TEXT("range")))
+	{
+		return KitchenArt::Home(TEXT("range")).Box(Kitchen);   // KAN-47, a flat: the burner of its own range (the worker trails burn on it)
+	}
+	return Kitchen;
+}
 FBox AKitchenBuilder::PlayArea()
 {
 	if (AntLab::Get())
@@ -1069,36 +1077,7 @@ void AKitchenBuilder::Build()
 	}
 
 	// ---- Spider web on the east wall (the spider's lair) ----
-	{
-		const FVector C = SpiderLair() + FVector(10.f, 0.f, 0.f);
-		const FLinearColor SilkC(0.85f, 0.85f, 0.9f);
-		const int32 Spokes = 14;
-		TArray<FVector> Ends;
-		for (int32 i = 0; i < Spokes; ++i)
-		{
-			const float A = 2.f * PI * i / Spokes;
-			const float R = 650.f + 120.f * FMath::Sin(i * 2.3f);
-			Ends.Add(C + FVector(0.f, FMath::Cos(A) * R, FMath::Sin(A) * R));
-		}
-		auto Thread = [this, &SilkC](const FVector& A, const FVector& B)
-		{
-			const FVector D = B - A;
-			UStaticMeshComponent* T = Part(EAntShape::Cylinder, (A + B) * 0.5f, FVector(3.f, 3.f, (float)D.Size()), FRotationMatrix::MakeFromZ(D).Rotator(), SilkC, false);
-			T->SetCastShadow(false);
-		};
-		for (const FVector& E : Ends) { Thread(C, E); }
-		for (int32 Ring = 1; Ring <= 6; ++Ring)
-		{
-			const float K = Ring / 6.5f;
-			for (int32 i = 0; i < Spokes; ++i)
-			{
-				Thread(FMath::Lerp(C, Ends[i], K), FMath::Lerp(C, Ends[(i + 1) % Spokes], K));
-			}
-		}
-		// Wrapped-up prey: little silk cocoons.
-		Ball(C + FVector(-20.f, 260.f, -330.f), FVector(30.f, 40.f, 70.f), FLinearColor(0.9f, 0.9f, 0.85f));
-		Ball(C + FVector(-20.f, -310.f, 120.f), FVector(30.f, 35.f, 60.f), FLinearColor(0.9f, 0.9f, 0.85f));
-	}
+	BuildSpiderWeb(1.f);
 
 	// ---- Lights ----
 	const FVector LampSpots[3] = { FVector(-3500.f, 0.f, 0.f), FVector(2200.f, -1500.f, 0.f), FVector(1000.f, 2800.f, 0.f) };
@@ -1960,6 +1939,53 @@ void AKitchenBuilder::BuildLivingRoom()
 		LampShades.Add(Cyl(FVector(11000.f, -4000.f, 5150.f), 350.f, 250.f, White, false));
 		LampShades.Add(Cyl(FVector(16500.f, -4000.f, 5150.f), 350.f, 250.f, White, false));
 	}
+}
+
+FVector AKitchenBuilder::SpiderLair()
+{
+	if (const FAntLabVariant* Lab = AntLab::Get())
+	{
+		// KAN-47, a flat: walls are not climbed there, so she lives low: the corner of the toilet behind the bowl, on its east wall.
+		for (const FAntLabRoom& R : Lab->Rooms)
+		{
+			if (R.Id == TEXT("wc")) { return FVector(R.Rect.Max.X - 20.f, R.Rect.Max.Y - 700.f, Lab->Origin.Z + 680.f); }
+		}
+		return FVector(Lab->Bounds.Max.X - 20.f, Lab->Bounds.Max.Y - 700.f, Lab->Origin.Z + 680.f);
+	}
+	return FVector(6980.f, 2600.f, 4300.f);
+}
+
+void AKitchenBuilder::BuildSpiderWeb(float Scale)
+{
+	// The web hangs flat on a wall that faces west (its plane is Y-Z), SpiderLair() is its middle.
+	const FVector C = SpiderLair() + FVector(10.f, 0.f, 0.f) - GetActorLocation();
+	const FLinearColor SilkC(0.85f, 0.85f, 0.9f);
+	const int32 Spokes = 14;
+	TArray<FVector> Ends;
+	for (int32 i = 0; i < Spokes; ++i)
+	{
+		const float A = 2.f * PI * i / Spokes;
+		const float R = (650.f + 120.f * FMath::Sin(i * 2.3f)) * Scale;
+		Ends.Add(C + FVector(0.f, FMath::Cos(A) * R, FMath::Sin(A) * R));
+	}
+	auto Thread = [this, &SilkC](const FVector& A, const FVector& B)
+	{
+		const FVector D = B - A;
+		UStaticMeshComponent* T = Part(EAntShape::Cylinder, (A + B) * 0.5f, FVector(3.f, 3.f, (float)D.Size()), FRotationMatrix::MakeFromZ(D).Rotator(), SilkC, false);
+		T->SetCastShadow(false);
+	};
+	for (const FVector& E : Ends) { Thread(C, E); }
+	for (int32 Ring = 1; Ring <= 6; ++Ring)
+	{
+		const float K = Ring / 6.5f;
+		for (int32 i = 0; i < Spokes; ++i)
+		{
+			Thread(FMath::Lerp(C, Ends[i], K), FMath::Lerp(C, Ends[(i + 1) % Spokes], K));
+		}
+	}
+	// Wrapped-up prey: little silk cocoons.
+	Ball(C + FVector(-20.f, 260.f, -330.f) * Scale, FVector(30.f, 40.f, 70.f) * Scale, FLinearColor(0.9f, 0.9f, 0.85f));
+	Ball(C + FVector(-20.f, -310.f, 120.f) * Scale, FVector(30.f, 35.f, 60.f) * Scale, FLinearColor(0.9f, 0.9f, 0.85f));
 }
 
 void AKitchenBuilder::EnvironmentFor(const AAntCharacter* Ant, FAntEnv& Env)

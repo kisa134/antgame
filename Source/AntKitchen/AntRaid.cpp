@@ -309,6 +309,7 @@ void AAntRaid::EnterNest(bool bFirst)
 	if (AntLab::Get())
 	{
 		AKitchenFixture::ResetAll(GetWorld());   // a flat (no seed): back in the nest the flat is whole again, as the kitchen is through ApplyV3Doors
+		ApplyWhoIsHome();
 	}
 	for (TActorIterator<AAntPlayerState> It(GetWorld()); It; ++It)
 	{
@@ -367,12 +368,31 @@ void AAntRaid::PickLevelSeed(int32 Want)
 	ApplyWhoIsHome();
 }
 
+bool AAntRaid::FlatIsHome(int32 Who) const
+{
+	// A flat has no seeds: who is home goes by the threat tier alone, the way the kitchen's seeds have it
+	// (tier 1: the kid is out; tier 2: everybody; tier 3: grandma is out; tier 4: everybody).
+	static const int32 Home[4] =
+	{
+		LevelV3::Grandma | LevelV3::Dog | LevelV3::Cat,
+		LevelV3::Grandma | LevelV3::Kid | LevelV3::Dog | LevelV3::Cat,
+		LevelV3::Kid | LevelV3::Dog | LevelV3::Cat,
+		LevelV3::Grandma | LevelV3::Kid | LevelV3::Dog | LevelV3::Cat,
+	};
+	static int32 Dev = -2;
+	if (Dev == -2) { Dev = -1; FParse::Value(FCommandLine::Get(), TEXT("AntFlatHome="), Dev); }   // dev: -AntFlatHome=15 everybody, 0 nobody
+	if (Dev >= 0) { return (Dev & Who) != 0; }
+	return (Home[FMath::Clamp((int32)Tier, 1, 4) - 1] & Who) != 0;
+}
+
 void AAntRaid::ApplyWhoIsHome()
 {
-	if (!LevelV3::Enabled())
+	const bool bFlat = AntLab::Get() != nullptr;
+	if (!LevelV3::Enabled() && !bFlat)
 	{
 		return;
 	}
+	auto IsHome = [this, bFlat](int32 Who) { return bFlat ? FlatIsHome(Who) : LevelV3::IsHome(Who); };
 	auto SetAway = [this](AActor* A, bool bAway)
 	{
 		if (!A) { return; }
@@ -401,12 +421,12 @@ void AAntRaid::ApplyWhoIsHome()
 		}
 	};
 	FString Out;
-	for (TActorIterator<AGrandmaCharacter> It(GetWorld()); It; ++It) { SetAway(*It, !LevelV3::IsHome(LevelV3::Grandma)); }
-	for (TActorIterator<AKidCharacter> It(GetWorld()); It; ++It) { SetAway(*It, !LevelV3::IsHome(LevelV3::Kid)); }
-	for (TActorIterator<AHouseholdNpc> It(GetWorld()); It; ++It) { SetAway(*It, !LevelV3::IsHome(It->Kind == 0 ? LevelV3::Kid : LevelV3::Grandma)); }
-	for (TActorIterator<ACritter> It(GetWorld()); It; ++It) { if (It->Kind <= 1) { SetAway(*It, !LevelV3::IsHome(It->Kind == 0 ? LevelV3::Dog : LevelV3::Cat)); } }
+	for (TActorIterator<AGrandmaCharacter> It(GetWorld()); It; ++It) { SetAway(*It, !IsHome(LevelV3::Grandma)); }
+	for (TActorIterator<AKidCharacter> It(GetWorld()); It; ++It) { SetAway(*It, !IsHome(LevelV3::Kid)); }
+	for (TActorIterator<AHouseholdNpc> It(GetWorld()); It; ++It) { SetAway(*It, !IsHome(It->Kind == 0 ? LevelV3::Kid : LevelV3::Grandma)); }
+	for (TActorIterator<ACritter> It(GetWorld()); It; ++It) { if (It->Kind <= 1) { SetAway(*It, !IsHome(It->Kind == 0 ? LevelV3::Dog : LevelV3::Cat)); } }
 	for (const TPair<TWeakObjectPtr<AActor>, FTransform>& KV : AwaySpots) { if (KV.Key.IsValid()) { Out += KV.Key->GetClass()->GetName() + TEXT(" "); } }
-	UE_LOG(LogTemp, Display, TEXT("ANTSEED who is home: away %s"), Out.IsEmpty() ? TEXT("nobody") : *Out);
+	UE_LOG(LogTemp, Display, TEXT("%s who is home (tier %d): away %s"), bFlat ? TEXT("ANTLAB") : TEXT("ANTSEED"), (int32)Tier, Out.IsEmpty() ? TEXT("nobody") : *Out);
 }
 
 void AAntRaid::StartRaid()
