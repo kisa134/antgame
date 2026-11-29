@@ -7,6 +7,7 @@
 #include "AntFx.h"
 #include "AntMess.h"
 #include "AntLab.h"
+#include "AntLabFinish.h"
 #include "Net/UnrealNetwork.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -37,6 +38,7 @@ void AAntGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AAntGameState, TeamScore);
 	DOREPLIFETIME(AAntGameState, LevelSeedKey);
+	DOREPLIFETIME(AAntGameState, FlatSeed);
 	DOREPLIFETIME(AAntGameState, LabVariant);
 	DOREPLIFETIME(AAntGameState, RivalScore);
 	DOREPLIFETIME(AAntGameState, HumanRage);
@@ -230,6 +232,18 @@ void AAntGameState::MulticastMessage_Implementation(const FString& Text, FLinear
 void AAntGameState::OnRep_LabVariant()
 {
 	AntLab::Activate((TCHAR)LabVariant);   // (BeginPlay applies it again: the flat is built after this)
+}
+
+void AAntGameState::OnRep_FlatSeed()
+{
+	AntLabFinish::ApplySeed(GetWorld(), FlatSeed);
+	UE_LOG(LogTemp, Display, TEXT("ANTFLATSEED %d on this machine: time of day %d"), FlatSeed, FlatSeed < 0 ? 0 : FlatSeed % 3);
+}
+
+void AAntGameState::SetFlatSeed(int32 Seed)
+{
+	FlatSeed = Seed;
+	OnRep_FlatSeed();
 }
 
 void AAntGameState::OnRep_LevelSeed()

@@ -310,6 +310,12 @@ void AAntRaid::EnterNest(bool bFirst)
 	{
 		AKitchenFixture::ResetAll(GetWorld());   // a flat (no seed): back in the nest the flat is whole again, as the kitchen is through ApplyV3Doors
 		ApplyWhoIsHome();
+		if (AAntGameState* FS = GS())
+		{
+			int32 Want = -1;   // -AntSeed=N fixes it, else every raid rolls its own
+			if (!FParse::Value(FCommandLine::Get(), TEXT("AntSeed="), Want) || Want < 0) { Want = FMath::RandRange(0, 9999); }
+			FS->SetFlatSeed(Want);
+		}
 	}
 	for (TActorIterator<AAntPlayerState> It(GetWorld()); It; ++It)
 	{

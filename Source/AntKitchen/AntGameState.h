@@ -106,6 +106,10 @@ public:
 	 *  table row (LevelV3::FindSeed) to its own world. */
 	UPROPERTY(ReplicatedUsing = OnRep_LevelSeed) int32 LevelSeedKey = -1;
 	UFUNCTION() void OnRep_LevelSeed();
+	/** A flat (AntLab) has no level v3 seed: its own raid seed (-1: none yet). The host rolls it in the nest; every machine takes the rooms' finish sets and the time of day from it. */
+	UPROPERTY(ReplicatedUsing = OnRep_FlatSeed) int32 FlatSeed = -1;
+	UFUNCTION() void OnRep_FlatSeed();
+	void SetFlatSeed(int32 Seed);
 	/** KAN-37: the level lab variant of this world ('A'.., 0 = the kitchen). Set by the host, applied on every machine (AntLab.h). */
 	UPROPERTY(ReplicatedUsing = OnRep_LabVariant) uint8 LabVariant = 0;
 	UFUNCTION() void OnRep_LabVariant();

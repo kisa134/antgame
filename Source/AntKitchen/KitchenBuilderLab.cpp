@@ -1,5 +1,6 @@
 ﻿#include "KitchenBuilder.h"
 #include "LevelV3.h"
+#include "AntGameState.h"
 #include "AntLab.h"
 #include "AntLabFinish.h"
 #include "AntTypes.h"
@@ -177,7 +178,7 @@ void AKitchenBuilder::UpdateFlatLight(float Dt)
 	if (GetNetMode() == NM_DedicatedServer) { return; }
 	int32 Want = 0;
 	if (ForcedTod >= 0) { Want = ForcedTod; }
-	else if (LevelV3::Enabled() && LevelV3::Current()) { Want = FMath::Clamp(LevelV3::TimeOfDay(), 0, 2); }
+	else if (const AAntGameState* FS = GetWorld()->GetGameState<AAntGameState>()) { Want = FS->FlatSeed < 0 ? 0 : FS->FlatSeed % 3; }   // the flat's own raid seed: day, evening, night
 	if (TodIndex < 0)
 	{
 		TodIndex = Want;
