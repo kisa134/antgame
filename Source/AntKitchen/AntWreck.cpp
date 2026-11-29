@@ -14,6 +14,8 @@
 #include "KitchenArt.h"
 #include "KitchenBuilder.h"
 #include "KitchenFixture.h"
+#include "KitchenInteractables.h"
+#include "AntLab.h"
 #include "KitchenLoot.h"
 #include "AntMovementComponent.h"
 #include "Components/BoxComponent.h"
@@ -139,6 +141,13 @@ namespace
 		TArray<FPiece> Pieces;
 		TMap<int32, int32> ByInst;
 		TMap<const UPrimitiveComponent*, int32> ByComp;
+		// KAN-44: the moving parts (doors, drawers, lids) are pieces too, but not of the catalog above: nothing strikes them while they
+		// hang. Each goes with the piece it hangs on (FPiece::Carcass) and comes off when that one breaks. Made on first use: the
+		// movers are spawned after the builder and reach a guest one by one.
+		TArray<FPiece> Parts;
+		TMap<int32, int32> PartByInst;
+		TSet<int32> NoPart;
+		TMap<int32, TWeakObjectPtr<AKitchenInteractable>> PartOwner;
 	};
 	FCatalog GCat;
 
@@ -194,6 +203,108 @@ namespace
 		UE_LOG(LogTemp, Display, TEXT("ANTWRECK catalog: %d pieces can wreck, %d are architecture"), GCat.Pieces.Num(), Skipped);
 	}
 
+	float BoxDist(const FBox& B, const FVector& P);
+	AAntWreckBody* BodyFor(UWorld* W, int32 Inst);
+
+	/** KAN-44: the thing whose door, drawer or lid this row is (null: not a moving part, or its owner is not on this machine yet). */
+	AKitchenInteractable* PartOwnerOf(UWorld* W, int32 Inst)
+	{
+		if (GCat.World.Get() == W)
+		{
+			if (const TWeakObjectPtr<AKitchenInteractable>* O = GCat.PartOwner.Find(Inst)) { return O->Get(); }
+		}
+		for (TActorIterator<AKitchenInteractable> It(W); It; ++It)
+		{
+			if (It->WreckPartInst == Inst && It->WreckPart) { return *It; }
+		}
+		return nullptr;
+	}
+
+	/** The mesh a wreck body of this row stands in for: the builder's static copy, or the moving part on its hinge. */
+	UStaticMeshComponent* OrigOf(UWorld* W, int32 Inst)
+	{
+		AKitchenBuilder* B = BuilderOf(W);
+		if (UStaticMeshComponent* C = B ? B->ArtComponent(Inst) : nullptr) { return C; }
+		AKitchenInteractable* O = PartOwnerOf(W, Inst);
+		return O ? O->WreckPart : nullptr;
+	}
+
+	/** The piece of a moving part, tied to what it hangs on: the piece it is named after (SM_B_Wardrobe_DoorL on SM_B_Wardrobe),
+	 *  in a flat the piece of its furniture group, otherwise the piece it lies against. Null: architecture, or nothing to hang on
+	 *  (the door between the rooms in its wall) - that part stays what it was. */
+	const FPiece* PartOf(UWorld* W, int32 Inst)
+	{
+		BuildCatalog(W);
+		if (const int32* I = GCat.PartByInst.Find(Inst)) { return &GCat.Parts[*I]; }
+		const TConstArrayView<FKitchenArtInst> All = KitchenArt::Instances();
+		if (!All.IsValidIndex(Inst) || GCat.ByInst.Contains(Inst) || GCat.NoPart.Contains(Inst)) { return nullptr; }
+		AKitchenInteractable* Own = PartOwnerOf(W, Inst);
+		UStaticMeshComponent* C = Own ? Own->WreckPart : nullptr;
+		if (!C || !C->GetStaticMesh()) { return nullptr; }
+		const FString Name = All[Inst].Name;
+		bool bFixed = false;
+		float WakeMul = 1.f;
+		const int32 M = MatOf(Name, bFixed, WakeMul);
+		const FBox Mb = C->Bounds.GetBox();
+		const FAntLabVariant* Lab = AntLab::Get();
+		int32 Best = -1;
+		float BestScore = 0.f;
+		for (int32 p = 0; M >= 0 && p < GCat.Pieces.Num(); ++p)
+		{
+			const FPiece& S = GCat.Pieces[p];
+			const bool bName = Name.StartsWith(FString(All[S.Inst].Name) + TEXT("_"), ESearchCase::IgnoreCase) && BoxDist(S.Box, Mb.GetCenter()) < 600.f;
+			const bool bGroup = Lab && Lab->ArtGroups.IsValidIndex(Inst) && Lab->ArtGroups.IsValidIndex(S.Inst) && !Lab->ArtGroups[Inst].IsEmpty() && Lab->ArtGroups[Inst] == Lab->ArtGroups[S.Inst];
+			const FBox Grown = S.Box.ExpandBy(80.f);
+			const float Share = Grown.Intersect(Mb) ? (float)(Grown.Overlap(Mb).GetVolume() / FMath::Max(1.0, Mb.GetVolume())) : 0.f;
+			if (!bName && !bGroup && Share < 0.5f) { continue; }
+			const float Score = (bName ? 100.f : 0.f) + (bGroup ? 10.f : 0.f) + Share + 0.001f * FMath::Loge(1.f + (float)S.Box.GetVolume());
+			if (Score > BestScore) { BestScore = Score; Best = p; }
+		}
+		if (Best < 0)
+		{
+			GCat.NoPart.Add(Inst);
+			return nullptr;
+		}
+		FPiece P;
+		P.Inst = Inst;
+		P.Mat = (uint8)M;
+		P.bFixed = false;   // (a door is never built in, whatever it hangs on)
+		P.Carcass = GCat.Pieces[Best].Inst;
+		P.Box = Mb;
+		const FVector Sz = Mb.GetSize() / UuPerM;
+		const float Area = 2.f * (float)(Sz.X * Sz.Y + Sz.Y * Sz.Z + Sz.X * Sz.Z);
+		P.Mass = FMath::Clamp(Area * Class(M).Density, 0.05f, 300.f);
+		P.Hp = FMath::Max(Class(M).MinHp, P.Mass * Class(M).HpPerKg);
+		GCat.PartByInst.Add(Inst, GCat.Parts.Num());
+		GCat.PartOwner.Add(Inst, Own);
+		GCat.Parts.Add(P);
+		return &GCat.Parts.Last();
+	}
+
+	/** Server, a piece of the catalog has just got its body: its doors, drawers and lids get theirs and ride it from now on. */
+	void HangParts(UWorld* W, AAntWreckBody* Carrier)
+	{
+		TArray<int32> Insts;
+		for (TActorIterator<AKitchenInteractable> It(W); It; ++It)
+		{
+			if (It->WreckPart && It->WreckPartInst >= 0) { Insts.Add(It->WreckPartInst); }
+		}
+		int32 N = 0;
+		for (const int32 Inst : Insts)
+		{
+			const FPiece* Pp = PartOf(W, Inst);
+			if (!Pp || Pp->Carcass != Carrier->Inst) { continue; }
+			const FVector At = Pp->Box.GetCenter();   // (Pp is not kept: making the next part may move the array)
+			AAntWreckBody* Part = BodyFor(W, Inst);
+			if (!Part) { Part = AntWreck::HitPiece(W, Inst, At, FVector::ZeroVector, 0.f, nullptr); }
+			if (Part && Part != Carrier && !Part->bAwake && !Part->RideOn && !Part->IsBroken() && Part->HangOn(Carrier)) { ++N; }
+		}
+		if (N > 0)
+		{
+			UE_LOG(LogTemp, Display, TEXT("ANTWRECK %s: %d of its doors, drawers and lids go with it"), *Carrier->PieceName(), N);
+		}
+	}
+
 	AAntWreckBody* BodyFor(UWorld* W, int32 Inst)
 	{
 		for (TActorIterator<AAntWreckBody> It(W); It; ++It)
@@ -243,7 +354,7 @@ const AntWreck::FPiece* AntWreck::PieceOf(UWorld* World, int32 Inst)
 {
 	BuildCatalog(World);
 	const int32* I = GCat.ByInst.Find(Inst);
-	return I ? &GCat.Pieces[*I] : nullptr;
+	return I ? &GCat.Pieces[*I] : PartOf(World, Inst);   // (KAN-44: a door, a drawer, a lid is a piece of its own once its cabinet is touched)
 }
 
 int32 AntWreck::FindPiece(UWorld* World, const FString& NameOrIndex)
@@ -291,7 +402,7 @@ int32 AntWreck::ShakeRiders(AAntWreckBody* Carrier, const FVector& Vel, float Ch
 	for (TActorIterator<AAntWreckBody> It(Carrier->GetWorld()); It; ++It)
 	{
 		AAntWreckBody* R = *It;
-		if (R->RideOn != Carrier || FMath::FRand() >= Chance)
+		if (R->RideOn != Carrier || R->bHinged || FMath::FRand() >= Chance)   // (KAN-44: a door is not shaken off its hinges)
 		{
 			continue;
 		}
@@ -329,8 +440,7 @@ AAntWreckBody* AntWreck::HitPiece(UWorld* World, int32 Inst, const FVector& Poin
 	AAntWreckBody* B = BodyFor(World, Inst);
 	if (!B)
 	{
-		AKitchenBuilder* Bld = BuilderOf(World);
-		UStaticMeshComponent* C = Bld ? Bld->ArtComponent(Inst) : nullptr;
+		UStaticMeshComponent* C = OrigOf(World, Inst);
 		if (!C)
 		{
 			return nullptr;
@@ -344,6 +454,10 @@ AAntWreckBody* AntWreck::HitPiece(UWorld* World, int32 Inst, const FVector& Poin
 		B->Inst = Inst;
 		B->Seed = (int32)(GetTypeHash(Inst) * 2654435761u % 100000u) + 17;
 		B->FinishSpawning(FTransform(T.GetRotation(), T.GetLocation()));
+		if (!GCat.PartByInst.Contains(Inst))
+		{
+			HangParts(World, B);   // KAN-44: before the blow lands - the doors lean, slide and fall with the cabinet
+		}
 	}
 	B->TakeHit(Point, Impulse, Damage, Source);
 	return B;
@@ -533,8 +647,7 @@ void AAntWreckBody::Setup()
 	{
 		return;
 	}
-	AKitchenBuilder* B = BuilderOf(GetWorld());
-	UStaticMeshComponent* Orig = B ? B->ArtComponent(Inst) : nullptr;
+	UStaticMeshComponent* Orig = OrigOf(GetWorld(), Inst);
 	if (!Orig || !Orig->GetStaticMesh())
 	{
 		return;
@@ -621,6 +734,10 @@ void AAntWreckBody::Setup()
 	// The builder's static copy goes on every machine.
 	Orig->SetVisibility(false);
 	Orig->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	if (AKitchenInteractable* Own = PartOwnerOf(GetWorld(), Inst))
+	{
+		Own->SetWrecked(true);   // KAN-44: a door: nothing to open any more, and what stood on it is put away with it
+	}
 	if (HasAuthority())
 	{
 		// (each welded box brings its own mass into the body - density x its uu^3 volume: a 9-box bucket weighed 17 t and no
@@ -642,10 +759,10 @@ void AAntWreckBody::EndPlay(const EEndPlayReason::Type Reason)
 {
 	if (Inst >= 0 && GetWorld())
 	{
-		if (AKitchenBuilder* B = BuilderOf(GetWorld()))
 		{
-			if (UStaticMeshComponent* Orig = B->ArtComponent(Inst))
+			if (UStaticMeshComponent* Orig = OrigOf(GetWorld(), Inst))
 			{
+				if (AKitchenInteractable* Own = PartOwnerOf(GetWorld(), Inst)) { Own->SetWrecked(false); }   // KAN-44: the door is back on its hinges
 				if (Mesh)
 				{
 					const TArray<TObjectPtr<USceneComponent>> Kids = Mesh->GetAttachChildren();
@@ -743,7 +860,7 @@ void AAntWreckBody::TakeHit(const FVector& Point, const FVector& Impulse, float 
 	{
 		OnRep_Look();
 		// Loaded above its threshold: it wakes (tips, slides, topples).
-		if (I > C.WakeK * Mass)
+		if (I > C.WakeK * Mass && !(bHinged && RideOn))   // (KAN-44: a door on its hinges takes the dents, it is not knocked off)
 		{
 			Wake(Impulse, Point);
 		}
@@ -798,7 +915,10 @@ bool AAntWreckBody::Wake(const FVector& Impulse, const FVector& At, bool bForce)
 	if (RideOn)
 	{
 		RideOn = nullptr;
+		bHinged = false;
 		DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+		Root->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);   // (a rider's boxes are off while it rides: without them it fell through the floor)
+		for (UBoxComponent* Hb : Hull) { Hb->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly); }
 	}
 	bAwake = true;
 	AwakeSince = GetWorld()->GetTimeSeconds();
@@ -894,15 +1014,31 @@ void AAntWreckBody::Sleep()
 	UE_LOG(LogTemp, Display, TEXT("ANTWRECK sleep %s at %s, tilt %.0f, after %.1f s"), *PieceName(), *GetActorLocation().ToCompactString(), TiltDeg(), GetWorld()->GetTimeSeconds() - AwakeSince);
 }
 
-void AAntWreckBody::SpillRiders(const FVector& Vel)
+bool AAntWreckBody::HangOn(AAntWreckBody* Carrier)
+{
+	if (!HasAuthority() || !bSetUp || !Carrier || Carrier == this)
+	{
+		return false;
+	}
+	RideOn = Carrier;
+	bHinged = true;
+	RideRel = GetActorTransform().GetRelativeTransform(Carrier->GetActorTransform());
+	AttachToActor(Carrier, FAttachmentTransformRules::KeepWorldTransform);
+	Root->SetCollisionEnabled(ECollisionEnabled::NoCollision);   // (as every rider: a kinematic rider would shove its carrier about)
+	for (UBoxComponent* Hb : Hull) { Hb->SetCollisionEnabled(ECollisionEnabled::NoCollision); }
+	return true;
+}
+
+void AAntWreckBody::SpillRiders(const FVector& Vel, bool bBroke)
 {
 	for (TActorIterator<AAntWreckBody> It(GetWorld()); It; ++It)
 	{
 		AAntWreckBody* R = *It;
-		if (R->RideOn != this)
+		if (R->RideOn != this || (R->bHinged && !bBroke))   // (KAN-44: its doors, drawers and lids stay on until it breaks)
 		{
 			continue;
 		}
+		R->bHinged = false;
 		R->RideOn = nullptr;
 		R->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 		R->LeanBase = R->GetActorTransform();
@@ -1264,7 +1400,7 @@ void AAntWreckBody::BreakApart(const FVector& Dir)
 	{
 		DropChunk(c, Dir);   // (before the riders let go: the chunks land on the floor, not on a book still up in the shelf)
 	}
-	SpillRiders(Dir * 300.f + FVector(0.f, 0.f, 100.f));
+	SpillRiders(Dir * 300.f + FVector(0.f, 0.f, 100.f), true);   // (KAN-44: and its doors, drawers and lids come off and fall)
 	if (bAwake) { bAwake = false; Root->SetSimulatePhysics(false); }
 	Stage = 4;
 	Root->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -1724,6 +1860,32 @@ bool AntWreck::DevCommand(AAntKitchenGameMode* GM, const TArray<FString>& A)
 	else if (Op == TEXT("reset"))
 	{
 		ResetAll(W);
+	}
+	else if (Op == TEXT("parts"))
+	{
+		// KAN-44, wreck parts [name]: the doors, drawers and lids - what each hangs on and where it is now (lines: those of that name, or those that have left their hinges)
+		int32 N = 0, Hung = 0, Riding = 0, Off = 0, Stay = 0;
+		TArray<AKitchenInteractable*> Owners;
+		for (TActorIterator<AKitchenInteractable> It(W); It; ++It) { if (It->WreckPart && All.IsValidIndex(It->WreckPartInst)) { Owners.Add(*It); } }
+		for (AKitchenInteractable* Own : Owners)
+		{
+			const int32 Inst = Own->WreckPartInst;
+			const FPiece* Pp = PartOf(W, Inst);
+			const int32 Carcass = Pp ? Pp->Carcass : -1;
+			const AAntWreckBody* B = BodyFor(W, Inst);
+			const TCHAR* State = Carcass < 0 ? TEXT("stays as it is (nothing to hang on)") : !B ? TEXT("on its hinges") : B->IsBroken() ? TEXT("BROKEN") : B->RideOn ? TEXT("goes with its piece") : B->bAwake ? TEXT("FALLING") : TEXT("came off, lies");
+			++N;
+			Stay += Carcass < 0 ? 1 : 0;
+			Hung += (Carcass >= 0 && !B) ? 1 : 0;
+			Riding += (B && B->RideOn && !B->IsBroken()) ? 1 : 0;
+			Off += (B && (!B->RideOn || B->IsBroken())) ? 1 : 0;
+			if (A.IsValidIndex(2) ? FString(All[Inst].Name).Contains(A[2]) : B != nullptr)
+			{
+				UE_LOG(LogTemp, Display, TEXT("ANTWRECK part %s#%d on %s: %s, at %s, its own mesh %s, usable %d"), All[Inst].Name, All[Inst].Index, Carcass >= 0 ? All[Carcass].Name : TEXT("-"), State,
+					B ? *B->GetActorLocation().ToCompactString() : *Own->WreckPart->GetComponentLocation().ToCompactString(), Own->WreckPart->IsVisible() ? TEXT("shown") : TEXT("hidden"), Own->IsWrecked() ? 0 : 1);
+			}
+		}
+		UE_LOG(LogTemp, Display, TEXT("ANTWRECK parts: %d doors, drawers and lids: %d on their hinges, %d going with a piece that moved, %d off (fell or broke), %d stay as they are (architecture or nothing to hang on)"), N, Hung, Riding, Off, Stay);
 	}
 	else if (Op == TEXT("track"))
 	{

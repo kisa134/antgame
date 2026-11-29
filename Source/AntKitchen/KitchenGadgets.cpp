@@ -269,7 +269,9 @@ void AKitchenPedalBin::BeginPlay()
 	// Actor at the bin's base centre. The lid hinges at the back (+Y) rim, the pedal sticks out at the front (-Y).
 	Hinge = AntKit::AddPivot(this, Root, FVector(0.f, 660.f, 1540.f));
 	const bool bArt = KitchenArt::Enabled();   // the modelled lid and pedal have the same pivots
-	if (!(bArt && KitchenArt::AddAt(this, Hinge, TEXT("SM_K_Bin_Lid"), 0, KitchenArt::ESolid::Moving, false, TEXT("ArtLid"))))
+	UStaticMeshComponent* ArtLid = bArt ? KitchenArt::AddAt(this, Hinge, TEXT("SM_K_Bin_Lid"), 0, KitchenArt::ESolid::Moving, false, TEXT("ArtLid")) : nullptr;
+	SetWreckPart(ArtLid, TEXT("SM_K_Bin_Lid"), 0);   // KAN-44: the lid goes with the bin
+	if (!ArtLid)
 	{
 		Part(Hinge, EAntShape::Cylinder, FVector(0.f, -660.f, 0.f), FVector(1380.f, 1380.f, 40.f), Steel, true);        // the lid
 		Part(Hinge, EAntShape::Cylinder, FVector(0.f, -660.f, 40.f), FVector(400.f, 400.f, 30.f), DarkSteel, true);      // the knob on top

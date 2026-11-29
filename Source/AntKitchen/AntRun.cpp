@@ -2214,6 +2214,13 @@ void AAntKitchenGameMode::DevCommand(const FString& Cmd)
 	else if (Op == TEXT("hplay") && PC) { ToggleHuman(Cast<AAntPlayerController>(PC)); }   // the player takes the Human (again: gives him back)
 	else if (Op == TEXT("hud") && PC && PC->GetHUD()) { PC->GetHUD()->bShowHUD = Num(1, 0.f) > 0.5f; }
 	else if (Op == TEXT("shotc") && PC) { PC->ConsoleCommand(TEXT("Shot"), false); }   // a screenshot without the Slate UI
+	else if (Op == TEXT("bodycam") && Me)
+	{
+		// KAN-44: bodycam 0|1 switches the view, bodycam log S writes where the lens is every S seconds, bodycam info writes it once
+		if (A.IsValidIndex(1) && A[1] == TEXT("log")) { Me->BodycamLogEvery = Num(2, 0.5f); Me->BodycamLogAt = 0.f; }
+		else if (A.IsValidIndex(1) && A[1] != TEXT("info")) { Me->SetBodycam(Num(1, 1.f) > 0.5f); }
+		UE_LOG(LogTemp, Display, TEXT("ANTCAM %s"), *Me->DescribeBodycam());
+	}
 	else if ((Op == TEXT("cam") || Op == TEXT("camw")) && PC)
 	{
 		// cam off | cam dx dy dz lookZ [fov]: from a point of the Human's frame (dx ahead of him, dy to his right, dz above the floor) at him, lookZ above the floor.

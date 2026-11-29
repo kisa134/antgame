@@ -225,6 +225,16 @@ public:
 	bool IsBurning() const { return HasStatus(AntStatus::Burning); }
 	float VisScale() const { return AntScale * GetClassDef().BodyScale * ExtraScale; }
 	bool bBodycam = false;
+	/** KAN-44: 0 third person .. 1 the lens sits on the head (the blend of [V]). */
+	float BodycamAlpha = 0.f;
+	/** KAN-44: the bodycam's lens as an offset from the actor's centre (world): on top of the head piece, pulled in where a wall is in the way. */
+	FVector BodycamLens() const;
+	/** KAN-44 dev (-AntDo "bodycam info"): where the lens is against the pieces of the body. */
+	FString DescribeBodycam() const;
+	/** KAN-44 dev (-AntDo "bodycam log S"): DescribeBodycam into the log every S seconds (0 off). */
+	float BodycamLogEvery = 0.f;
+	float BodycamLogAt = 0.f;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	/** Filming mode (AntFilm.h): the bodycam on or off without the toast dance of [V]. */
 	void SetBodycam(bool bOn) { if (bBodycam != bOn) { ToggleBodycam(); } }
 	/** The macro-lens depth of field is on (off with -AntNoDOF). */

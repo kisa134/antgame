@@ -101,6 +101,7 @@ void AKitchenMover::Build()
 	// The actor stands at the part's origin (hinge line / back of the drawer), unrotated: the motion is in game space.
 	Hinge = AntKit::AddPivot(this, Root, FVector::ZeroVector);
 	Body = KitchenArt::AddAt(this, Hinge, I.Name, I.Index, KitchenArt::ESolid::Moving, false, TEXT("ArtBody"));
+	if (Body) { WreckPart = Body; WreckPartInst = M.Inst; }   // KAN-44: it goes with the cabinet it hangs on (AntWreck.cpp, "parts")
 	// Whatever stands on this part travels with it (plates in the dishwasher rack...).
 	int32 N = 0;
 	for (const FKitchenArtInst& R : KitchenArt::Instances())
@@ -278,6 +279,10 @@ void AKitchenMover::Tick(float DeltaSeconds)
 
 int32 AKitchenMover::DoorClass() const
 {
+	if (IsWrecked())
+	{
+		return 0;   // KAN-44: off with its cabinet: no door to pull any more
+	}
 	const TConstArrayView<FKitchenArtMover> All = KitchenArt::Movers();
 	if (!All.IsValidIndex(PartIndex))
 	{
@@ -388,7 +393,7 @@ void AKitchenMover::SetOpen(bool bInOpen, float AutoClose)
 FString AKitchenMover::GetPrompt(const AAntCharacter* Ant) const
 {
 	const TConstArrayView<FKitchenArtMover> All = KitchenArt::Movers();
-	if (!All.IsValidIndex(PartIndex))
+	if (!All.IsValidIndex(PartIndex) || IsWrecked())
 	{
 		return FString();
 	}
@@ -402,7 +407,7 @@ FString AKitchenMover::GetPrompt(const AAntCharacter* Ant) const
 void AKitchenMover::Interact(AAntCharacter* Ant)
 {
 	const TConstArrayView<FKitchenArtMover> All = KitchenArt::Movers();
-	if (!All.IsValidIndex(PartIndex))
+	if (!All.IsValidIndex(PartIndex) || IsWrecked())
 	{
 		return;
 	}

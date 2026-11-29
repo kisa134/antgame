@@ -52,6 +52,7 @@ namespace AntWreck
 		float Hp = 50.f;
 		bool bFixed = false;       // built in (cabinet runs, radiators): takes damage, never wakes
 		FBox Box = FBox(ForceInit);   // world bounds where the builder put it
+		int32 Carcass = -1;        // KAN-44, a moving part (a door, a drawer, a lid): the piece it hangs on. -1: a piece of the catalog
 	};
 
 	ANTKITCHEN_API bool Enabled();
@@ -151,6 +152,10 @@ public:
 	/** Riding another body (books in the bookcase, a plate on the table) until it tips. */
 	UPROPERTY(ReplicatedUsing = OnRep_Pose) AAntWreckBody* RideOn = nullptr;
 	UPROPERTY(Replicated) FTransform RideRel;
+	/** KAN-44, server: a door, a drawer, a lid riding the piece it hangs on. It stays on through tips and falls and comes off only
+	 *  when that piece breaks (other riders are spilled as soon as their carrier tips). */
+	bool bHinged = false;
+	bool HangOn(AAntWreckBody* Carrier);
 
 	float Health = 1.f;
 	float MaxHealth = 1.f;
@@ -197,7 +202,7 @@ private:
 	void TickDrops(float Dt);
 	void LandDrop(int32 i);
 	void ServerPhysicsTick(float Dt);
-	void SpillRiders(const FVector& Vel);
+	void SpillRiders(const FVector& Vel, bool bBroke = false);
 	void Crush(const FVector& At, float Radius, float Kg);
 	/** Server: level v3 fixtures lying or standing on it (the tablecloth, a jar) go over with it. */
 	void KnockFixtures(const FVector& Dir, const TCHAR* Why);
