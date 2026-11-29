@@ -94,10 +94,49 @@ namespace
 		return &GViews.Add(C);
 	}
 
+	// KAN-45: skins (AntState.h, AddSkin)
+	TMap<TWeakObjectPtr<UPrimitiveComponent>, TArray<TWeakObjectPtr<UPrimitiveComponent>>> GSkins;   // host -> its skins
+	TMap<TWeakObjectPtr<UPrimitiveComponent>, TWeakObjectPtr<UPrimitiveComponent>> GSkinHost;          // skin -> its host
+
+	/** A skin shows its own view and its host's: the stronger overall value of each kind, the host's spots that reach it. */
+	void WriteSkin(UPrimitiveComponent* Skin)
+	{
+		const TWeakObjectPtr<UPrimitiveComponent>* HostP = GSkinHost.Find(Skin);
+		UPrimitiveComponent* Host = HostP ? HostP->Get() : nullptr;
+		const FView* Own = GViews.Find(Skin);
+		const FView* Hv = Host ? GViews.Find(Host) : nullptr;
+		if (!Hv)
+		{
+			Write(Skin, Own ? *Own : FView());
+			return;
+		}
+		FView M = Own ? *Own : FView();
+		const FTransform Ht = Host->GetComponentTransform(), St = Skin->GetComponentTransform();
+		const FBox Sb = Skin->Bounds.GetBox();
+		for (int32 s = 0; s < NumSources; ++s)
+		{
+			for (int32 k = 0; k < Count; ++k) { M.V[s][k] = FMath::Max(M.V[s][k], Hv->V[s][k]); }
+			for (const FSpot& Sp : Hv->Spots[s])
+			{
+				const FVector W = Ht.TransformPosition(Sp.Local);
+				if (Sb.ComputeSquaredDistanceToPoint(W) > FMath::Square((double)Sp.Radius)) { continue; }
+				FSpot N = Sp;
+				N.Local = St.InverseTransformPosition(W);
+				M.Spots[s].Add(N);
+			}
+		}
+		Write(Skin, M);
+	}
+
 	void Commit(UPrimitiveComponent* C, FView* V)
 	{
 		if (!C || !V) { return; }
-		Write(C, *V);
+		if (GSkinHost.Contains(C)) { WriteSkin(C); }
+		else { Write(C, *V); }
+		if (const TArray<TWeakObjectPtr<UPrimitiveComponent>>* Skins = GSkins.Find(C))
+		{
+			for (const TWeakObjectPtr<UPrimitiveComponent>& S : *Skins) { if (S.IsValid()) { WriteSkin(S.Get()); } }
+		}
 		if (!V->Any()) { GViews.Remove(C); }
 	}
 
@@ -116,6 +155,19 @@ namespace
 
 namespace AntState
 {
+
+void AddSkin(UPrimitiveComponent* Host, UPrimitiveComponent* Skin)
+{
+	if (!Host || !Skin || Host == Skin) { return; }
+	if (GSkins.Num() > 600)
+	{
+		for (auto It = GSkins.CreateIterator(); It; ++It) { if (!It.Key().IsValid()) { It.RemoveCurrent(); } }
+		for (auto It = GSkinHost.CreateIterator(); It; ++It) { if (!It.Key().IsValid() || !It.Value().IsValid()) { It.RemoveCurrent(); } }
+	}
+	GSkins.FindOrAdd(Host).AddUnique(Skin);
+	GSkinHost.Add(Skin, Host);
+	if (GViews.Contains(Host)) { WriteSkin(Skin); }
+}
 
 void Set(UPrimitiveComponent* C, EKind Kind, float Value)
 {

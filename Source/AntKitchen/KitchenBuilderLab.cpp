@@ -1,5 +1,6 @@
 ﻿#include "KitchenBuilder.h"
 #include "AntLab.h"
+#include "AntLabFinish.h"
 #include "AntTypes.h"
 #include "Map4.h"
 #include "KitchenArt.h"
@@ -78,7 +79,9 @@ void AKitchenBuilder::BuildLab()
 			C->SetCastShadow(false);   // (lit from inside: the ceiling must not shade the rooms from the sky light)
 			if (bNoCeiling) { C->SetVisibility(false); }
 		}
+		AntLabFinish::DressBox(B, C);   // KAN-45: the finish (the structure is hidden behind its panels; collision and tags stay as they are)
 	}
+	AntLabFinish::Build(this, Root, bNoCeiling);   // KAN-45: the panels of walls, floors and ceilings, the joinery
 
 	// KAN-40: the game's own models where the variant has them (the same rows and the same KitchenArt::Add as the kitchen, so
 	// AntWreck's catalog, the movers and the gadgets find them through ArtComponent()).

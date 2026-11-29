@@ -1,5 +1,6 @@
 ﻿#include "AntTypes.h"
 #include "AntAudio.h"
+#include "AntLabFinish.h"
 #include "Engine/StaticMesh.h"
 #include "Sound/SoundBase.h"
 #include "Misc/PackageName.h"
@@ -609,6 +610,17 @@ uint8 StepFor(const UPrimitiveComponent* Surface)
 		if (T == Grass) { return StepGrass; }
 	}
 	return Step;
+}
+
+uint8 StepFor(const UPrimitiveComponent* Surface, const FVector& At)
+{
+	FName Tag;
+	if (Surface && AntLabFinish::StepAt(Surface, At, Tag))   // (a hidden structural box of a lab flat: the finish at this point)
+	{
+		static const FName Wood(TEXT("Surf_Wood")), Metal(TEXT("Surf_Metal")), Fabric(TEXT("Surf_Fabric"));
+		return Tag == Wood ? StepWood : Tag == Metal ? StepMetal : Tag == Fabric ? StepFabric : Step;
+	}
+	return StepFor(Surface);
 }
 
 USoundBase* Get(uint8 Id)

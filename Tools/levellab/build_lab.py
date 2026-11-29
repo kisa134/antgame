@@ -1239,6 +1239,10 @@ def main():
         print('-> %s (%d bytes), plan_%s.png' % (jpath, os.path.getsize(jpath), vid))
     path, files = write_inl()
     print('-> %s: %s' % (path, ', '.join(files)))
+    # KAN-45: the finish (panels on the walls, skirting, doors) is made from this same layout: keep docs/level/lab/finish_<X>.json
+    # and AntLabFinishData.inl in step with it (the game refuses a finish made for another set of boxes)
+    import build_finish
+    build_finish.main(want)
 
 if __name__ == '__main__':
     main()

@@ -6,6 +6,7 @@
 #include "AntGameState.h"
 #include "AntRun.h"
 #include "AntRaid.h"
+#include "AntLabFinish.h"
 #include "KitchenBuilder.h"
 #include "KitchenLoot.h"
 #include "HumanCharacter.h"
@@ -127,6 +128,7 @@ namespace
 				B.bClimb = Num(O, TEXT("climb")) > 0.5;
 				B.bCollide = Num(O, TEXT("nocol")) < 0.5;
 				B.Art = Str(O, TEXT("art"));
+				B.Id = Str(O, TEXT("id"));
 				V->Boxes.Add(B);
 			}
 		}
@@ -918,6 +920,10 @@ bool DevCommand(AAntKitchenGameMode* GM, const TArray<FString>& A)
 				*FString::Join(Tags, TEXT(",")));
 		}
 	}
+	else if (Sub == TEXT("finish"))
+	{
+		AntLabFinish::DevCommand(GM, A);   // KAN-45: lab finish <0..3> | lab finish room <id> <n> | lab finish info
+	}
 	else if (Sub == TEXT("ceiling"))
 	{
 		const bool bShow = A.IsValidIndex(2) ? FCString::Atoi(*A[2]) != 0 : true;
@@ -939,9 +945,9 @@ bool DevCommand(AAntKitchenGameMode* GM, const TArray<FString>& A)
 
 }   // namespace AntLab
 
-// =============================================================================================
+// ======================================================================================	}
 // The hatch
-// =============================================================================================
+// ======================================================================================	}
 
 AAntLabHatch::AAntLabHatch()
 {

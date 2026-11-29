@@ -308,6 +308,7 @@ bool AAntMatterNet::IsCandidate(const UPrimitiveComponent* C)
 	if (!S || !S->IsRegistered() || !S->GetStaticMesh() || S->IsA<UInstancedStaticMeshComponent>()) { return false; }
 	const AActor* O = S->GetOwner();
 	if (!O || O->IsA<APawn>() || O->IsA<AAntFxManager>() || O->IsA<AAntMatterNet>() || O->IsA<AAntMess>()) { return false; }
+	if (S->ComponentHasTag(TEXT("AntLabSkin"))) { return false; }   // KAN-45: a finish panel is the face of a wall, not a thing of its own (it shows its wall's states)
 	const float R = S->Bounds.SphereRadius;
 	return R >= 3.f && R <= 5000.f;
 }

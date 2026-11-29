@@ -1,0 +1,765 @@
+// Ant Kitchen, KAN-45: our own finish sets for the flat «Двушка» (wallpaper, paint, wall and floor tiles, laminate, linoleum,
+// loggia lining and brick), T_M4_Ff<Set>_{C,N,R}. Nothing from outside: one procedural shader, Mat = set index (SETS in
+// Tools/blender/make_flat_finish.py), baked by the conveyor of KAN-24 (Tools/blender/make_own_textures.py).
+// Seamless over the unit UV square (periodic noises, whole numbers of repeats). +v is UP on a wall (the wall material
+// M_M4_W lays the picture upright), u runs along the wall; on a floor u runs east.
+//   Col  linear base colour;  Dat  r = height, g = roughness, b = metalness
+// The helpers are those of own_textures.osl (kept identical on purpose).
+#define PI 3.14159265359
+
+float hs(float x, float y, float s) { return cellnoise(x + s * 37.0 + 0.5, y + s * 113.0 + 0.5); }
+
+float fbm(float u, float v, float fu0, float fv0, int oct, float gain, float seed)
+{
+    float s = 0.0, a = 1.0, t = 0.0, fu = fu0, fv = fv0;
+    for (int i = 0; i < oct; i++)
+    {
+        s += a * psnoise(u * fu + seed * 3.17 + i * 1.31, v * fv + seed * 5.71 + i * 2.13, fu, fv);
+        t += a; a *= gain; fu *= 2.0; fv *= 2.0;
+    }
+    return s / t;
+}
+
+void worley(float u, float v, float n, float m, float seed, output float f1, output float f2, output float r)
+{
+    float px = u * n, py = v * m;
+    float cx = floor(px), cy = floor(py);
+    f1 = 1e9; f2 = 1e9; r = 0.0;
+    for (int j = -1; j <= 1; j++)
+    for (int i = -1; i <= 1; i++)
+    {
+        float gx = cx + i, gy = cy + j;
+        float wx = mod(gx, n), wy = mod(gy, m);
+        float fx = gx + 0.1 + 0.8 * hs(wx, wy, seed);
+        float fy = gy + 0.1 + 0.8 * hs(wx, wy, seed + 7.0);
+        float d = hypot(px - fx, py - fy);
+        if (d < f1) { f2 = f1; f1 = d; r = hs(wx, wy, seed + 13.0); }
+        else if (d < f2) { f2 = d; }
+    }
+}
+
+float prof(float t, float w)
+{
+    float d = abs(t - 0.5) / max(0.5 * w, 1e-4);
+    return d < 1.0 ? sqrt(1.0 - d * d) : 0.0;
+}
+
+float lin(float x) { return pow(max(x, 0.0), 2.2); }
+color lc(float r, float g, float b) { return color(lin(r), lin(g), lin(b)); }
+
+float weave(float u, float v, float n, float m, float width, float seed, output float top)
+{
+    float x = u * n, y = v * m;
+    float ix = floor(x), iy = floor(y);
+    float fx = x - ix, fy = y - iy;
+    float wx = mod(ix, n), wy = mod(iy, m);
+    float over = mod(ix + iy, 2.0);
+    float jw = (hs(wx, 0.0, seed) - 0.5) * 0.35, jf = (hs(0.0, wy, seed + 3.0) - 0.5) * 0.35;
+    float pw = prof(fx, width * (1.0 + jw)), pf = prof(fy, width * (1.0 + jf));
+    float hw = pw * (over > 0.5 ? 0.62 + 0.38 * sin(PI * fy) : 0.45);
+    float hf = pf * (over < 0.5 ? 0.62 + 0.38 * sin(PI * fx) : 0.45);
+    hw *= 1.0 + 0.25 * psnoise(wx * 7.3, v * 6.0, 1000.0, 6.0);
+    hf *= 1.0 + 0.25 * psnoise(u * 6.0, wy * 5.1, 6.0, 1000.0);
+    top = hf > hw ? 1.0 : 0.0;
+    return max(hw, hf);
+}
+
+float streaks(float u, float v, float f, float thr, float seed)
+{
+    float a = abs(psnoise(u * 2.0 + seed, v * f, 2.0, f));
+    float b = abs(psnoise(u * f + seed * 2.0, v * 2.0, f, 2.0));
+    float c = abs(psnoise((u + v) * 2.0 + seed * 3.0, (u - v) * f * 0.5, 2.0, f * 0.5));
+    float d = abs(psnoise((u - v) * 2.0 + seed * 4.0, (u + v) * f * 0.5, 2.0, f * 0.5));
+    float m = min(min(a, b), min(c, d));
+    return 1.0 - smoothstep(0.0, thr, m);
+}
+
+// boards along u: rows across v, nb boards per row with a random stagger (own_textures.osl)
+void boards(float u, float v, float rows, float nb, float seed, output float lu, output float lv, output float d, output float e, output float id)
+{
+    float y = v * rows; float iy = floor(y); lv = y - iy;
+    float wy = mod(iy, rows);
+    float x = u * nb + hs(wy, 0.0, seed) * 7.0; float ix = floor(x); lu = x - ix;
+    id = hs(mod(ix, nb), wy, seed + 1.0);
+    d = min(lv, 1.0 - lv) / rows;
+    e = min(lu, 1.0 - lu) / nb;
+}
+
+float woodgrain(float along, float across, float seed, float rings, output float pores)
+{
+    float w1 = psnoise(along * 3.0 + seed * 11.0, across * 8.0 + seed, 1000.0, 1000.0);
+    float w2 = psnoise(along * 11.0 + seed * 5.0, across * 30.0, 1000.0, 1000.0);
+    float g = across * rings + w1 * rings * 0.012 + w2 * 0.22;
+    float ring = g - floor(g);
+    float late = smoothstep(0.45, 0.94, ring) * (1.0 - smoothstep(0.94, 1.0, ring));
+    late *= 0.45 + 0.55 * hs(floor(g), 0.0, seed);
+    pores = smoothstep(0.4, 0.9, psnoise(along * 40.0 + seed, across * 900.0, 1000.0, 1000.0));
+    return late;
+}
+
+// ---------------------------------------------------------------------------------------------- finish helpers (KAN-45)
+
+// rectangular tiles nx x ny, every second row shifted by bond (0 = stack, 0.5 = brick; ny even for a brick bond):
+// d = distance to the nearest joint (uv), id = random per tile, lx/ly = coords in the tile
+void rtiles(float u, float v, float nx, float ny, float bond, output float d, output float id, output float lx, output float ly)
+{
+    float y = v * ny; float iy = floor(y); ly = y - iy;
+    float x = u * nx + (mod(iy, 2.0) > 0.5 ? bond : 0.0); float ix = floor(x); lx = x - ix;
+    d = min(min(lx, 1.0 - lx) / nx, min(ly, 1.0 - ly) / ny);
+    id = hs(mod(ix, nx), mod(iy, ny), 91.0);
+}
+
+// a motif lattice n x m (n even for a half drop): local coords -0.5..0.5 in the cell, a random value per cell
+void lattice(float u, float v, float n, float m, int drop, output float lx, output float ly, output float cid)
+{
+    float x = u * n; float ix = floor(x);
+    float y = v * m + ((drop == 1 && mod(ix, 2.0) > 0.5) ? 0.5 : 0.0);
+    float iy = floor(y);
+    lx = x - ix - 0.5; ly = y - iy - 0.5;
+    cid = hs(mod(ix, n), mod(iy, m), 7.0);
+}
+
+// soft shapes (1 inside, 0 outside); aa = the soft edge as a fraction of the size
+float ell(float x, float y, float cx, float cy, float rx, float ry, float ang)
+{
+    float dx = x - cx, dy = y - cy; float c = cos(ang), s = sin(ang);
+    float px = (dx * c + dy * s) / rx, py = (-dx * s + dy * c) / ry;
+    return 1.0 - smoothstep(0.86, 1.0, sqrt(px * px + py * py));
+}
+
+// a pointed leaf from its base (cx, cy) along ang, len long, wid half-wide at the middle; rib = 1 on its midrib
+float leaf(float x, float y, float cx, float cy, float len, float wid, float ang, output float rib)
+{
+    float dx = x - cx, dy = y - cy; float c = cos(ang), s = sin(ang);
+    float t = (dx * c + dy * s) / len, q = (-dx * s + dy * c);
+    rib = 0.0;
+    if (t <= 0.0 || t >= 1.0) { return 0.0; }
+    float w = wid * pow(sin(PI * t), 0.75);
+    float k = abs(q) / max(w, 1e-5);
+    rib = (1.0 - smoothstep(0.0, 0.14, k)) * smoothstep(0.0, 0.1, t) * (1.0 - smoothstep(0.8, 1.0, t));
+    return 1.0 - smoothstep(0.82, 1.0, k);
+}
+
+float seg(float x, float y, float ax, float ay, float bx, float by, float w)
+{
+    float px = x - ax, py = y - ay, qx = bx - ax, qy = by - ay;
+    float h = clamp((px * qx + py * qy) / max(qx * qx + qy * qy, 1e-9), 0.0, 1.0);
+    return 1.0 - smoothstep(w * 0.75, w, hypot(px - qx * h, py - qy * h));
+}
+
+// scattered points: one per wrapped cell of an n x n grid, kept away from the cell's border (a shape of radius < 0.25 cells
+// never meets its neighbour). dx, dy = offset from the nearest point (cells), id = random per point
+void scatter(float u, float v, float n, float seed, output float dx, output float dy, output float id)
+{
+    float px = u * n, py = v * n, cx = floor(px), cy = floor(py);
+    float best = 1e9; dx = 0.0; dy = 0.0; id = 0.0;
+    for (int j = -1; j <= 1; j++)
+    for (int i = -1; i <= 1; i++)
+    {
+        float gx = cx + i, gy = cy + j;
+        float wx = mod(gx, n), wy = mod(gy, n);
+        float fx = gx + 0.27 + 0.46 * hs(wx, wy, seed), fy = gy + 0.27 + 0.46 * hs(wx, wy, seed + 7.0);
+        float d = hypot(px - fx, py - fy);
+        if (d < best) { best = d; dx = px - fx; dy = py - fy; id = hs(wx, wy, seed + 13.0); }
+    }
+}
+
+// wallpaper stock: the paper's fibre and a fine felt emboss (height), its tiny colour mottle
+float paper(float u, float v, float seed, output float mot)
+{
+    float fib = streaks(u, v, 256.0, 0.05, seed) * 0.5 + fbm(u, v, 192.0, 192.0, 2, 0.6, seed + 1.0);
+    float felt = fbm(u, v, 96.0, 96.0, 3, 0.55, seed + 2.0);
+    mot = fbm(u, v, 12.0, 12.0, 3, 0.5, seed + 3.0) * 0.5 + fbm(u, v, 384.0, 384.0, 1, 0.5, seed + 4.0) * 0.5;
+    return fib * 0.10 + felt * 0.10;
+}
+
+// a glazed ceramic tile: grout g (half width, uv), a pillowed edge bev wide. Outputs the masks; returns the height
+float glazed(float d, float g, float bev, float wav, output float grout, output float face)
+{
+    grout = 1.0 - smoothstep(g, g * 1.6, d);
+    face = smoothstep(g * 1.2, g * 1.2 + bev, d);
+    return face * (0.6 + wav * 0.06);
+}
+
+color groutcol(float u, float v, color light, color dark, float seed, output float sand)
+{
+    sand = fbm(u, v, 512.0, 512.0, 2, 0.6, seed);
+    float dirt = smoothstep(-0.25, 0.45, fbm(u, v, 40.0, 40.0, 3, 0.5, seed + 1.0));
+    return mix(light, dark, dirt) * (1.0 + sand * 0.22);
+}
+
+// (u, v are OSL globals: the shader body works on its own wrapped copies)
+#define u su
+#define v sv
+shader flat_finish(
+    point UV = point(0.0, 0.0, 0.0),
+    int Mat = 0,
+    output color Col = color(0.5),
+    output color Dat = color(0.0, 0.5, 0.0))
+{
+    float u = UV[0] - floor(UV[0]), v = UV[1] - floor(UV[1]);
+    color C = color(0.5); float H = 0.0, R = 0.5, M = 0.0;
+    float f1, f2, r, d, id, lx, ly, pr, top, mot, grout, face, sand, rib, dx, dy;
+
+    if (Mat == 0)   // WpSprig: washable kitchen paper, cream, a small sprig with a bud on a half-drop 8 x 8 (8 cm), 0.64 m
+    {
+        float ph = paper(u, v, 1.0, mot);
+        lattice(u, v, 8.0, 8.0, 1, lx, ly, id);
+        if (id > 0.5) { lx = -lx; }
+        float a0 = (id - 0.5) * 0.5;
+        float c = cos(a0), s = sin(a0);
+        float x = (lx * c + ly * s) / 1.32, y = (-lx * s + ly * c) / 1.32;
+        float stem = max(seg(x, y, 0.0, -0.30, 0.02, 0.16, 0.014), seg(x, y, 0.01, 0.0, 0.12, 0.10, 0.010));
+        float r1, r2, r3, r4;
+        float lf = max(max(leaf(x, y, 0.0, -0.16, 0.20, 0.050, 0.75, r1), leaf(x, y, 0.0, -0.16, 0.19, 0.048, 2.45, r2)),
+                       max(leaf(x, y, 0.012, 0.02, 0.15, 0.040, 2.2, r3), leaf(x, y, 0.12, 0.10, 0.10, 0.030, 0.3, r4)));
+        float ribs = max(max(r1, r2), max(r3, r4));
+        float bud = ell(x, y, 0.025, 0.22, 0.060, 0.070, 0.0);
+        float budc = ell(x, y, 0.025, 0.205, 0.022, 0.022, 0.0);
+        float pet = max(ell(x, y, -0.02, 0.245, 0.035, 0.05, 0.5), ell(x, y, 0.07, 0.245, 0.035, 0.05, -0.5));
+        float dot = max(ell(x, y, -0.20, 0.30, 0.018, 0.018, 0.0), ell(x, y, 0.24, -0.26, 0.018, 0.018, 0.0));
+        color ground = lc(0.94, 0.90, 0.80) * (1.0 + mot * 0.035);
+        C = ground;
+        C = mix(C, lc(0.48, 0.58, 0.40) * (1.0 + mot * 0.08), max(stem, lf) * 0.92);
+        C = mix(C, lc(0.36, 0.46, 0.30), ribs * lf * 0.7);
+        C = mix(C, lc(0.86, 0.50, 0.38), max(bud, pet) * 0.9);
+        C = mix(C, lc(0.95, 0.80, 0.45), budc);
+        C = mix(C, lc(0.80, 0.62, 0.42), dot * 0.8);
+        float ink = max(max(stem, lf), max(max(bud, pet), dot));
+        H = ph + ink * 0.05 + fbm(u, v, 24.0, 24.0, 2, 0.5, 5.0) * 0.06;
+        R = 0.62 - ink * 0.06 + mot * 0.03;      // a washable vinyl coat: a soft sheen
+    }
+    else if (Mat == 1)   // WpStripe: broad and pin stripes on a linen emboss, 8 broad stripes per 0.64 m (4 cm each)
+    {
+        float ph = paper(u, v, 11.0, mot);
+        float x = u * 8.0, ix = floor(x), fx = x - ix;
+        float band = mod(ix, 2.0);
+        float pin = (1.0 - smoothstep(0.035, 0.05, abs(fx - 0.12))) + (1.0 - smoothstep(0.035, 0.05, abs(fx - 0.88)));
+        float hair = 1.0 - smoothstep(0.008, 0.016, abs(fx - 0.5));
+        float lw = weave(u, v, 160.0, 160.0, 0.9, 12.0, top);
+        color a = lc(0.93, 0.90, 0.82), b = lc(0.84, 0.80, 0.66);
+        C = mix(a, b, band) * (1.0 + mot * 0.04) * (0.94 + 0.06 * lw);
+        C = mix(C, lc(0.70, 0.62, 0.42), pin * (1.0 - band) * 0.75);
+        C = mix(C, lc(0.97, 0.95, 0.90), hair * band * 0.7);
+        H = ph + lw * 0.35 + band * 0.03;
+        R = 0.88 - band * 0.05 + mot * 0.03;
+    }
+    else if (Mat == 2)   // WpDamask: tone on tone damask, a mirrored motif on a half-drop 4 x 4 (16 cm), satin on matt, 0.64 m
+    {
+        float ph = paper(u, v, 21.0, mot);
+        lattice(u, v, 4.0, 4.0, 1, lx, ly, id);
+        float x = abs(lx), y = ly;
+        float r1, r2, r3, r4, r5;
+        float core = leaf(x, y, 0.0, -0.36, 0.72, 0.105, PI * 0.5, r1);
+        float inner = leaf(x, y, 0.0, -0.24, 0.48, 0.055, PI * 0.5, r2);
+        float l1 = leaf(x, y, 0.045, -0.14, 0.30, 0.060, 0.55, r3);
+        float l2 = leaf(x, y, 0.050, 0.06, 0.26, 0.052, 1.05, r4);
+        float l3 = leaf(x, y, 0.045, -0.26, 0.22, 0.045, -0.35, r5);
+        float scroll = ell(x, y, 0.30, -0.27, 0.085, 0.085, 0.0) - ell(x, y, 0.30, -0.27, 0.045, 0.045, 0.0);
+        float bead = max(ell(x, y, 0.33, 0.30, 0.03, 0.03, 0.0), max(ell(x, y, 0.40, 0.18, 0.02, 0.02, 0.0), ell(x, y, 0.0, 0.44, 0.03, 0.045, 0.0)));
+        float tip = max(ell(x, y, 0.5, 0.5, 0.05, 0.08, 0.0), ell(x, y, 0.5, -0.5, 0.05, 0.08, 0.0));
+        float m = max(max(core - inner * 0.85, max(l1, l2)), max(max(l3, clamp(scroll, 0.0, 1.0)), max(bead, tip)));
+        m = clamp(m - max(max(r3, r4), r5) * 0.6, 0.0, 1.0);
+        float sat = fbm(u, v, 3.0, 220.0, 2, 0.5, 22.0);            // the satin of the motif runs in fine vertical threads
+        color ground = lc(0.86, 0.80, 0.68) * (1.0 + mot * 0.04);
+        C = mix(ground, lc(0.76, 0.68, 0.52) * (1.0 + sat * 0.06), m * 0.85);
+        H = ph + m * 0.22 + fbm(u, v, 48.0, 48.0, 2, 0.5, 23.0) * 0.05 * (1.0 - m);
+        R = mix(0.92, 0.50 + sat * 0.08, m);
+    }
+    else if (Mat == 3)   // WpLinen: paintable textile paper, a coarse plain weave with slubs, 80 x 80 threads per 0.64 m
+    {
+        float ph = paper(u, v, 31.0, mot);
+        float h = weave(u, v, 80.0, 80.0, 0.92, 32.0, top);
+        float slub = smoothstep(0.25, 0.6, fbm(u, v, 2.0, 60.0, 3, 0.5, 33.0)) * 0.5 + smoothstep(0.3, 0.6, fbm(u, v, 60.0, 2.0, 3, 0.5, 34.0)) * 0.5;
+        float cloud = fbm(u, v, 3.0, 3.0, 4, 0.5, 35.0);
+        C = lc(0.84, 0.81, 0.75) * (0.86 + 0.14 * h) * (1.0 + slub * 0.07 + cloud * 0.04 + mot * 0.03);
+        H = h * 0.75 + slub * 0.2 + ph * 0.5;
+        R = 0.90 + mot * 0.03 - slub * 0.03;
+    }
+    else if (Mat == 4)   // WpFloral: little five-petal flowers, buds and leaves scattered 9 x 9 on off-white, 0.64 m
+    {
+        float ph = paper(u, v, 41.0, mot);
+        scatter(u, v, 9.0, 42.0, dx, dy, id);
+        float rot = id * 2.0 * PI * 7.0;
+        float rr = hypot(dx, dy), a = atan2(dy, dx) + rot;
+        float kind = hs(floor(id * 997.0), 1.0, 43.0);
+        float flower = 0.0, centre = 0.0, lf = 0.0, vein = 0.0, shade = 0.0;
+        float r1, r2;
+        if (kind < 0.55)
+        {
+            float rp = 0.055 + 0.135 * pow(abs(cos(2.5 * a)), 0.55);
+            flower = 1.0 - smoothstep(rp * 0.84, rp, rr);
+            shade = smoothstep(0.03, 0.17, rr);
+            vein = (1.0 - smoothstep(0.0, 0.25, abs(sin(2.5 * a)))) * flower * smoothstep(0.05, 0.1, rr) * 0.0 + (1.0 - smoothstep(0.0, 0.12, abs(cos(2.5 * a)))) * flower * 0.6;
+            centre = 1.0 - smoothstep(0.035, 0.05, rr);
+            float la = rot + 0.9;
+            lf = max(leaf(dx, dy, 0.0, 0.0, 0.235, 0.05, la, r1), leaf(dx, dy, 0.0, 0.0, 0.225, 0.045, la + 2.6, r2)) * (1.0 - flower);
+        }
+        else if (kind < 0.85)
+        {
+            float la = rot;
+            lf = max(leaf(dx, dy, -0.02, -0.02, 0.2, 0.045, la, r1), leaf(dx, dy, 0.0, 0.0, 0.17, 0.04, la + 1.2, r2));
+            flower = max(ell(dx, dy, 0.09 * cos(la + 0.6), 0.09 * sin(la + 0.6), 0.045, 0.045, 0.0), ell(dx, dy, -0.08 * cos(la), -0.08 * sin(la), 0.035, 0.035, 0.0)) * (1.0 - lf);
+            shade = 0.5; r1 = max(r1, r2);
+        }
+        else
+        {
+            flower = max(max(ell(dx, dy, 0.06, 0.0, 0.022, 0.022, 0.0), ell(dx, dy, -0.05, 0.05, 0.018, 0.018, 0.0)), ell(dx, dy, 0.0, -0.07, 0.02, 0.02, 0.0));
+            shade = 0.3; r1 = 0.0;
+        }
+        float hue = hs(floor(id * 613.0), 2.0, 44.0);
+        color petal = mix(lc(0.80, 0.64, 0.84), lc(0.93, 0.70, 0.76), hue);
+        petal = mix(petal * 1.12, petal * 0.88, shade);
+        color ground = lc(0.95, 0.93, 0.89) * (1.0 + mot * 0.03);
+        C = mix(ground, lc(0.58, 0.68, 0.52), lf * 0.9);
+        C = mix(C, lc(0.44, 0.55, 0.42), r1 * lf * 0.6);
+        C = mix(C, petal, flower * 0.95);
+        C = mix(C, petal * 0.86, vein * 0.5);
+        C = mix(C, lc(0.96, 0.84, 0.46), centre * step(kind, 0.55));
+        float ink = max(flower, lf);
+        H = ph + ink * 0.06 + fbm(u, v, 32.0, 32.0, 2, 0.5, 45.0) * 0.07;
+        R = 0.90 - ink * 0.05 + mot * 0.03;
+    }
+    else if (Mat == 5)   // WpDiamond: a fine double-line trellis with a bead at every crossing and a small leaf in every lozenge, 0.64 m
+    {
+        float ph = paper(u, v, 51.0, mot);
+        float n = 6.0;
+        float a = (u + v) * n, b = (u - v) * n;
+        float da = abs(a - floor(a) - 0.5), db = abs(b - floor(b) - 0.5);
+        float l1 = (1.0 - smoothstep(0.012, 0.024, abs(da - 0.035))) + (1.0 - smoothstep(0.012, 0.024, abs(db - 0.035)));
+        float bead = 1.0 - smoothstep(0.07, 0.09, hypot(da, db));
+        float qa = abs(a - floor(a + 0.5)), qb = abs(b - floor(b + 0.5));
+        float mid = 1.0 - smoothstep(0.05, 0.065, hypot(qa * 0.6, qb * 1.0));
+        float mid2 = 1.0 - smoothstep(0.05, 0.065, hypot(qa * 1.0, qb * 0.6));
+        float m = clamp(max(max(l1, bead), max(mid, mid2)), 0.0, 1.0);
+        color ground = lc(0.92, 0.88, 0.83) * (1.0 + mot * 0.04);
+        C = mix(ground, lc(0.78, 0.66, 0.60), clamp(l1, 0.0, 1.0) * 0.8);
+        C = mix(C, lc(0.70, 0.56, 0.50), bead * 0.9);
+        C = mix(C, lc(0.80, 0.72, 0.62), max(mid, mid2) * 0.7);
+        H = ph + m * 0.14 + fbm(u, v, 40.0, 40.0, 2, 0.5, 52.0) * 0.06;
+        R = 0.90 - m * 0.2 + mot * 0.03;
+    }
+    else if (Mat == 6)   // WpDots: rows of tiny dots between pin stripes, pale blue-grey on white, 16 columns per 0.64 m
+    {
+        float ph = paper(u, v, 61.0, mot);
+        lattice(u, v, 16.0, 16.0, 1, lx, ly, id);
+        float dot = 1.0 - smoothstep(0.13, 0.17, hypot(lx, ly));
+        float ring = (1.0 - smoothstep(0.02, 0.04, abs(hypot(lx, ly) - 0.27))) * step(0.6, id);
+        float pin = 1.0 - smoothstep(0.02, 0.04, 0.5 - abs(lx));
+        float lw = weave(u, v, 128.0, 128.0, 0.9, 62.0, top);
+        color ground = lc(0.93, 0.94, 0.94) * (1.0 + mot * 0.03) * (0.95 + 0.05 * lw);
+        C = mix(ground, lc(0.62, 0.72, 0.82), dot * 0.9);
+        C = mix(C, lc(0.72, 0.80, 0.86), ring * 0.7);
+        C = mix(C, lc(0.80, 0.85, 0.89), pin * 0.8);
+        H = ph + lw * 0.25 + max(dot, pin) * 0.06;
+        R = 0.90 - dot * 0.06 + mot * 0.03;
+    }
+    else if (Mat == 7)   // WpLeaf: swaying stems with alternate leaves, tone on tone sage, 6 stems per 0.64 m
+    {
+        float ph = paper(u, v, 71.0, mot);
+        float X = u * 12.0, Y = v * 12.0;
+        float sx0 = floor(X / 2.0), ky0 = floor(Y);
+        float lf = 0.0, ribs = 0.0, stem = 0.0;
+        for (int si = -1; si <= 1; si++)
+        {
+            float sidx = sx0 + si;
+            float sid = mod(sidx, 6.0);
+            float phs = hs(sid, 0.0, 72.0) * 2.0 * PI;
+            float sxh = 2.0 * sidx + 1.0 + 0.32 * sin(2.0 * PI * v * 2.0 + phs);
+            stem = max(stem, 1.0 - smoothstep(0.03, 0.055, abs(X - sxh)));
+            for (int kj = -1; kj <= 1; kj++)
+            {
+                float k = ky0 + kj;
+                float yb = k + 0.5;
+                float xb = 2.0 * sidx + 1.0 + 0.32 * sin(2.0 * PI * (yb / 12.0) * 2.0 + phs);
+                float side = (mod(k + sid, 2.0) > 0.5) ? 1.0 : -1.0;
+                float ang = side > 0.0 ? 0.85 : PI - 0.85;
+                float rr1;
+                float l = leaf(X, Y, xb, yb, 0.86, 0.20, ang, rr1);
+                if (l > lf) { lf = l; ribs = rr1; }
+            }
+        }
+        float m = max(lf, stem);
+        float sat = fbm(u, v, 160.0, 4.0, 2, 0.5, 73.0);
+        color ground = lc(0.80, 0.83, 0.74) * (1.0 + mot * 0.04);
+        C = mix(ground, lc(0.66, 0.72, 0.60) * (1.0 + sat * 0.05), m * 0.9);
+        C = mix(C, lc(0.86, 0.88, 0.80), ribs * lf * 0.7);
+        H = ph + m * 0.2 - ribs * lf * 0.08;
+        R = mix(0.92, 0.58, m) + mot * 0.03;
+    }
+    else if (Mat == 8)   // WpGeo: a quiet retro repeat, rounded squares with a ring inside, three muted tones, 8 x 8 per 0.64 m
+    {
+        float ph = paper(u, v, 81.0, mot);
+        lattice(u, v, 8.0, 8.0, 0, lx, ly, id);
+        float ix = floor(u * 8.0), iy = floor(v * 8.0);
+        float chk = mod(ix + iy, 2.0);
+        float bx = max(abs(lx), abs(ly)), rd = hypot(max(abs(lx) - 0.26, 0.0), max(abs(ly) - 0.26, 0.0));
+        float sq = 1.0 - smoothstep(0.11, 0.13, rd + max(bx - 0.26 - 0.12, 0.0));
+        float rr = hypot(lx, ly);
+        float ringm = (1.0 - smoothstep(0.035, 0.05, abs(rr - 0.2)));
+        float dotm = 1.0 - smoothstep(0.07, 0.085, rr);
+        color ground = lc(0.90, 0.87, 0.78) * (1.0 + mot * 0.04);
+        color ta = lc(0.84, 0.77, 0.60), tb = lc(0.76, 0.80, 0.77);
+        color fill = mix(ta, tb, chk);
+        C = mix(ground, fill, sq * 0.8);
+        C = mix(C, ground, ringm * sq);
+        C = mix(C, mix(tb, ta, chk) * 0.92, dotm * sq);
+        H = ph + sq * 0.1 + fbm(u, v, 40.0, 40.0, 2, 0.5, 82.0) * 0.06;
+        R = 0.90 - sq * 0.08 + mot * 0.03;
+    }
+    else if (Mat == 9)   // WallPaint: rolled matt paint: the roller's stipple, faint lap bands, a few filled dents, 0.5 m
+    {
+        float stip = fbm(u, v, 128.0, 128.0, 3, 0.6, 91.0);
+        worley(u, v, 150.0, 150.0, 92.0, f1, f2, r);
+        float nib = (1.0 - smoothstep(0.0, 0.55, f1)) * (0.4 + 0.6 * r);
+        float lap = fbm(u, v, 4.0, 1.0, 3, 0.5, 93.0);
+        float patch = smoothstep(0.25, 0.5, fbm(u, v, 3.0, 3.0, 4, 0.5, 94.0));
+        worley(u, v, 9.0, 9.0, 95.0, f1, f2, r);
+        float dent = r < 0.12 ? 1.0 - smoothstep(0.05, 0.16, f1) : 0.0;
+        H = stip * 0.35 + nib * 0.45 + lap * 0.08 - dent * 0.3;
+        C = lc(0.93, 0.93, 0.92) * (1.0 + lap * 0.025 + patch * 0.012 + stip * 0.02 - dent * 0.03);
+        R = 0.86 + stip * 0.04 - patch * 0.04;
+    }
+    else if (Mat == 10)   // Whitewash: a whitened ceiling: chalky, long brush strokes, a hairline crack or two, 0.8 m
+    {
+        float brush = fbm(u, v, 2.0, 96.0, 3, 0.55, 101.0);
+        float chalk = fbm(u, v, 200.0, 200.0, 2, 0.6, 102.0);
+        float cloud = fbm(u, v, 3.0, 3.0, 4, 0.5, 103.0);
+        float crk = abs(fbm(u, v, 2.0, 2.0, 5, 0.55, 104.0));
+        float crack = (1.0 - smoothstep(0.0, 0.004, crk)) * smoothstep(0.1, 0.35, fbm(u, v, 3.0, 3.0, 2, 0.5, 105.0));
+        H = brush * 0.3 + chalk * 0.12 + cloud * 0.25 - crack * 0.5;
+        C = lc(0.955, 0.95, 0.93) * (1.0 + cloud * 0.025 + brush * 0.012 - crack * 0.25);
+        R = 0.95 + chalk * 0.03;
+    }
+    else if (Mat == 11)   // CeilPanel: white PVC ceiling boards, 10 cm wide (8 per 0.8 m), a narrow shadow groove between, a soft gloss
+    {
+        float y = v * 8.0, iy = floor(y), lv = y - iy;
+        id = hs(mod(iy, 8.0), 0.0, 111.0);
+        float dd = min(lv, 1.0 - lv);
+        float groove = 1.0 - smoothstep(0.012, 0.022, dd);
+        float lip = smoothstep(0.022, 0.07, dd);
+        float flow = fbm(u, v, 2.0, 48.0, 3, 0.5, 112.0);
+        float scuff = streaks(u, v, 48.0, 0.006, 113.0) * smoothstep(0.2, 0.4, fbm(u, v, 4.0, 4.0, 2, 0.5, 114.0));
+        H = lip * 0.5 + flow * 0.04 - groove * 0.6 - scuff * 0.03;
+        C = lc(0.95, 0.95, 0.94) * (0.985 + 0.03 * id) * (1.0 + flow * 0.008);
+        C = mix(C, lc(0.42, 0.42, 0.40), groove * 0.85);
+        R = 0.22 + flow * 0.03 + scuff * 0.2 + groove * 0.5;
+    }
+    else if (Mat == 12 || Mat == 13)   // TileSq10: 10 x 10 cm glazed wall tile, 8 x 8 per 0.8 m; TileSubway: 7.5 x 15 cm brick bond, 4 x 8 per 0.6 m
+    {
+        float g, bev;
+        if (Mat == 12) { rtiles(u, v, 8.0, 8.0, 0.0, d, id, lx, ly); g = 0.00125; bev = 0.006; }
+        else { rtiles(u, v, 4.0, 8.0, 0.5, d, id, lx, ly); g = 0.0017; bev = 0.011; }
+        float wav = fbm(u, v, 12.0, 12.0, 3, 0.5, 121.0 + id * 9.0);
+        H = glazed(d, g, bev, wav, grout, face);
+        worley(u, v, 260.0, 260.0, 122.0, f1, f2, r);
+        float pin = r < 0.05 ? 1.0 - smoothstep(0.05, 0.14, f1) : 0.0;
+        float craze = (1.0 - smoothstep(0.0, 0.02, abs(fbm(u, v, 40.0, 40.0, 3, 0.5, 123.0 + id * 5.0)))) * step(0.82, id);   // a crazed tile here and there
+        float splash = smoothstep(0.3, 0.55, fbm(u, v, 6.0, 6.0, 4, 0.55, 124.0));                     // dried splashes, soap or grease
+        float drip = smoothstep(0.55, 0.8, fbm(u, v, 14.0, 2.0, 3, 0.5, 125.0)) * 0.5;
+        color tc = lc(0.93, 0.93, 0.91) * color(0.955 + 0.07 * id, 0.955 + 0.07 * id, 0.95 + 0.075 * id);
+        tc *= 1.0 - craze * 0.10 - splash * 0.035 - drip * 0.03;
+        color gr = groutcol(u, v, lc(0.74, 0.72, 0.68), lc(0.46, 0.43, 0.38), 126.0, sand);
+        float edged = (1.0 - smoothstep(g * 1.6, g * 5.0, d)) * 0.10;                                   // grime creeping onto the edge
+        C = mix(tc * (1.0 - edged), gr, grout);
+        H += -pin * 0.08 - craze * 0.02 + grout * sand * 0.05;
+        R = 0.10 + splash * 0.16 + drip * 0.1 + wav * 0.02;
+        R = mix(R, 0.92, grout);
+    }
+    else if (Mat == 14)   // TileMosaic: 2.5 cm glass and ceramic chips, 16 x 16 per 0.4 m, three tones scattered
+    {
+        rtiles(u, v, 16.0, 16.0, 0.0, d, id, lx, ly);
+        float id2 = hs(floor(u * 16.0), floor(v * 16.0), 141.0), id3 = hs(floor(u * 16.0), floor(v * 16.0), 142.0);
+        float wav = fbm(u, v, 32.0, 32.0, 2, 0.5, 143.0 + id * 7.0);
+        H = glazed(d, 0.0022, 0.008, wav, grout, face);
+        H *= 0.85 + 0.3 * id3;                                           // the chips do not sit quite flush
+        color tone = id2 < 0.5 ? lc(0.92, 0.93, 0.92) : (id2 < 0.82 ? lc(0.74, 0.84, 0.88) : lc(0.38, 0.60, 0.70));
+        tone *= 0.93 + 0.14 * id;
+        float glassy = id3 > 0.6 ? 1.0 : 0.0;
+        float swirl = fbm(u, v, 48.0, 48.0, 3, 0.5, 144.0 + id * 3.0);
+        tone *= 1.0 + swirl * 0.06 * glassy;
+        color gr = groutcol(u, v, lc(0.80, 0.80, 0.78), lc(0.52, 0.50, 0.46), 145.0, sand);
+        C = mix(tone, gr, grout);
+        H += grout * sand * 0.05;
+        R = mix(0.14 - glassy * 0.07 + wav * 0.03, 0.9, grout);
+    }
+    else if (Mat == 15 || Mat == 16 || Mat == 17)   // TileRect 20 x 30 (3 x 2 per 0.6 m, upright), TileSq20 20 x 20 satin relief (4 x 4 per 0.8 m), TileBeige 25 x 50 marbled (4 x 2 per 1.0 m)
+    {
+        float g, bev;
+        if (Mat == 15) { rtiles(u, v, 3.0, 2.0, 0.0, d, id, lx, ly); g = 0.0017; bev = 0.008; }
+        else if (Mat == 16) { rtiles(u, v, 4.0, 4.0, 0.0, d, id, lx, ly); g = 0.00125; bev = 0.006; }
+        else { rtiles(u, v, 4.0, 2.0, 0.0, d, id, lx, ly); g = 0.001; bev = 0.004; }
+        float wav = fbm(u, v, 6.0, 6.0, 3, 0.5, 151.0 + id * 9.0);
+        H = glazed(d, g, bev, wav, grout, face);
+        float o1 = id * 17.0, o2 = id * 31.0;
+        float wx = fbm(u, v, 2.0, 2.0, 4, 0.55, 152.0 + o1), wy = fbm(u, v, 2.0, 2.0, 4, 0.55, 153.0 + o2);
+        float n1 = fbm(u + 0.3 * wx, v + 0.3 * wy, 3.0, 3.0, 5, 0.55, 154.0 + o1);
+        float cloud = fbm(u, v, 5.0, 5.0, 4, 0.5, 155.0 + o2);
+        float vein = 1.0 - smoothstep(0.0, 0.012, abs(n1));
+        color tc; float gloss;
+        if (Mat == 15)        // a pale glaze with the faintest cloud and a thin vein
+        {
+            tc = lc(0.93, 0.94, 0.93) * (1.0 + cloud * 0.03);
+            tc = mix(tc, lc(0.80, 0.83, 0.84), vein * 0.25);
+            gloss = 0.09;
+        }
+        else if (Mat == 16)   // satin white with a pressed wave relief
+        {
+            float wave = sin(2.0 * PI * (ly * 3.0 + 0.25 * sin(2.0 * PI * lx)));
+            H += face * wave * 0.06;
+            tc = lc(0.92, 0.92, 0.90) * (1.0 + cloud * 0.02 + wave * 0.012);
+            gloss = 0.30;
+        }
+        else                  // warm beige "marble": clouds and branching veins, every tile its own
+        {
+            tc = mix(lc(0.88, 0.81, 0.69), lc(0.78, 0.69, 0.56), clamp(0.5 + cloud * 1.3, 0.0, 1.0));
+            float halo = 1.0 - smoothstep(0.0, 0.06, abs(n1));
+            tc = mix(tc, lc(0.70, 0.60, 0.47), halo * 0.3);
+            tc = mix(tc, lc(0.52, 0.43, 0.33), vein * 0.7);
+            gloss = 0.12;
+        }
+        tc *= 0.97 + 0.06 * id;
+        float splash = smoothstep(0.32, 0.56, fbm(u, v, 5.0, 5.0, 4, 0.55, 156.0));
+        float run = smoothstep(0.5, 0.8, fbm(u, v, 18.0, 1.0, 3, 0.5, 157.0)) * smoothstep(-0.1, 0.3, fbm(u, v, 3.0, 3.0, 2, 0.5, 158.0));   // limescale runs down the wall
+        tc = mix(tc, tc * color(1.03, 1.03, 1.02), run * 0.5);
+        color gr = groutcol(u, v, lc(0.78, 0.77, 0.73), lc(0.44, 0.42, 0.38), 159.0, sand);
+        float edged = (1.0 - smoothstep(g * 1.6, g * 6.0, d)) * 0.08;
+        C = mix(tc * (1.0 - edged), gr, grout);
+        H += grout * sand * 0.05;
+        R = gloss + splash * 0.14 + run * 0.22 + wav * 0.02;
+        R = mix(R, 0.92, grout);
+    }
+    else if (Mat == 18 || Mat == 19)   // FloorTile30: 30 x 30 cm matt stoneware, 4 x 4 per 1.2 m; FloorChecker: 20 x 20 two tones, 4 x 4 per 0.8 m
+    {
+        rtiles(u, v, 4.0, 4.0, 0.0, d, id, lx, ly);
+        float id2 = hs(floor(u * 4.0), floor(v * 4.0), 181.0);
+        float g = (Mat == 18) ? 0.0013 : 0.0019;
+        float wav = fbm(u, v, 8.0, 8.0, 3, 0.5, 182.0 + id * 7.0);
+        H = glazed(d, g, 0.004, wav, grout, face);
+        float mot2 = fbm(u, v, 24.0, 24.0, 4, 0.55, 183.0 + id * 5.0);
+        float speck = hs(floor(u * 1024.0), floor(v * 1024.0), 184.0);
+        float grit = fbm(u, v, 256.0, 256.0, 2, 0.6, 185.0);
+        float wear = smoothstep(-0.05, 0.35, fbm(u, v, 2.0, 2.0, 3, 0.5, 186.0));                       // the walkway
+        float stain = smoothstep(0.1, 0.42, fbm(u, v, 9.0, 9.0, 5, 0.6, 187.0));
+        float scr = streaks(u, v, 128.0, 0.006, 188.0) * smoothstep(-0.2, 0.3, fbm(u, v, 6.0, 6.0, 2, 0.5, 189.0) + wear * 0.4);
+        float cx = min(lx, 1.0 - lx), cy = min(ly, 1.0 - ly);
+        float dust = clamp((1.0 - smoothstep(0.015, 0.10, hypot(cx, cy))) * (0.6 + 0.8 * fbm(u, v, 96.0, 96.0, 3, 0.6, 190.0)), 0.0, 1.0);
+        float dirtband = (1.0 - smoothstep(g * 1.6, g * 7.0, d)) * (0.6 + 0.4 * fbm(u, v, 64.0, 64.0, 2, 0.5, 191.0));
+        color tc;
+        if (Mat == 18) { tc = lc(0.78, 0.71, 0.61); }
+        else { tc = mod(floor(u * 4.0) + floor(v * 4.0), 2.0) > 0.5 ? lc(0.86, 0.83, 0.76) : lc(0.56, 0.40, 0.31); }
+        tc *= color(0.92 + 0.16 * id, 0.92 + 0.15 * id + 0.02 * (id2 - 0.5), 0.92 + 0.14 * id);
+        tc *= 1.0 + mot2 * 0.09 + (smoothstep(0.80, 0.86, speck) - 0.15) * 0.16 - (1.0 - smoothstep(0.05, 0.1, speck)) * 0.12 + grit * 0.04;
+        tc = mix(tc, tc * color(0.70, 0.66, 0.60), stain * 0.5);
+        tc = mix(tc, tc * 1.05, wear * 0.4);
+        tc *= 1.0 - 0.32 * dirtband - 0.15 * scr;
+        tc = mix(tc, lc(0.60, 0.58, 0.54), dust * 0.45);
+        color gr = groutcol(u, v, lc(0.44, 0.41, 0.36), lc(0.22, 0.19, 0.15), 192.0, sand);
+        C = mix(tc, gr, grout);
+        H += mot2 * 0.03 * face + grit * 0.03 - scr * 0.06 + grout * sand * 0.05 + dust * 0.03;
+        R = 0.52 + grit * 0.05 + wear * 0.14 + scr * 0.1 + stain * 0.08 + dust * 0.2;
+        R = mix(R, 0.93, grout);
+    }
+    else if (Mat == 20)   // FloorHex: 5 cm white hexagon mosaic with a grey one here and there, 14 x 16 per 0.7 m
+    {
+        float nx = 14.0, ny = 16.0;
+        float px = u * nx, py = v * ny;
+        float best = 1e9, second = 1e9, hid = 0.0;
+        float ry = floor(py);
+        for (int j = -1; j <= 2; j++)
+        {
+            float gy = ry + j;
+            float off = mod(gy, 2.0) > 0.5 ? 0.5 : 0.0;
+            float gx0 = floor(px - off);
+            for (int i = -1; i <= 2; i++)
+            {
+                float gx = gx0 + i;
+                float ex = (px - (gx + off + 0.5)) * 1.0, ey = (py - (gy + 0.5)) * 0.866;
+                float dd = hypot(ex, ey);
+                if (dd < best) { second = best; best = dd; hid = hs(mod(gx, nx), mod(gy, ny), 201.0); }
+                else if (dd < second) { second = dd; }
+            }
+        }
+        d = (second - best) * 0.5 / nx;
+        float wav = fbm(u, v, 28.0, 28.0, 2, 0.5, 202.0 + hid * 7.0);
+        H = glazed(d, 0.0016, 0.005, wav, grout, face);
+        float hid2 = hs(floor(hid * 9973.0), 3.0, 203.0);
+        color tc = hid2 < 0.84 ? lc(0.90, 0.90, 0.88) : (hid2 < 0.95 ? lc(0.55, 0.58, 0.60) : lc(0.30, 0.34, 0.38));
+        tc *= 0.94 + 0.12 * hid;
+        float film = fbm(u, v, 96.0, 96.0, 3, 0.6, 204.0);
+        float stain = smoothstep(0.12, 0.42, fbm(u, v, 7.0, 7.0, 5, 0.6, 205.0));
+        tc *= 1.0 + film * 0.06 - stain * 0.10;
+        color gr = groutcol(u, v, lc(0.60, 0.59, 0.56), lc(0.30, 0.28, 0.25), 206.0, sand);
+        C = mix(tc, gr, grout);
+        H += grout * sand * 0.05 + film * 0.02;
+        R = mix(0.34 + film * 0.06 + stain * 0.1, 0.93, grout);
+    }
+    else if (Mat == 21)   // Lam3Strip: three-strip oak laminate, strips 7 cm (12 per 0.84 m), staves 42 cm, a V-groove at every plank edge
+    {
+        float lu, lv, e;
+        boards(u, v, 12.0, 2.0, 211.0, lu, lv, d, e, id);
+        float late = woodgrain(lu * 0.42, lv * 0.07 + id * 3.0, id * 31.0, 150.0, pr);
+        float row = floor(v * 12.0);
+        float pe = v * 4.0 - floor(v * 4.0);                              // a plank = three strips
+        float vg = 1.0 - smoothstep(0.0, 0.012, min(pe, 1.0 - pe));
+        float seam = 1.0 - smoothstep(0.0, 0.0009, min(d, e));
+        float knot = 0.0;
+        worley(u, v, 5.0, 5.0, 212.0, f1, f2, r);
+        if (r < -1.0) { knot = 1.0 - smoothstep(0.02, 0.05, f1); }
+        float wear = smoothstep(-0.05, 0.4, fbm(u, v, 2.0, 2.0, 3, 0.5, 213.0));
+        float scr = streaks(u, v, 96.0, 0.006, 214.0) * smoothstep(-0.1, 0.3, fbm(u, v, 6.0, 6.0, 2, 0.5, 215.0) + wear * 0.3);
+        float dustl = fbm(u, v, 128.0, 128.0, 3, 0.6, 216.0);
+        color wc = mix(lc(0.78, 0.61, 0.41), lc(0.60, 0.42, 0.25), late * 0.75) * (0.84 + 0.32 * id);
+        wc = mix(wc, lc(0.34, 0.22, 0.13), knot * 0.8);
+        wc *= (1.0 - pr * 0.10) * (1.0 + wear * 0.05 + dustl * 0.03);
+        wc = mix(wc, wc * color(1.12, 1.10, 1.06), scr * 0.45);
+        C = mix(wc, lc(0.26, 0.18, 0.11), max(seam * 0.55, vg * 0.75));
+        H = -late * 0.10 - pr * 0.10 - seam * 0.25 - vg * 0.8 - scr * 0.05 - knot * 0.05;
+        R = 0.30 + pr * 0.06 + scr * 0.2 + wear * 0.10 + vg * 0.4 + dustl * 0.03;
+    }
+    else if (Mat == 22)   // LamPlank: wide one-strip planks 19.3 cm (6 per 1.158 m), a V-groove all round, flat-sawn figure
+    {
+        float lu, lv, e;
+        boards(u, v, 6.0, 1.0, 221.0, lu, lv, d, e, id);
+        float late = woodgrain(lu * 1.158, lv * 0.193 + id * 3.0, id * 29.0, 130.0, pr);
+        float fig = fbm(u, v, 2.0, 18.0, 3, 0.5, 222.0 + id * 4.0);
+        float vg = 1.0 - smoothstep(0.0, 0.0022, min(d, e));
+        float knot = 0.0;
+        worley(u, v, 4.0, 6.0, 223.0, f1, f2, r);
+        if (r < -1.0) { knot = 1.0 - smoothstep(0.03, 0.09, f1); }
+        float wear = smoothstep(-0.05, 0.4, fbm(u, v, 2.0, 2.0, 3, 0.5, 224.0));
+        float scr = streaks(u, v, 96.0, 0.005, 225.0) * smoothstep(-0.1, 0.3, fbm(u, v, 6.0, 6.0, 2, 0.5, 226.0) + wear * 0.3);
+        float emb = fbm(u, v, 6.0, 400.0, 2, 0.5, 227.0);                 // the registered emboss runs with the grain
+        color wc = mix(lc(0.74, 0.60, 0.43), lc(0.54, 0.40, 0.26), clamp(late * 0.55 + fig * 0.30 + 0.08, 0.0, 1.0)) * (0.88 + 0.24 * id);
+        wc = mix(wc, lc(0.33, 0.22, 0.14), knot * 0.75);
+        wc *= (1.0 - pr * 0.08) * (1.0 + wear * 0.04);
+        wc = mix(wc, wc * color(1.12, 1.10, 1.06), scr * 0.4);
+        C = mix(wc, lc(0.22, 0.15, 0.10), vg * 0.8);
+        H = -late * 0.10 - pr * 0.06 + emb * 0.10 - vg * 0.9 - scr * 0.05;
+        R = 0.36 + emb * 0.05 + scr * 0.2 + wear * 0.08 + vg * 0.4;
+    }
+    else if (Mat == 23)   // DeckPaint: old floor boards 11 cm (8 per 0.88 m) under red-brown floor paint, worn to the wood on the walkway, dusty gaps
+    {
+        float y = v * 8.0, iy = floor(y), lv = y - iy;
+        id = hs(mod(iy, 8.0), 0.0, 231.0);
+        float dd = min(lv, 1.0 - lv);
+        float gapb = 1.0 - smoothstep(0.0, 0.022, dd);
+        float rnd = smoothstep(0.0, 0.10, dd);
+        float late = woodgrain(u * 0.88 + id * 7.0, lv * 0.11 + id * 3.0, id * 13.0, 90.0, pr);
+        float brush = fbm(u, v, 3.0, 220.0, 2, 0.5, 232.0);
+        float wear = smoothstep(0.24, 0.52, fbm(u, v, 2.0, 3.0, 4, 0.55, 233.0) + (0.5 - abs(lv - 0.5)) * 0.25);
+        float chip = smoothstep(0.50, 0.56, fbm(u, v, 9.0, 24.0, 5, 0.6, 234.0 + id * 3.0)) * (1.0 - smoothstep(0.06, 0.2, dd));
+        float bare = clamp(max(wear * smoothstep(0.1, 0.5, fbm(u, v, 30.0, 30.0, 3, 0.5, 235.0) + wear * 0.4), chip), 0.0, 1.0);
+        color paint = lc(0.50, 0.24, 0.13) * (0.92 + 0.16 * id) * (1.0 + brush * 0.05);
+        color wood = mix(lc(0.52, 0.44, 0.35), lc(0.38, 0.30, 0.23), late * 0.8) * (1.0 - pr * 0.15);
+        C = mix(paint, wood, bare);
+        C = mix(C, lc(0.13, 0.11, 0.09), gapb * 0.9);
+        H = rnd * 0.35 + brush * 0.06 * (1.0 - bare) - bare * 0.10 - late * 0.06 * bare - gapb * 0.8;
+        R = mix(0.34 + brush * 0.05, 0.78, bare) + gapb * 0.2;
+    }
+    else if (Mat == 24)   // LinoGeo: printed linoleum, 10 cm octagon-and-dot repeat (6 x 6 per 0.6 m), a fine grain emboss, worn print on the walkway
+    {
+        lattice(u, v, 6.0, 6.0, 0, lx, ly, id);
+        float ax = abs(lx), ay = abs(ly);
+        float oct = max(max(ax, ay), (ax + ay) * 0.7071 + 0.02);
+        float tile = 1.0 - smoothstep(0.43, 0.45, oct);
+        float line = (1.0 - smoothstep(0.012, 0.022, abs(oct - 0.39)));
+        float cornr = 1.0 - smoothstep(0.10, 0.12, max(abs(ax - 0.5), abs(ay - 0.5)) + 0.0);   // the little square where four octagons meet
+        float star = 1.0 - smoothstep(0.10, 0.12, (ax + ay));
+        float star2 = (1.0 - smoothstep(0.02, 0.03, min(ax, ay))) * (1.0 - smoothstep(0.2, 0.22, max(ax, ay)));
+        float grain = fbm(u, v, 180.0, 180.0, 3, 0.6, 241.0);
+        float mot2 = fbm(u, v, 20.0, 20.0, 3, 0.5, 242.0);
+        float wear = smoothstep(0.05, 0.4, fbm(u, v, 2.0, 2.0, 4, 0.5, 243.0));
+        float scuff = streaks(u, v, 64.0, 0.006, 244.0) * smoothstep(-0.1, 0.3, fbm(u, v, 5.0, 5.0, 2, 0.5, 245.0));
+        color base = lc(0.80, 0.72, 0.58) * (1.0 + mot2 * 0.05);
+        color oc = lc(0.70, 0.60, 0.45) * (1.0 + mot2 * 0.06);
+        C = mix(base, oc, tile);
+        C = mix(C, lc(0.46, 0.33, 0.24), line * 0.8);
+        C = mix(C, lc(0.48, 0.30, 0.22), cornr * 0.85);
+        C = mix(C, lc(0.86, 0.80, 0.68), max(star, star2) * 0.75);
+        C = mix(C, lc(0.76, 0.69, 0.57), wear * 0.45);                    // the print wears pale
+        C *= 1.0 + grain * 0.03 - scuff * 0.10;
+        H = grain * 0.5 + mot2 * 0.1 - scuff * 0.12;
+        R = 0.42 + grain * 0.05 + wear * 0.16 + scuff * 0.14;
+    }
+    else if (Mat == 25)   // LinoChip: speckled "marble chip" linoleum, grey-beige with dark and pale flecks, 0.6 m
+    {
+        worley(u, v, 90.0, 90.0, 251.0, f1, f2, r);
+        float chipm = 1.0 - smoothstep(0.25, 0.45, f1);
+        float g1, g2, q; worley(u, v, 34.0, 34.0, 252.0, g1, g2, q);
+        float big = (1.0 - smoothstep(0.22, 0.36, g1)) * step(0.45, q);
+        float grain = fbm(u, v, 200.0, 200.0, 3, 0.6, 253.0);
+        float cloud = fbm(u, v, 4.0, 4.0, 4, 0.5, 254.0);
+        float wear = smoothstep(0.05, 0.4, fbm(u, v, 2.0, 2.0, 4, 0.5, 255.0));
+        float scuff = streaks(u, v, 64.0, 0.006, 256.0) * smoothstep(-0.1, 0.3, fbm(u, v, 5.0, 5.0, 2, 0.5, 257.0));
+        color base = lc(0.68, 0.65, 0.58) * (1.0 + cloud * 0.06);
+        color fl = r < 0.4 ? lc(0.42, 0.40, 0.37) : (r < 0.75 ? lc(0.84, 0.82, 0.76) : lc(0.60, 0.50, 0.40));
+        C = mix(base, fl, chipm * 0.8);
+        C = mix(C, lc(0.88, 0.86, 0.80), big * 0.6);
+        C *= 1.0 + grain * 0.03 - scuff * 0.10 + wear * 0.03;
+        H = grain * 0.5 + chipm * 0.04 - scuff * 0.12;
+        R = 0.40 + grain * 0.05 + wear * 0.16 + scuff * 0.14;
+    }
+    else if (Mat == 26)   // Lining: lacquered pine lining boards 9 cm (8 per 0.72 m) running UP the wall, a tongue-and-groove shadow, knots
+    {
+        float x = u * 8.0, ix = floor(x), lu = x - ix;
+        id = hs(mod(ix, 8.0), 0.0, 261.0);
+        float dd = min(lu, 1.0 - lu);
+        float groove = 1.0 - smoothstep(0.02, 0.045, dd);
+        float cham = smoothstep(0.045, 0.14, dd);
+        float kx, ky, kid;
+        scatter(u, v, 4.0, 262.0, kx, ky, kid);
+        float kr = hypot(kx * 1.0, ky * 0.55);
+        float knot = kid < 0.2 ? 1.0 - smoothstep(0.035, 0.075, kr) : 0.0;
+        float kwarp = kid < 0.2 ? (1.0 - smoothstep(0.05, 0.3, kr)) : 0.0;
+        float late = woodgrain(v * 0.72 + id * 9.0, lu * 0.09 + id * 3.0 + kwarp * 0.012, id * 17.0, 110.0, pr);
+        color wc = mix(lc(0.86, 0.68, 0.42), lc(0.70, 0.48, 0.25), late * 0.8) * (0.90 + 0.2 * id);
+        wc = mix(wc, lc(0.40, 0.24, 0.12), knot * 0.85);
+        wc *= 1.0 - pr * 0.06;
+        C = mix(wc, lc(0.20, 0.13, 0.07), groove * 0.85);
+        H = cham * 0.5 - late * 0.05 - groove * 0.7 + knot * 0.03;
+        R = 0.30 + late * 0.05 + pr * 0.06 + groove * 0.4;
+    }
+    else if (Mat == 27)   // BrickPaint: brick 25 x 6.5 cm (3 x 10 per 0.75 m) under thick cream paint, the joints rounded by it, chips to the red clay
+    {
+        rtiles(u, v, 3.0, 10.0, 0.5, d, id, lx, ly);
+        float jw = 0.0065;
+        float joint = 1.0 - smoothstep(jw * 0.6, jw * 1.5, d);
+        float round2 = smoothstep(jw * 0.6, jw * 3.2, d);
+        float rough = fbm(u, v, 48.0, 48.0, 4, 0.6, 271.0 + id * 5.0);
+        worley(u, v, 70.0, 70.0, 272.0, f1, f2, r);
+        float pit = r < 0.2 ? 1.0 - smoothstep(0.05, 0.22, f1) : 0.0;
+        float brush = fbm(u, v, 3.0, 140.0, 2, 0.5, 273.0);
+        float chip = smoothstep(0.40, 0.46, fbm(u, v, 14.0, 14.0, 5, 0.6, 274.0)) * (1.0 - smoothstep(jw * 2.0, jw * 6.0, d)) * step(0.55, id);
+        float grime = smoothstep(0.0, 0.5, fbm(u, v, 3.0, 5.0, 4, 0.5, 275.0));
+        color paint = lc(0.90, 0.86, 0.76) * (0.96 + 0.08 * id) * (1.0 + brush * 0.03 + rough * 0.03);
+        paint = mix(paint, paint * 0.80, joint * 0.6);
+        paint = mix(paint, paint * color(0.90, 0.88, 0.84), grime * 0.35);
+        C = mix(paint, lc(0.60, 0.30, 0.20) * (1.0 + rough * 0.2), chip);
+        H = round2 * (0.7 + 0.1 * id) + rough * 0.12 - pit * 0.2 + brush * 0.04 - chip * 0.12 - joint * 0.3;
+        R = mix(0.62 + brush * 0.04, 0.92, chip) + joint * 0.1;
+    }
+    else if (Mat == 28)   // DWall: the ant-scale grain of wallpaper: felted fibres and a fine emboss
+    {
+        H = streaks(u, v, 24.0, 0.08, 281.0) * 0.5 + fbm(u, v, 48.0, 48.0, 3, 0.6, 282.0) * 0.5 + fbm(u, v, 12.0, 12.0, 2, 0.5, 283.0) * 0.35;
+    }
+    else if (Mat == 29)   // DGlaze: the ant-scale surface of a glaze or a lacquer: the faintest orange peel, a pinhole here and there
+    {
+        H = fbm(u, v, 10.0, 10.0, 3, 0.5, 291.0) * 0.8;
+        worley(u, v, 26.0, 26.0, 292.0, f1, f2, r);
+        H -= (r < 0.10 ? 1.0 - smoothstep(0.05, 0.18, f1) : 0.0) * 0.8;
+    }
+    else if (Mat == 30)   // DWood: the ant-scale grain of wood: open pores and fibres running along u
+    {
+        float pores = smoothstep(0.35, 0.8, fbm(u, v, 3.0, 64.0, 2, 0.5, 301.0));
+        H = fbm(u, v, 2.0, 96.0, 3, 0.6, 302.0) * 0.6 - pores * 0.7 + fbm(u, v, 24.0, 24.0, 2, 0.5, 303.0) * 0.15;
+    }
+    else if (Mat == 31)   // DLino: the ant-scale emboss of linoleum: a fine pebble
+    {
+        worley(u, v, 22.0, 22.0, 311.0, f1, f2, r);
+        H = smoothstep(0.0, 0.3, f2 - f1) * (0.6 + 0.4 * r) + fbm(u, v, 64.0, 64.0, 2, 0.6, 312.0) * 0.2;
+    }
+
+    Col = C;
+    Dat = color(H, clamp(R, 0.02, 1.0), M);
+}

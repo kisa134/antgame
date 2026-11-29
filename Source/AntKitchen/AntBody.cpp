@@ -928,7 +928,7 @@ void UAntBodyComponent::UpdateGait(float Dt)
 					// one tiny chitin tick per tripod (louder for your own ant, pitch by size, the sound of the surface)
 					StepClock = 0.f;
 					Ant->FootSurface = L.ToBase.Get();
-					AntSfx::Play(Ant, AntSfx::StepFor(L.ToBase.Get()), L.To, Ant->FootstepVolume, FMath::Clamp(1.1f - VS * 2.f, 0.8f, 1.3f));
+					AntSfx::Play(Ant, AntSfx::StepFor(L.ToBase.Get(), L.To), L.To, Ant->FootstepVolume, FMath::Clamp(1.1f - VS * 2.f, 0.8f, 1.3f));
 				}
 			}
 			continue;

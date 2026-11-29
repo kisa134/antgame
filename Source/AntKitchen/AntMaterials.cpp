@@ -152,6 +152,13 @@ namespace
 		{ FAntMatProps& M = Add(TEXT("stone"), TEXT("камень, бетон"), TEXT("concrete,asphalt,pavement,stone,kerb,plaster,бетон,камен"));
 		  M.AntGrip = 1.1f; M.HumanFriction = 1.f; M.WetSlip = 0.4f; M.Density = 2.4f; M.HeatTake = 0.4f; M.Sound = TEXT("Step");
 		  M.Does = TEXT("ничего не делает — фон"); }
+		// KAN-45, the finish of the lab flat (AntLabFinish: AntMat_wallpaper, AntMat_linoleum on its panels)
+		{ FAntMatProps& M = Add(TEXT("wallpaper"), TEXT("обои"), TEXT("wallpaper,ffwp,обои"));
+		  M.AntGrip = 1.f; M.HumanFriction = 1.f; M.Absorb = 0.6f; M.Density = 0.9f; M.HeatTake = 0.2f; M.Sound = TEXT("Step");
+		  M.Does = TEXT("бумага на стене: держит муравья, темнеет от воды, от огня тлеет и чернеет, но не бежит пламенем"); }
+		{ FAntMatProps& M = Add(TEXT("linoleum"), TEXT("линолеум"), TEXT("linoleum,fflino,линолеум"));
+		  M.AntGrip = 0.9f; M.HumanFriction = 0.9f; M.WetSlip = 0.7f; M.Density = 1.3f; M.HeatTake = 0.3f; M.Sound = TEXT("Step");
+		  M.Does = TEXT("гладкий пол: мокрый скользит; от жара темнеет, не плавится"); }
 	}
 
 	/**
@@ -207,6 +214,9 @@ namespace
 		{ TEXT("soil"),       -1.f,  0.f,  TEXT(""),      0.5f, 0.003f,  0.2f, 0.1f, 0.6f, 0.2f, 0.f,   0.f,  TEXT(""),             -1000.f },
 		{ TEXT("plant"),      260.f, 0.6f, TEXT("ash"),   0.3f, 0.004f,  0.2f, 0.3f, 0.f,  0.f,  0.003f,0.3f, TEXT(""),             -1000.f },
 		{ TEXT("stone"),      -1.f,  0.f,  TEXT(""),      0.1f, 0.01f,   1.f,  1.f,  0.f,  0.f,  0.f,   0.f,  TEXT(""),             -1000.f },
+		// KAN-45, the finish of the flat: paper glued to a wall chars slowly and does not run; linoleum chars, does not melt away
+		{ TEXT("wallpaper"),  300.f, 0.25f,TEXT("char"),  0.4f, 0.006f,  0.3f, 0.2f, 0.f,  0.f,  0.f,   0.f,  TEXT(""),             -1000.f },
+		{ TEXT("linoleum"),   400.f, 0.1f, TEXT("char"),  0.1f, 0.02f,   0.7f, 0.6f, 0.f,  0.2f, 0.f,   0.f,  TEXT(""),             -1000.f },
 	};
 
 	void MatterDefaults()

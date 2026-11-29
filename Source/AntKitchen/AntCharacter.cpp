@@ -2700,7 +2700,7 @@ void AAntCharacter::UpdateLegs(float Dt, const FVector& N)
 				{
 					// One tiny chitin tick per tripod step (louder for your own ant, pitch by size).
 					// Each surface has its own tick: tile, wood, metal, fabric, soil, grass.
-					AntSfx::Play(this, Creature == 2 ? AntSfx::SpiderStep : AntSfx::StepFor(FootSurface.Get()), L.To, FootstepVolume, FMath::Clamp(1.1f - VisScale() * 2.f, 0.8f, 1.3f));
+					AntSfx::Play(this, Creature == 2 ? AntSfx::SpiderStep : AntSfx::StepFor(FootSurface.Get(), L.To), L.To, FootstepVolume, FMath::Clamp(1.1f - VisScale() * 2.f, 0.8f, 1.3f));
 				}
 				GroupStepping[L.Group] = true;
 			}
