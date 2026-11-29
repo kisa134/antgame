@@ -91,6 +91,8 @@ namespace AntLab
 	/** The active variant, or null (the normal kitchen). */
 	ANTKITCHEN_API const FAntLabVariant* Get();
 	inline bool On() { return Get() != nullptr; }
+	/** KAN-44: ants climb everything in the flat by default; -AntLabNoClimb brings back the smooth walls, furniture and glass of KAN-37. */
+	ANTKITCHEN_API bool NoClimb();
 
 	// ---- the layout questions (world uu)
 	ANTKITCHEN_API int32 RoomIndexAt(const FVector& P, float Grow = 0.f);

@@ -14,9 +14,9 @@
 #include "Misc/Parse.h"
 
 // KAN-37 «Лаборатория уровней»: the grey-box flat of the active lab variant (AntLab.h). Every box of the data becomes an engine
-// cube on this machine (server and clients alike, like the kitchen). Climbing is decided per box: what the data does not mark as
-// climbable (walls, furniture bodies, glass) carries the tag AntNoClimb, which the ant's harness respects
-// (UAntMovementComponent::IsStickable); -AntLabClimbAll lifts that for a comparison. No art, plain lights.
+// cube on this machine (server and clients alike, like the kitchen). Ants climb all of it (KAN-44). Under -AntLabNoClimb what the
+// data does not mark as climbable (walls, furniture bodies, glass) carries the tag AntNoClimb, which the ant's harness respects
+// (UAntMovementComponent::IsStickable). No art, plain lights.
 
 void AKitchenBuilder::BuildLab()
 {
@@ -25,7 +25,9 @@ void AKitchenBuilder::BuildLab()
 	{
 		return;
 	}
-	const bool bClimbAll = FParse::Param(FCommandLine::Get(), TEXT("AntLabClimbAll"));
+	// KAN-44: the owner's rule is that an ant crawls on EVERYTHING, as in the old kitchen: walls, the ceiling, glass, every piece of
+	// furniture and its moving parts. The data's "climb" marks only matter under -AntLabNoClimb (the smooth flat of KAN-37).
+	const bool bClimbAll = !AntLab::NoClimb();
 	const bool bNoCeiling = FParse::Param(FCommandLine::Get(), TEXT("AntLabNoCeiling"));
 	int32 Solid = 0, NoClimb = 0, Stood = 0;
 	TMap<FString, UStaticMeshComponent*> ProxyByGroup;   // the unseen climbing box of a group of hanging cloth
@@ -159,6 +161,6 @@ void AKitchenBuilder::BuildLab()
 	}
 	bBuilt = true;
 	UE_LOG(LogTemp, Display, TEXT("ANTLAB built variant %s «%s» on this machine (%s): %d boxes, %d solid, %d without climbing%s, %d room lamps; %d models of %d rows, %d boxes stood aside for them"),
-		*V->Id, *V->Name, GetNetMode() == NM_Client ? TEXT("client") : TEXT("server/standalone"), V->Boxes.Num(), Solid, NoClimb, bClimbAll ? TEXT(" (-AntLabClimbAll)") : TEXT(""), V->Rooms.Num(),
+		*V->Id, *V->Name, GetNetMode() == NM_Client ? TEXT("client") : TEXT("server/standalone"), V->Boxes.Num(), Solid, NoClimb, bClimbAll ? TEXT(" (ants climb everything)") : TEXT(" (-AntLabNoClimb)"), V->Rooms.Num(),
 		Models, All.Num(), Stood);
 }
