@@ -64,6 +64,8 @@ namespace AntLabFinish
 	ANTKITCHEN_API void Build(AActor* Owner, USceneComponent* Root, bool bNoCeiling);
 	/** Puts the current choices on everything built in World (after SetRoomChoice on a flat that stands). */
 	ANTKITCHEN_API void Refresh(UWorld* World);
+	/** A raid's seed picks a set for every room (unless -AntLabFinish=N or a room command fixed it) and redraws the built flat. Call on every machine from the replicated seed. */
+	ANTKITCHEN_API void ApplySeed(UWorld* World, int32 Seed);
 
 	/** The matter id ("tile", "wood", "wallpaper"...) of the finish at a point of a hidden structural box; false if Surface is not one. */
 	ANTKITCHEN_API bool MatAt(const UPrimitiveComponent* Surface, const FVector& At, FString& OutMatId);

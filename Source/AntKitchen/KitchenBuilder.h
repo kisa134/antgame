@@ -191,6 +191,8 @@ private:
 	static FTimeOfDay Blend(const FTimeOfDay& A, const FTimeOfDay& B, float T);
 	void UpdateTimeOfDay(float Dt);
 	void ApplyLights();
+	void UpdateFlatLight(float Dt);   // the flat (bLab): the seed's time of day on its sun, sky and lamps
+	void ApplyFlatLight();
 	FTimeOfDay Tod;
 	int32 TodIndex = -1;         // what Tod is heading for
 	int32 ForcedTod = -1;        // -AntTime=0|1|2

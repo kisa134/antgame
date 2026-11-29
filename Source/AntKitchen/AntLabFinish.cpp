@@ -68,6 +68,7 @@ namespace
 	TArray<FHost> GBuildHosts;          // the structural boxes of the flat being built (between DressBox and Build)
 	int32 GFlat = -1;
 	TMap<FString, int32> GRoomSets;
+bool GFlatFixed = false;   // -AntLabFinish=N or "lab finish N": no shuffle by the raid's seed
 	TMap<FString, TSharedPtr<FData>> GData;
 	bool GStaleLogged = false;
 
@@ -410,13 +411,14 @@ int32 FlatChoice()
 	{
 		GFlat = 1;
 		int32 N = 1;
-		if (FParse::Value(FCommandLine::Get(), TEXT("AntLabFinish="), N)) { GFlat = FMath::Max(0, N); }
+		if (FParse::Value(FCommandLine::Get(), TEXT("AntLabFinish="), N)) { GFlat = FMath::Max(0, N); GFlatFixed = true; }
 	}
 	return GFlat;
 }
 
 void SetFlatChoice(int32 Set)
 {
+	GFlatFixed = true;   // a command or the command line chose: the seed leaves the sets alone
 	GFlat = FMath::Max(0, Set);
 }
 
@@ -694,6 +696,21 @@ bool DevCommand(AAntKitchenGameMode* GM, const TArray<FString>& A)
 		}
 	}
 	return true;
+}
+
+void ApplySeed(UWorld* World, int32 Seed)
+{
+	FlatChoice();   // (reads the command line once)
+	const FData* D = Data();
+	if (!D || GFlatFixed || Seed < 0 || D->Sets < 2) { return; }
+	TMap<FString, int32> Sets;
+	for (const FString& R : D->Rooms)
+	{
+		const uint32 H = HashCombineFast(GetTypeHash(R), (uint32)Seed * 2654435761u);
+		Sets.Add(R, 1 + (int32)(H % (uint32)D->Sets));
+	}
+	SetRoomChoices(Sets);
+	Refresh(World);
 }
 
 }   // namespace AntLabFinish

@@ -1,6 +1,7 @@
 ﻿#include "AntRun.h"
 #include "AntTutorial.h"
 #include "AntLab.h"
+#include "AntLabFinish.h"
 #include "AntState.h"
 #include "AntMatter.h"
 #include "AntWreck.h"
@@ -2449,6 +2450,7 @@ void AAntKitchenGameMode::ApplyV3Doors()
 		return;
 	}
 	AKitchenFixture::ResetAll(GetWorld());   // everything whole and fastened, the variant's pieces (tablecloth, teapot) in place
+	if (AntLab::Get() && LevelV3::Current()) { AntLabFinish::ApplySeed(GetWorld(), LevelV3::Current()->Seed); }   // the seed's wallpaper, tiles and floors per room
 	const TConstArrayView<FKitchenArtMover> Parts = KitchenArt::Movers();
 	TMap<int32, float> Want;   // mover -> -1 shut, 1 open, 0..1 ajar
 	if (const FLevelV3Seed* S = LevelV3::Current())

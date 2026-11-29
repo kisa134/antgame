@@ -2440,6 +2440,7 @@ void AKitchenBuilder::Tick(float DeltaSeconds)
 	if (bLab)
 	{
 		TickHazards(DeltaSeconds);   // the flat: its zones, its water and its gadgets do act on the ants
+		UpdateFlatLight(DeltaSeconds);   // and the seed's time of day lights it
 		return;   // the lab: nothing of the kitchen's life (time of day, drips, mounds) runs
 	}
 	FlatBoxTimer -= DeltaSeconds;

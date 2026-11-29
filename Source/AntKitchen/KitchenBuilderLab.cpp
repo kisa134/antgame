@@ -1,4 +1,5 @@
 ﻿#include "KitchenBuilder.h"
+#include "LevelV3.h"
 #include "AntLab.h"
 #include "AntLabFinish.h"
 #include "AntTypes.h"
@@ -168,4 +169,59 @@ void AKitchenBuilder::BuildLab()
 	UE_LOG(LogTemp, Display, TEXT("ANTLAB built variant %s «%s» on this machine (%s): %d boxes, %d solid, %d without climbing%s, %d room lamps; %d models of %d rows, %d boxes stood aside for them"),
 		*V->Id, *V->Name, GetNetMode() == NM_Client ? TEXT("client") : TEXT("server/standalone"), V->Boxes.Num(), Solid, NoClimb, bClimbAll ? TEXT(" (ants climb everything)") : TEXT(" (-AntLabNoClimb)"), V->Rooms.Num(),
 		Models, All.Num(), Stood);
+}
+
+// ---- the flat's light follows the raid seed's time of day (day 14:00, evening 19:30, night 23:00) -------------------------------
+void AKitchenBuilder::UpdateFlatLight(float Dt)
+{
+	if (GetNetMode() == NM_DedicatedServer) { return; }
+	int32 Want = 0;
+	if (ForcedTod >= 0) { Want = ForcedTod; }
+	else if (LevelV3::Enabled() && LevelV3::Current()) { Want = FMath::Clamp(LevelV3::TimeOfDay(), 0, 2); }
+	if (TodIndex < 0)
+	{
+		TodIndex = Want;
+		Tod = TodFrom = TimeOfDay(Want);
+		TodBlend = 1.f;
+		ApplyFlatLight();
+		return;
+	}
+	if (Want != TodIndex)
+	{
+		TodIndex = Want;
+		TodFrom = Tod;
+		TodBlend = 0.f;
+	}
+	if (TodBlend < 1.f)
+	{
+		TodBlend = FMath::Min(1.f, TodBlend + Dt / 6.f);
+		Tod = Blend(TodFrom, TimeOfDay(TodIndex), FMath::SmoothStep(0.f, 1.f, TodBlend));
+		ApplyFlatLight();
+	}
+}
+
+void AKitchenBuilder::ApplyFlatLight()
+{
+	// The flat's plain light (sun 3, sky 1, lamps 18) is its day: the time of day scales it by how much the kitchen's own
+	// light of that hour differs from the kitchen's day, and tints it.
+	const FTimeOfDay Day = TimeOfDay(0);
+	const float SunK = Day.SunLux > 0.01f ? Tod.SunLux / Day.SunLux : 1.f;
+	const float SkyK = Day.Sky > 0.01f ? Tod.Sky / Day.Sky : 1.f;
+	if (Fill)
+	{
+		Fill->SetRelativeRotation(Tod.SunRot);
+		Fill->SetLightColor(Tod.SunColor);
+		Fill->SetIntensity(3.f * FMath::Clamp(SunK, 0.03f, 1.5f));
+	}
+	if (SkyFill) { SkyFill->SetIntensity(FMath::Clamp(SkyK, 0.08f, 1.5f)); }
+	// lamps: by day they are the room's fill, towards the evening they are the light, warmer
+	const float LampK = TodIndex == 0 ? 0.55f : (TodIndex == 1 ? 1.f : 1.25f);
+	for (int32 i = 0; i < MainLamps.Num(); ++i)
+	{
+		if (UPointLightComponent* L = MainLamps[i])
+		{
+			L->SetIntensity((MainLampBase.IsValidIndex(i) ? MainLampBase[i] : 18.f) * LampK);
+			L->SetLightColor(TodIndex == 0 ? FLinearColor(1.f, 0.95f, 0.88f) : FLinearColor(1.f, 0.82f, 0.6f));
+		}
+	}
 }
