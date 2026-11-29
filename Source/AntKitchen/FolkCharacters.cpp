@@ -23,6 +23,7 @@
 #include "TimerManager.h"
 #include "LevelV3.h"
 #include "NpcRoutine.h"
+#include "AntLab.h"
 
 // Every number a player can feel (also in docs/FEATURES.md, section 18).
 namespace
@@ -637,17 +638,18 @@ void AGrandmaCharacter::Think(float Dt, float Now)
 		const NpcRoutine::FStep& St = Steps[S];
 		const FVector Fwd = FRotator(0.f, St.Yaw, 0.f).Vector();
 		const FVector P = FloorPoint(FVector(St.X, St.Y, 0.f));
+		const float RtReach = AntLab::Get() ? 90.f : 45.f;   // (a flat: the way goes round the walls through the corridor)
 		if (Act.Kind != HumanAct::Busy)
 		{
 			const bool bThere = WalkTowards(P, 1.f, 220.f);
-			if (!bThere && Now - ModeSince > 45.f && FVector::Dist2D(GetActorLocation(), P) > 900.f)
+			if (!bThere && Now - ModeSince > RtReach && FVector::Dist2D(GetActorLocation(), P) > 900.f)
 			{
 				NpcRoutine::Log(W, NpcRoutine::Gran, TEXT("could not get there, goes back"), S, Me);
 				SetTask(-1, 0);
 				SetMode(Returning, 40.f);
 				break;
 			}
-			if (bThere || Now - ModeSince > 45.f)
+			if (bThere || Now - ModeSince > RtReach)
 			{
 				GetCharacterMovement()->StopMovementImmediately();
 				SetActorRotation(FRotator(0.f, St.Yaw, 0.f));

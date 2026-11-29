@@ -852,13 +852,26 @@ void AAntKitchenGameMode::SpawnHighProps()
 		{ TEXT("Тарелка"),            EAntShape::Cylinder, FVector(-1250.f, -1700.f, 1440.f), FVector(320.f, 320.f, 22.f),  FLinearColor(0.95f, 0.95f, 0.92f), 5.f, TEXT("ktable") },
 		{ TEXT("Кружка"),             EAntShape::Cylinder, FVector(14450.f, -3150.f, 1090.f), FVector(150.f, 150.f, 170.f), FLinearColor(0.85f, 0.3f, 0.25f),  5.f, nullptr },
 	};
+	// KAN-47: the four whose piece a flat does not have stand on pieces it has (kitchen coordinates of that piece, like the rest):
+	// the worktop edges of the two base cabinets, the top of the bookshelf, the festive table in the living room.
+	const FDef FlatDefs[] =
+	{
+		{ Defs[1].Name, Defs[1].Shape, FVector(-6550.f, 3170.f, 1820.f),  Defs[1].Size, Defs[1].Color, Defs[1].Mass, TEXT("base1400") },
+		{ Defs[2].Name, Defs[2].Shape, FVector(-4900.f, 3170.f, 1800.f),  Defs[2].Size, Defs[2].Color, Defs[2].Mass, TEXT("drawers") },
+		{ Defs[4].Name, Defs[4].Shape, FVector(19420.f, -4050.f, 4780.f), Defs[4].Size, Defs[4].Color, Defs[4].Mass, TEXT("bookshelf") },
+		{ Defs[6].Name, Defs[6].Shape, FVector(1950.f, -300.f, 1520.f),   Defs[6].Size, Defs[6].Color, Defs[6].Mass, TEXT("ftable") },
+	};
 	const bool bFlat = AntLab::Get() != nullptr;
-	for (const FDef& D : Defs)
+	TArray<FDef> All(Defs, UE_ARRAY_COUNT(Defs));
+	if (bFlat) { All.Append(FlatDefs, UE_ARRAY_COUNT(FlatDefs)); }
+	int32 NPlaced = 0;
+	for (const FDef& D : All)
 	{
 		if (bFlat && (!D.Group || !KitchenArt::Has(D.Group)))
 		{
 			continue;
 		}
+		++NPlaced;
 		const FTransform TM(bFlat ? KitchenArt::Home(D.Group).At(D.Loc) : D.Loc);
 		if (AKitchenProp* P = GetWorld()->SpawnActorDeferred<AKitchenProp>(AKitchenProp::StaticClass(), TM, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
 		{
@@ -869,6 +882,49 @@ void AAntKitchenGameMode::SpawnHighProps()
 			P->PropName = D.Name;
 			P->FinishSpawning(TM);
 		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("ANTLOOT %d heavy things near an edge"), NPlaced);
+}
+
+namespace
+{
+	// KAN-47, a flat: a place for a piece of food INSIDE a piece of the flat's own furniture (the wardrobe, the dresser...). Nobody
+	// wrote those down, so it is looked for: round the piece's origin, at a few heights, a point with room for the food, something
+	// to lie on just below (not the room's floor), a roof above and walls on at least three sides. False: no such place (a solid block).
+	bool LabSpotInside(UWorld* W, const FAntLabVariant* Lab, const TCHAR* Group, FVector& Out)
+	{
+		if (!W || !Lab) { return false; }
+		int32 Row = INDEX_NONE;
+		for (int32 i = 0; i < Lab->Art.Num() && i < Lab->ArtGroups.Num(); ++i)
+		{
+			if (Lab->ArtGroups[i] == Group && Lab->Art[i].Role == KitchenArt::Static) { Row = i; break; }
+		}
+		if (Row == INDEX_NONE) { return false; }
+		const FKitchenArtInst& I = Lab->Art[Row];
+		const FVector O(I.Loc), AX = FVector(I.AX).GetSafeNormal(), AY = FVector(I.AY).GetSafeNormal();
+		const FCollisionQueryParams Q(SCENE_QUERY_STAT(LabSpotInside), false);
+		FCollisionObjectQueryParams Solid(ECC_WorldStatic);
+		Solid.AddObjectTypesToQuery(ECC_WorldDynamic);
+		const FVector Side[5] = { FVector::ZeroVector, AX * 260.f, -AX * 260.f, AY * 260.f, -AY * 260.f };
+		const float Up[6] = { 170.f, 330.f, 560.f, 850.f, 1200.f, 1700.f };
+		for (const FVector& S : Side)
+		{
+			for (float Z : Up)
+			{
+				const FVector P = O + S + FVector(0.f, 0.f, Z);
+				if (W->OverlapAnyTestByObjectType(P, FQuat::Identity, Solid, FCollisionShape::MakeSphere(55.f), Q)) { continue; }
+				FHitResult Dn, Top, H;
+				if (!W->LineTraceSingleByChannel(Dn, P, P - FVector(0.f, 0.f, 420.f), ECC_Visibility, Q) || Dn.bStartPenetrating || Dn.ImpactPoint.Z < O.Z + 30.f) { continue; }
+				if (!W->LineTraceSingleByChannel(Top, P, P + FVector(0.f, 0.f, 1800.f), ECC_Visibility, Q) || Top.ImpactPoint.Z > O.Z + 4200.f) { continue; }
+				int32 Walls = 0;
+				const FVector Dirs[4] = { AX, -AX, AY, -AY };
+				for (const FVector& D : Dirs) { Walls += W->LineTraceSingleByChannel(H, P, P + D * 1500.f, ECC_Visibility, Q) ? 1 : 0; }
+				if (Walls < 3) { continue; }
+				Out = Dn.ImpactPoint + FVector(0.f, 0.f, 40.f);
+				return true;
+			}
+		}
+		return false;
 	}
 }
 
@@ -924,6 +980,30 @@ void AAntKitchenGameMode::SpawnContainerLoot()
 			++N;
 			Placed.Add(L);
 			Wanted.Add(At);
+		}
+	}
+	if (bFlat)
+	{
+		// KAN-47: the four spots whose cabinets a flat does not have go into furniture of its own, behind its doors and in its drawers.
+		static const TCHAR* const Own[] = { TEXT("sink"), TEXT("wardrobe"), TEXT("dresser"), TEXT("nightstand0"), TEXT("bsink"), TEXT("bcabinet"), TEXT("nightstand1"), TEXT("washer") };
+		int32 Extra = 0;
+		for (const TCHAR* G : Own)
+		{
+			FVector At;
+			if (Extra >= 4) { break; }
+			if (!LabSpotInside(GetWorld(), AntLab::Get(), G, At) || !IsSpotFree(At))
+			{
+				UE_LOG(LogTemp, Display, TEXT("ANTLOOT flat: no room found inside %s"), G);
+				continue;
+			}
+			if (AKitchenLoot* L = SpawnFood(At, (Extra % 2) ? 3 : 2))
+			{
+				++N;
+				++Extra;
+				Placed.Add(L);
+				Wanted.Add(At);
+				UE_LOG(LogTemp, Display, TEXT("ANTLOOT flat: a piece inside %s at %s"), G, *At.ToCompactString());
+			}
 		}
 	}
 	UE_LOG(LogTemp, Display, TEXT("ANTLOOT %d pieces placed behind doors"), N);
@@ -1878,6 +1958,7 @@ void AAntKitchenGameMode::DevCommand(const FString& Cmd)
 		UE_LOG(LogTemp, Display, TEXT("ANTV2 me: at %s health %.0f dead %d region %d district «%s» cover %s (%s) in nest %d falling %d carrying %s"), *P.ToCompactString(), Me->Health, Me->bDead ? 1 : 0,
 			AKitchenBuilder::Region(P), Dist ? Dist : TEXT("-"), AHumanCharacter::InCover(W, P) ? TEXT("YES") : TEXT("no"), Cov ? Cov->Name : TEXT("-"), Me->IsInNest() ? 1 : 0,
 			Me->GetCharacterMovement()->IsFalling() ? 1 : 0, Me->Carrying ? *Me->Carrying->LootName : TEXT("-"));
+		UE_LOG(LogTemp, Display, TEXT("ANTV2 me env: temperature %.1f status 0x%02x (wet %d sticky %d)"), Me->Temperature, (int32)Me->StatusFlags, Me->HasStatus(AntStatus::Wet) ? 1 : 0, Me->HasStatus(AntStatus::Sticky) ? 1 : 0);
 	}
 	else if (Op == TEXT("lootall"))
 	{

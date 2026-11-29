@@ -120,6 +120,8 @@ void AKitchenBuilder::BuildLab()
 		}
 	}
 
+	BuildSpiderWeb(0.8f);   // KAN-47: the spider's web, low in the corner of the toilet (AKitchenBuilder::SpiderLair)
+
 	// Plain light: a soft sun from above, the sky, one shadowless lamp under the ceiling of every room.
 	UDirectionalLightComponent* Sun = NewObject<UDirectionalLightComponent>(this);
 	Sun->SetMobility(EComponentMobility::Movable);

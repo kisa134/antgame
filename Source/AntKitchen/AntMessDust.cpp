@@ -12,6 +12,8 @@
 #include "Components/DirectionalLightComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "UObject/UObjectIterator.h"
+#include "KitchenArt.h"
+#include "AntLab.h"
 
 // =====================================================================================================================
 // Dust motes and micro-particles. Each layer is ONE procedural mesh of quads (one draw call) whose motion is entirely in
@@ -111,7 +113,15 @@ void AAntMess::BuildDust()
 		M->SetVectorParameterValue(TEXT("Box"), FLinearColor(L.Box.X, L.Box.Y, L.Box.Z, L.Size));
 		M->SetVectorParameterValue(TEXT("Wind"), FLinearColor(L.Wind.X, L.Wind.Y, L.Wind.Z, L.Wind.W));
 		M->SetVectorParameterValue(TEXT("Band"), FLinearColor(L.bBand ? 1.f : 0.f, L.Band.X, L.Band.Y, 0.f));
-		M->SetVectorParameterValue(TEXT("Spot"), FLinearColor(L.Spot.X, L.Spot.Y, L.Spot.Z, L.Spot.W));
+		FVector SpotAt(L.Spot.X, L.Spot.Y, L.Spot.Z);
+		if (L.Spot.W > 0.f && AntLab::Get())
+		{
+			// KAN-47, a flat: the two floor layers lie where ITS fridge and ITS kitchen radiator stand (the numbers above are the kitchen's)
+			const TCHAR* Group = (&L - GLayers) == 3 ? TEXT("fridge") : TEXT("kradiator");
+			if (KitchenArt::Has(Group)) { SpotAt = KitchenArt::Home(Group).At(SpotAt); }
+			UE_LOG(LogTemp, Display, TEXT("ANTMESS dust: the floor layer of the %s at %s"), Group, *SpotAt.ToCompactString());
+		}
+		M->SetVectorParameterValue(TEXT("Spot"), FLinearColor(SpotAt.X, SpotAt.Y, SpotAt.Z, L.Spot.W));
 		M->SetVectorParameterValue(TEXT("Spot2"), FLinearColor(L.SpotBase, 0.f, 0.f, 0.f));
 		M->SetVectorParameterValue(TEXT("Color"), L.Color);
 		C->SetMaterial(0, M);

@@ -16,6 +16,8 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "AntReact.h"
+#include "AntLab.h"
+#include "HumanNav.h"
 
 namespace NpcRoutine
 {
@@ -73,6 +75,81 @@ namespace
 	};
 	const float GSpeed[NumWho] = { 430.f, 300.f, 420.f, 480.f, 400.f };   // walking between spots, for the plan's walking allowance
 
+	// ---- KAN-47, a flat (AntLab, variant A «Двушка»): the same evening on the flat's own places: the sofa, the bed, the kitchen,
+	// the bathroom, the toilet, the hall. Metres of the flat (docs/level/lab/lab_A.json; the feet, then the seat); they become world
+	// units when the variant is first asked for, and Rebuild moves every spot to the nearest free cell of the house grid, so a piece
+	// of furniture that was moved a little does not leave a resident walking into it. The keys the rest of the game asks for by
+	// name (h_cook, h_eat, h_trash, h_tv...) are the kitchen's. The cat and the dog keep their own places (the variant's pets).
+	struct FFlatStep { const TCHAR* Key; uint8 Who; const TCHAR* Ru; float X, Y, Yaw, Secs; uint8 Pose, Arg; float SeatX, SeatY; };
+	const FFlatStep GFlatSrc[] =
+	{
+		{ TEXT("h_phone"),  Dad, TEXT("сидит на диване в телефоне"),            7.20f, 1.85f, 180.f, 60.f, PSit,  4,                  7.85f, 1.85f },
+		{ TEXT("h_fridge"), Dad, TEXT("открыл холодильник и смотрит"),          1.00f, 0.80f, 180.f,  8.f, PBusy, HumanBusy::Fridge,  0.f,   0.f },
+		{ TEXT("h_cook"),   Dad, TEXT("греет суп у плиты, спиной к кухне"),     1.74f, 2.65f,  90.f, 40.f, PBusy, HumanBusy::Stir,    0.f,   0.f },
+		{ TEXT("h_eat"),    Dad, TEXT("ест за кухонным столом"),                2.30f, 0.74f, 180.f, 45.f, PSit,  3,                  1.82f, 0.74f },
+		{ TEXT("h_wash"),   Dad, TEXT("моет посуду, спиной к кухне"),           1.14f, 2.65f,  90.f, 40.f, PBusy, HumanBusy::Wash,    0.f,   0.f },
+		{ TEXT("h_bin"),    Dad, TEXT("достаёт мешок из ведра"),                2.30f, 2.59f,   0.f, 10.f, PBusy, HumanBusy::Rummage, 0.f,   0.f },
+		{ TEXT("h_trash"),  Dad, TEXT("выносит мусор (его нет дома)"),          3.65f, 6.35f,  90.f, 45.f, PGone, 0,                  0.f,   0.f },
+		{ TEXT("h_tv"),     Dad, TEXT("смотрит телевизор с дивана"),            7.20f, 2.25f, 180.f, 60.f, PSit,  5,                  7.85f, 2.25f },
+		{ TEXT("h_nap"),    Dad, TEXT("дремлет, сидя на кровати"),              5.95f, 5.00f, 180.f, 60.f, PSit,  1,                  6.60f, 5.00f },
+		{ TEXT("h_window"), Dad, TEXT("проветривает: стоит у окна гостиной"),   5.05f, 0.60f, -90.f, 15.f, PBusy, HumanBusy::Window,  0.f,   0.f },
+		{ TEXT("h_bath"),   Dad, TEXT("умывается в ванной"),                    1.05f, 5.75f,   0.f, 30.f, PBusy, HumanBusy::Wash,    0.f,   0.f },
+		{ TEXT("h_wc"),     Dad, TEXT("сидит в туалете с телефоном"),           2.36f, 5.85f, -90.f, 40.f, PSit,  4,                  2.36f, 6.40f },
+		{ TEXT("h_hall"),   Dad, TEXT("смотрится в зеркало в прихожей"),        3.60f, 6.00f, 180.f, 12.f, PBusy, HumanBusy::Look,    0.f,   0.f },
+		{ TEXT("g_knit"),   Gran, TEXT("вяжет в кресле"),                       3.43f, 0.47f,   0.f, 90.f, PKnit, 0,                  0.f,   0.f },
+		{ TEXT("g_water_l"), Gran, TEXT("поливает цветы в гостиной"),           5.60f, 0.60f, -90.f, 20.f, PBusy, HumanBusy::Water,   0.f,   0.f },
+		{ TEXT("g_books"),  Gran, TEXT("перебирает книги на полке"),            5.80f, 2.85f,  90.f, 20.f, PBusy, HumanBusy::Rummage, 0.f,   0.f },
+		{ TEXT("g_water_k"), Gran, TEXT("поливает цветок на кухне"),            1.00f, 0.75f, -90.f, 15.f, PBusy, HumanBusy::Water,   0.f,   0.f },
+		{ TEXT("g_bed"),    Gran, TEXT("поправляет постель в спальне"),         6.00f, 4.55f,   0.f, 25.f, PBusy, HumanBusy::Rummage, 0.f,   0.f },
+		{ TEXT("g_doze"),   Gran, TEXT("дремлет в кресле"),                     3.43f, 0.47f,   0.f, 60.f, PKnit, 1,                  0.f,   0.f },
+		{ TEXT("k_train"),  Kid, TEXT("играет на ковре в гостиной"),            6.60f, 2.60f, 180.f, 50.f, PSit,  2,                  0.f,   0.f },
+		{ TEXT("k_toybox"), Kid, TEXT("роется в ящике с игрушками"),            5.75f, 4.30f, 180.f, 25.f, PBusy, HumanBusy::Rummage, 0.f,   0.f },
+		{ TEXT("k_bed"),    Kid, TEXT("играет на полу у кровати"),              6.00f, 5.70f,   0.f, 30.f, PSit,  2,                  0.f,   0.f },
+		{ TEXT("k_tv"),     Kid, TEXT("смотрит мультики"),                      4.40f, 1.80f, 180.f, 50.f, PSit,  5,                  0.f,   0.f },
+		{ TEXT("k_shoes"),  Kid, TEXT("перебирает обувь в прихожей"),           3.65f, 5.80f, 180.f, 20.f, PBusy, HumanBusy::Rummage, 0.f,   0.f },
+		{ TEXT("k_draw"),   Kid, TEXT("рисует на полу в гостиной"),             6.30f, 1.00f,  90.f, 35.f, PSit,  6,                  0.f,   0.f },
+	};
+	// One order for every time of day (a flat has no time of day yet). Each room is visited within a tier-1 raid.
+	const TCHAR* const GFlatOrder[NumWho] =
+	{
+		TEXT("h_phone h_fridge h_cook h_eat h_wc h_bath h_nap h_hall h_trash h_tv h_wash h_bin h_window"),
+		TEXT("g_knit g_water_l g_books g_knit g_water_k g_doze g_bed"),
+		TEXT("k_train k_toybox k_bed k_tv k_shoes k_draw"),
+		TEXT(""),
+		TEXT(""),
+	};
+	TArray<FStep> GFlat;
+	const FAntLabVariant* GFlatFor = nullptr;
+
+	bool FlatOn()
+	{
+		const FAntLabVariant* V = AntLab::Get();
+		return V && V->Id == TEXT("A");
+	}
+
+	/** The steps of the level being played: the kitchen's table, or the flat's (built from its metres on first use). */
+	TConstArrayView<FStep> Table()
+	{
+		const FAntLabVariant* V = AntLab::Get();
+		if (!V || V->Id != TEXT("A"))
+		{
+			return MakeArrayView(GSteps);
+		}
+		if (GFlatFor != V || GFlat.Num() == 0)
+		{
+			GFlatFor = V;
+			GFlat.Reset();
+			for (const FFlatStep& S : GFlatSrc)
+			{
+				const FVector P = V->W(FVector(S.X, S.Y, 0.f));
+				const bool bSeat = !FMath::IsNearlyZero(S.SeatX) || !FMath::IsNearlyZero(S.SeatY);
+				const FVector Seat = bSeat ? V->W(FVector(S.SeatX, S.SeatY, 0.f)) : FVector::ZeroVector;
+				GFlat.Add({ S.Key, S.Who, S.Ru, (float)P.X, (float)P.Y, 0.f, S.Yaw, S.Secs, WAll, S.Pose, S.Arg, (float)Seat.X, (float)Seat.Y });
+			}
+		}
+		return GFlat;
+	}
+
 	TArray<FSlot> GPlan[NumWho];
 	float GWarp = 0.f;
 	bool GPaused = false;
@@ -90,8 +167,15 @@ namespace
 
 	uint8 WhenBit(int32 Tod) { return Tod == LevelV3::Day ? WDay : Tod == LevelV3::Night ? WNight : WEve; }
 
-	bool WhoHome(uint8 Who)
+	bool WhoHome(const UWorld* W, uint8 Who)
 	{
+		if (AntLab::Get())
+		{
+			// a flat: by the threat tier (AAntRaid::FlatIsHome)
+			const AAntRaid* R = W ? AAntRaid::Get(W) : nullptr;
+			const int32 Bit = Who == Gran ? LevelV3::Grandma : Who == Kid ? LevelV3::Kid : Who == Cat ? LevelV3::Cat : Who == Dog ? LevelV3::Dog : 0;
+			return Bit == 0 || !R || R->FlatIsHome(Bit);
+		}
 		switch (Who)
 		{
 		case Gran: return LevelV3::IsHome(LevelV3::Grandma);
@@ -117,18 +201,19 @@ namespace
 bool Enabled()
 {
 	static const bool bOff = FParse::Param(FCommandLine::Get(), TEXT("AntNoRoutines"));
-	return LevelV3::Enabled() && !bOff;
+	return (LevelV3::Enabled() || FlatOn()) && !bOff;
 }
 
 bool Paused() { return GPaused; }
 uint32 Nudge(uint8 Who) { return Who < NumWho ? GNudge[Who] : 0; }
-TConstArrayView<FStep> Steps() { return MakeArrayView(GSteps); }
+TConstArrayView<FStep> Steps() { return Table(); }
 
 int32 FindStep(const TCHAR* Key)
 {
-	for (int32 i = 0; i < UE_ARRAY_COUNT(GSteps); ++i)
+	const TConstArrayView<FStep> All = Table();
+	for (int32 i = 0; i < All.Num(); ++i)
 	{
-		if (FCString::Stricmp(GSteps[i].Key, Key) == 0) { return i; }
+		if (FCString::Stricmp(All[i].Key, Key) == 0) { return i; }
 	}
 	return -1;
 }
@@ -155,7 +240,28 @@ void Rebuild(const UWorld* W)
 	const int32 Tier = FMath::Clamp(Raid ? (int32)Raid->Tier : 1, 1, 4);
 	const int32 Tod = LevelV3::TimeOfDay();
 	const uint8 Bit = WhenBit(Tod);
-	const int32 Seed = S ? S->Seed : 0;
+	const bool bFlat = FlatOn();
+	const int32 Seed = bFlat ? (Raid ? Raid->RaidNo : 0) : S ? S->Seed : 0;   // (a flat has no seeds: every raid its own evening)
+	const TConstArrayView<FStep> GStepsNow = Table();
+	if (bFlat)
+	{
+		// The flat's spots onto free floor of the house grid (the Human's): furniture that was moved does not leave them inside it.
+		AAntKitchenGameMode* GM = W ? W->GetAuthGameMode<AAntKitchenGameMode>() : nullptr;
+		const FHumanNav* Nav = GM ? GM->HouseNav() : nullptr;
+		int32 Moved = 0;
+		for (FStep& St : GFlat)
+		{
+			FVector Free;
+			if (Nav && Nav->IsBuilt() && St.Pose != PKnit && !Nav->IsFree(FVector(St.X, St.Y, 0.f)) && Nav->NearestFree(FVector(St.X, St.Y, 0.f), Free, 6))
+			{
+				UE_LOG(LogTemp, Display, TEXT("ANTRT flat spot %s moved to free floor: (%.0f, %.0f) -> (%.0f, %.0f)"), St.Key, St.X, St.Y, Free.X, Free.Y);
+				St.X = (float)Free.X;
+				St.Y = (float)Free.Y;
+				++Moved;
+			}
+		}
+		UE_LOG(LogTemp, Display, TEXT("ANTRT flat routine: %d spots, %d moved to free floor, grid %s"), GFlat.Num(), Moved, Nav && Nav->IsBuilt() ? TEXT("built") : TEXT("not built"));
+	}
 	FRandomStream R(Seed * 7919 + Tier * 31 + Tod * 101 + 17);
 	// The higher the threat, the shorter the chores and the longer the rounds between them.
 	const float K[4] = { 1.f, 0.9f, 0.8f, 0.7f };
@@ -165,55 +271,57 @@ void Rebuild(const UWorld* W)
 	{
 		GPlan[Who].Reset();
 		GSkipSlot[Who] = -1;
-		if (!WhoHome(Who))
+		if (!WhoHome(W, Who))
 		{
 			UE_LOG(LogTemp, Display, TEXT("ANTRT plan %s: not home"), WhoName(Who));
 			continue;
 		}
 		TArray<FString> Keys;
-		FString(GOrder[Who][FMath::Clamp(Tod, 0, 2)]).ParseIntoArrayWS(Keys);
+		FString(bFlat ? GFlatOrder[Who] : GOrder[Who][FMath::Clamp(Tod, 0, 2)]).ParseIntoArrayWS(Keys);
 		TArray<int32> Order;
 		for (const FString& Key : Keys)
 		{
 			const int32 i = FindStep(*Key);
-			if (i >= 0 && (GSteps[i].When & Bit) && !(GSteps[i].Pose == PFollow && !WhoHome(Kid))) { Order.Add(i); }
+			if (i >= 0 && (GStepsNow[i].When & Bit) && !(GStepsNow[i].Pose == PFollow && !WhoHome(W, Kid))) { Order.Add(i); }
 		}
 		if (Order.Num() == 0) { continue; }
 		const int32 Start = Who == Dad ? 0 : R.RandRange(0, Order.Num() - 1);
 		float T = 0.f;
-		FVector Prev = StepPoint(GSteps[Order[Start]]);
+		FVector Prev = StepPoint(GStepsNow[Order[Start]]);
 		FString Line;
 		for (int32 n = 0; T < 2400.f && n < 400; ++n)
 		{
 			const int32 i = Order[(Start + n) % Order.Num()];
-			const FStep& St = GSteps[i];
-			const float Walk = (St.Pose == PFollow) ? 4.f : (float)FVector::Dist2D(Prev, StepPoint(St)) / GSpeed[Who] + 4.f;
+			const FStep& St = GStepsNow[i];
+			// (a flat: rooms off a corridor, the way round the walls is about twice the straight line)
+			const float Walk = (St.Pose == PFollow) ? 4.f : (float)FVector::Dist2D(Prev, StepPoint(St)) * (bFlat ? 2.f : 1.f) / GSpeed[Who] + 4.f;
 			const float Secs = St.Secs * K[Tier - 1] * ((Who == Dad && n == 0) ? 1.f : R.FRandRange(0.85f, 1.15f)) + (St.Pose == PGone ? 15.f : 0.f);
 			GPlan[Who].Add({ i, T, T + Walk + Secs });
 			if (Line.Len() < 700) { Line += FString::Printf(TEXT(" %.0f-%.0f %s;"), T, T + Walk + Secs, St.Key); }
 			T += Walk + Secs + Gap[Tier - 1] * (Who >= Cat ? 0.3f : 1.f) * R.FRandRange(0.7f, 1.3f);
 			if (St.Pose != PFollow) { Prev = StepPoint(St); }
 		}
-		UE_LOG(LogTemp, Display, TEXT("ANTRT plan %s (seed %d tier %d %s):%s"), WhoName(Who), Seed, Tier, LevelV3::TimeName(Tod), *Line);
+		UE_LOG(LogTemp, Display, TEXT("ANTRT plan %s (%s %d tier %d %s):%s"), WhoName(Who), bFlat ? TEXT("flat, raid") : TEXT("seed"), Seed, Tier, LevelV3::TimeName(Tod), *Line);
 	}
 }
 
 int32 Current(const UWorld* W, uint8 Who, float* OutLeft)
 {
 	if (OutLeft) { *OutLeft = 0.f; }
-	if (!Enabled() || GPaused || Who >= NumWho || !WhoHome(Who))
+	if (!Enabled() || GPaused || Who >= NumWho || !WhoHome(W, Who))
 	{
 		return -1;
 	}
+	const TConstArrayView<FStep> GStepsNow = Table();
 	// The pets follow the Dad's evening: Бадрик begs while he eats and waits at the door while he is out; the cat begs at the stove.
 	if (Who == Dog || Who == Cat)
 	{
 		if (const AHumanCharacter* D = FindDad(W))
 		{
 			const int32 DS = D->Task.Step == 255 ? -1 : (int32)D->Task.Step;
-			if (GSteps[FMath::Max(0, DS)].Key && DS >= 0 && D->Task.Phase >= 2)
+			if (!FlatOn() && GStepsNow.IsValidIndex(DS) && D->Task.Phase >= 2)   // (a flat: its pets have no steps of their own to follow him with)
 			{
-				const FString Key = GSteps[DS].Key;
+				const FString Key = GStepsNow[DS].Key;
 				if (Who == Dog && Key == TEXT("h_trash") && LevelV3::TimeOfDay() != LevelV3::Day) { if (OutLeft) { *OutLeft = 20.f; } return FindStep(TEXT("d_door")); }
 				if (Who == Dog && Key == TEXT("h_eat")) { if (OutLeft) { *OutLeft = 20.f; } return FindStep(TEXT("d_beg")); }
 				if (Who == Cat && Key == TEXT("h_cook")) { if (OutLeft) { *OutLeft = 20.f; } return FindStep(TEXT("c_beg")); }
@@ -236,7 +344,8 @@ int32 Current(const UWorld* W, uint8 Who, float* OutLeft)
 
 void Log(const UWorld* W, uint8 Who, const TCHAR* What, int32 Step, const FVector& At)
 {
-	UE_LOG(LogTemp, Display, TEXT("ANTRT t=%.1f %s %s: %s at (%.0f, %.0f, %.0f)"), Clock(W), WhoName(Who), GSteps[FMath::Clamp(Step, 0, (int32)UE_ARRAY_COUNT(GSteps) - 1)].Key,
+	const TConstArrayView<FStep> GStepsNow = Table();
+	UE_LOG(LogTemp, Display, TEXT("ANTRT t=%.1f %s %s: %s at (%.0f, %.0f, %.0f)"), Clock(W), WhoName(Who), GStepsNow[FMath::Clamp(Step, 0, GStepsNow.Num() - 1)].Key,
 		What, At.X, At.Y, At.Z);
 }
 
@@ -319,9 +428,9 @@ const TCHAR* MessName(uint8 Kind)
 
 void AddMess(UWorld* W, uint8 Kind, const FVector& Loc, AActor* Src, const FString& What)
 {
-	if (!Enabled() || !W || W->GetNetMode() == NM_Client)
+	if (!Enabled() || !W || W->GetNetMode() == NM_Client || AntLab::Get())
 	{
-		return;
+		return;   // (a flat: nobody cleans up yet - the tools and the breaker box stand at the kitchen's coordinates)
 	}
 	for (const FMess& M : GMess)
 	{
@@ -351,7 +460,7 @@ bool IsJob(const UWorld* W, uint8 Who, const FMess& M)
 		return false;
 	}
 	const float Now = W ? W->GetTimeSeconds() : 0.f;
-	const bool bGran = WhoHome(Gran), bKid = WhoHome(Kid);
+	const bool bGran = WhoHome(W, Gran), bKid = WhoHome(W, Kid);
 	switch (Who)
 	{
 	case Gran: return M.Kind == Spill || M.Kind == Shards || M.Kind == Yarn;
@@ -531,14 +640,14 @@ bool DevCommand(AAntKitchenGameMode* GM, const TArray<FString>& A)
 			const int32 Step = FindStep(*A[2]);
 			if (Step >= 0)
 			{
-				const uint8 Who = GSteps[Step].Who;
+				const uint8 Who = Table()[Step].Who;
 				const float T = Clock(W);
 				const FSlot* Found = nullptr;
 				for (const FSlot& S : GPlan[Who]) { if (S.Step == Step && S.From > T) { Found = &S; break; } }
 				for (const FSlot& S : GPlan[Who]) { if (!Found && S.Step == Step) { Found = &S; } }   // (none ahead: back to the first one)
 				if (Found) { GWarp += Found->From - T + 0.1f; }
 				for (int32 i = 0; i < NumWho; ++i) { ++GNudge[i]; }
-				UE_LOG(LogTemp, Display, TEXT("ANTRT goto %s: clock now %.1f"), GSteps[Step].Key, Clock(W));
+				UE_LOG(LogTemp, Display, TEXT("ANTRT goto %s: clock now %.1f"), Table()[Step].Key, Clock(W));
 			}
 		}
 		else if (Sub == TEXT("off")) { GPaused = true; for (int32 i = 0; i < NumWho; ++i) { ++GNudge[i]; } }
@@ -549,7 +658,7 @@ bool DevCommand(AAntKitchenGameMode* GM, const TArray<FString>& A)
 			{
 				float Left = 0.f;
 				const int32 S = Current(W, Who, &Left);
-				UE_LOG(LogTemp, Display, TEXT("ANTRT info t=%.1f %s: %s (%.0f s left)"), Clock(W), WhoName(Who), S >= 0 ? GSteps[S].Key : TEXT("free"), Left);
+				UE_LOG(LogTemp, Display, TEXT("ANTRT info t=%.1f %s: %s (%.0f s left)"), Clock(W), WhoName(Who), S >= 0 ? Table()[S].Key : TEXT("free"), Left);
 			}
 		}
 		return true;
