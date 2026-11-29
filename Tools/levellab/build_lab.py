@@ -13,6 +13,8 @@ Run:  python Tools/levellab/build_lab.py [A]      (no argument: every variant th
 Only A exists for now (the owner picked «Двушка», 26.11.2026); the loader takes more variants without code changes.
 """
 import json, math, os, re, sys, heapq, itertools
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from flat_props import flat_props
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 UU = 1900.0                 # uu per metre (KitchenBuilder.h)
@@ -814,6 +816,7 @@ def variant_A():
                     'cabrouter', 'gbox1', 'gbox2', 'gbox3', 'grack', 'gsack', 'thrk', 'thrl']
     F.ghost_art += ['kcurt', 'lcurt', 'gsheet']   # cloth, paper, the hoses behind the washer, the rack's slats
     flat_media(F)   # KAN-46: pictures and small screens (the frames, the phone, the remote are rows of the art table)
+    flat_props(F, mesh_bbox)   # the small hero_props on the tables, sills, shelves and the free floor (Tools/levellab/flat_props.py)
     # ---- the pets (KAN-40): where the cat and the dog sleep, sit and sniff (do: 0 sleep, 1 eat or sniff, 2 sit; high: on furniture)
     F.pets = dict(
         cat=[dict(at=[7.95, 1.25, 0.45], do=0, time=55, high=1, yaw=180),     # asleep on the south end of the sofa
