@@ -1966,6 +1966,7 @@ void AKitchenBuilder::EnvironmentFor(const AAntCharacter* Ant, FAntEnv& Env)
 {
 	if (AntLab::Get())
 	{
+		if (const UAntFluidWorld* Fluid = UAntFluidWorld::Get(Ant)) { Fluid->AffectAnt(Ant, Env); }   // the flat's real water (the tub, a flood, honey)
 		AntLab::EnvironmentFor(Ant, Env);   // the lab: the variant's zones (heat, cold, water, steam)
 		return;
 	}
@@ -2411,6 +2412,7 @@ void AKitchenBuilder::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (bLab)
 	{
+		TickHazards(DeltaSeconds);   // the flat: its zones, its water and its gadgets do act on the ants
 		return;   // the lab: nothing of the kitchen's life (time of day, drips, mounds) runs
 	}
 	FlatBoxTimer -= DeltaSeconds;
@@ -2510,6 +2512,12 @@ void AKitchenBuilder::Tick(float DeltaSeconds)
 			}
 		}
 	}
+	TickHazards(DeltaSeconds);
+}
+
+// Four times a second on the server: what the place does to every ant (heat, cold, wet, sticky, the gadgets, the food on the floor).
+void AKitchenBuilder::TickHazards(float DeltaSeconds)
+{
 	if (GetNetMode() == NM_Client)
 	{
 		return;

@@ -306,6 +306,10 @@ void AAntRaid::EnterNest(bool bFirst)
 	if (GM) { GM->SetHumanAwake(false); }
 	PickContracts();
 	PickLevelSeed(-1);
+	if (AntLab::Get())
+	{
+		AKitchenFixture::ResetAll(GetWorld());   // a flat (no seed): back in the nest the flat is whole again, as the kitchen is through ApplyV3Doors
+	}
 	for (TActorIterator<AAntPlayerState> It(GetWorld()); It; ++It)
 	{
 		It->bNestReady = false;
@@ -535,6 +539,13 @@ void AAntRaid::OnWorldReset()
 	}
 	ApplyWhoIsHome();
 	if (LevelV3::Enabled()) { GM->ApplyV3Doors(); UE_LOG(LogTemp, Display, TEXT("%s"), *LevelV3::Describe()); }
+	else if (AntLab::Get())
+	{
+		// A flat has no v3 seed, but every raid starts from a whole flat all the same: the wrecked furniture back, the water dry
+		// (the tub full again), the power on, the matter and reaction nets up, the entry points on the residents, the Human's weapons.
+		AKitchenFixture::ResetAll(GetWorld());
+		UE_LOG(LogTemp, Display, TEXT("ANTLAB raid reset: the flat is whole, dry and powered again"));
+	}
 	RaidJelly = 0;
 	ExitEnds = 0.f;
 	ExitBy = FString();

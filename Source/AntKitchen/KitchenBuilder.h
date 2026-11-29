@@ -201,6 +201,7 @@ private:
 	float SprinkleTimer = 0.f;   // cosmetic: the yard sprinkler's jet (level v2)
 
 	float HazardTimer = 0.f;
+	void TickHazards(float DeltaSeconds);
 	/** Nest mounds grow as each colony fills its stores (index = team). */
 	UPROPERTY() TArray<UStaticMeshComponent*> Mounds0;
 	UPROPERTY() TArray<UStaticMeshComponent*> Mounds1;
