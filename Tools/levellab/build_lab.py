@@ -360,6 +360,125 @@ WATER = '#4f8fd0'
 HOT = '#d0503a'
 COLD = '#7fb7e0'
 
+# ---------------------------------------------------------------------------------------------------------- KAN-46: media
+# Pictures and small screens of the flat as DATA ("media" in the JSON; the game builds them in AntFlatMedia.cpp). A place: the
+# point on the surface (metres), the surface's normal, where the picture's top points, its size, the room, and a POOL: the
+# pictures the place can show (Content/Media/Textures/T_Media_<name>, made by Tools/media/make_media.py). The game takes one
+# picture of the pool by the seed (-AntMediaSeed=N); `slot` counts the places of one pool, so two places never show the same.
+# To add a picture: put it into a pool here (and make / import its texture); to add a place: one more spot() / frame() below.
+MEDIA_POOLS = {
+    'liv_paint': ['liv_paint_a', 'liv_paint_b', 'liv_paint_c'],          # the living room: the big painting over the sofa
+    'liv_photo': ['liv_photo_a', 'liv_photo_b', 'liv_photo_c'],          # family photos
+    'bed_paint': ['bed_paint_a', 'bed_paint_b', 'bed_paint_c'],          # the bedroom: over the bed
+    'kid_poster': ['kid_poster_a', 'kid_poster_b', 'kid_poster_c'],      # the kid's corner
+    'kid_draw': ['kid_draw_a', 'kid_draw_b', 'kid_draw_c', 'kid_draw_d'],  # the kid's drawings (the fridge, the bedroom wall)
+    'sticker': ['stick_a', 'stick_b', 'stick_d'],
+    'kit_pic': ['kit_pic_a', 'kit_pic_b'],                               # the kitchen: a still life
+    'cal': ['cal_a', 'cal_b'],                                           # the wall calendar (November, the 23rd circled)
+    'magnet': ['magnet_a', 'magnet_b', 'magnet_c', 'magnet_d', 'magnet_e', 'magnet_f'],
+    'cor_pic': ['cor_pic_a', 'cor_pic_b'],
+    'hall_pic': ['hall_pic_a', 'hall_pic_b'],
+    'wc_pic': ['wc_pic_a', 'wc_pic_b'],
+    'mag': ['mag_a', 'mag_b', 'mag_c'],                                  # magazines
+    'book': ['book_a', 'book_b'],
+    'boxlabel': ['boxlabel_a', 'boxlabel_b', 'boxlabel_c', 'boxlabel_d'],  # the loggia's boxes
+    'tablet': ['tablet_a', 'tablet_b'],                                  # screens
+    'phone': ['phone_a', 'phone_b'],
+    'washer': ['washer_a', 'washer_b'],
+    'router': ['router_a', 'router_b'],
+}
+
+def hero_org(name, at, yaw, by='back'):
+    """Where Flat.hero() puts the origin of a model of the flat's sets (metres)."""
+    A = flat_art()
+    b0, b1 = A[name]['min'], A[name]['max']
+    off = {'back': [(b0[0] + b1[0]) / 2.0, b0[1], 0.0], 'mid': [(b0[0] + b1[0]) / 2.0, (b0[1] + b1[1]) / 2.0, 0.0], 'origin': [0.0, 0.0, 0.0]}[by]
+    o = rot_z(yaw, off)
+    return [at[0] - o[0], at[1] - o[1], 0.0]
+
+def hero_point(org, yaw, p):
+    """A point of such a model, given in its BLENDER frame (metres; Tools/blender/hero_flat.py), in the flat."""
+    w = rot_z(yaw, [p[0], -p[1], p[2]])
+    return [org[0] + w[0], org[1] + w[1], org[2] + w[2]]
+
+def hero_top(name, at, yaw, by='back'):
+    """The middle of the top of such a model, in the flat."""
+    A = flat_art()
+    b0, b1 = A[name]['min'], A[name]['max']
+    org = hero_org(name, at, yaw, by)
+    w = rot_z(yaw, [(b0[0] + b1[0]) / 2.0, (b0[1] + b1[1]) / 2.0, 0.0])
+    return [org[0] + w[0], org[1] + w[1], b1[2]]
+
+def flat_media(F):
+    M = F.media = []
+    def spot(mid, room, kind, at, n, w, h, pool, up=(0, 0, 1), glow=0.0, blink=0.0, host='', drop=0, off=0.002, yaw=0.0):
+        slot = sum(1 for m in M if m['pool'] == pool)
+        M.append(dict(id=mid, room=room, kind=kind, at=r3(at, 4), n=[float(x) for x in n], up=[float(x) for x in up], w=round(w, 4), h=round(h, 4),
+                      pool=pool, slot=slot, pics=list(MEDIA_POOLS[pool]), glow=glow, blink=blink, host=host, drop=int(drop), off=off, yaw=float(yaw)))
+    FR = 1.0 / UU
+    def frame(mid, room, wall, top, n, scale, pool):
+        """A picture in a frame (SM_V3_PictureFrame, 47 x 37 cm at scale 1: its origin is the middle of its top edge on the
+        wall, its front is its +Y, the opening is 800 x 520 uu, 390 uu under the origin)."""
+        yaw = {(0, 1): 0, (-1, 0): 90, (0, -1): 180, (1, 0): 270}[(n[0], n[1])]
+        F.place('m_' + mid, 'SM_V3_PictureFrame', (wall[0], wall[1], top), yaw=yaw, scale=scale)
+        c = (wall[0] + n[0] * 34 * scale * FR, wall[1] + n[1] * 34 * scale * FR, top - 390 * scale * FR)
+        spot(mid, room, 'print', c, (n[0], n[1], 0), 800 * scale * FR, 520 * scale * FR, pool, host='SM_V3_PictureFrame', off=0.0)
+    N_, S_, E_, W_, UP = (0, 1, 0), (0, -1, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1)
+    # ---- living room: the painting over the sofa (east wall), two family photos (north wall, east of the bookshelf), the
+    #      kid's tablet on the sofa (between the cat's two places), the TV's remote on the stand (south of the TV)
+    frame('liv_paint', 'living', (8.42, 1.85), 1.78, (-1, 0), 1.6, 'liv_paint')
+    frame('liv_photo0', 'living', (7.05, 3.6), 1.62, (0, -1), 0.75, 'liv_photo')
+    frame('liv_photo1', 'living', (7.75, 3.6), 1.50, (0, -1), 0.75, 'liv_photo')
+    spot('liv_tablet', 'living', 'tablet', (7.82, 1.85, 1.1), UP, 0.224, 0.156, 'tablet', glow=1.5, blink=1.0, drop=1, yaw=20.0)
+    F.place('m_remote', 'SM_L_Remote', (3.47, 1.14, 0.502), yaw=10, scale=0.6)
+    # ---- kitchen: the calendar and a still life on the wall to the living room, the kid's drawings under magnets on the
+    #      fridge's side (the side that looks north, over the worktop), a magazine on the table
+    spot('kit_cal', 'kitchen', 'print', (3.0, 1.45, 1.50), W_, 0.30, 0.42, 'cal')
+    frame('kit_pic', 'kitchen', (3.0, 0.62), 1.68, (-1, 0), 0.8, 'kit_pic')
+    spot('kit_draw0', 'kitchen', 'print', (0.20, 1.15, 1.20), N_, 0.20, 0.15, 'kid_draw', up=(0.06, 0, 1))
+    spot('kit_draw1', 'kitchen', 'print', (0.46, 1.15, 1.05), N_, 0.20, 0.15, 'kid_draw', up=(-0.08, 0, 1), off=0.0025)
+    spot('kit_magnet0', 'kitchen', 'print', (0.20, 1.15, 1.262), N_, 0.05, 0.05, 'magnet', off=0.005)
+    spot('kit_magnet1', 'kitchen', 'print', (0.46, 1.15, 1.112), N_, 0.05, 0.05, 'magnet', off=0.005)
+    spot('kit_magnet2', 'kitchen', 'print', (0.50, 1.15, 1.58), N_, 0.05, 0.05, 'magnet', up=(0.1, 0, 1), off=0.005)
+    spot('kit_magnet3', 'kitchen', 'print', (0.41, 1.15, 1.70), N_, 0.05, 0.05, 'magnet', up=(-0.12, 0, 1), off=0.005)
+    spot('kit_mag', 'kitchen', 'print', (1.62, 1.22, 1.05), UP, 0.21, 0.28, 'mag', up=(0.25, 1, 0), drop=1)
+    # ---- corridor: a picture between the bathroom and the toilet doors; the router where its cable ends (a plain dark case,
+    #      it does not block the cable the ants climb), its lamps wink
+    frame('cor_pic', 'corridor', (1.78, 5.0), 1.62, (0, -1), 0.6, 'cor_pic')
+    F.box('router', (1.90, 3.72, 2.20), (2.12, 3.765, 2.34), 'furn', '#26272b', collide=False)
+    spot('cor_router', 'corridor', 'screen', (2.01, 3.765, 2.27), N_, 0.21, 0.105, 'router', glow=2.5, blink=2.0, off=0.001)
+    # ---- bedroom: the painting over the bed, the kid's posters and drawings over the toy box (south wall), stickers at a
+    #      kid's height, the phone on one bedside table and a book on the other, a magazine on the chest of drawers
+    frame('bed_paint', 'bedroom', (8.42, 5.0), 1.95, (-1, 0), 1.4, 'bed_paint')
+    spot('bed_poster0', 'bedroom', 'print', (5.25, 3.72, 1.40), N_, 0.42, 0.56, 'kid_poster')
+    spot('bed_poster1', 'bedroom', 'print', (5.85, 3.72, 1.43), N_, 0.42, 0.56, 'kid_poster')
+    spot('bed_draw0', 'bedroom', 'print', (6.55, 3.72, 1.15), N_, 0.28, 0.21, 'kid_draw', up=(0.07, 0, 1))
+    spot('bed_draw1', 'bedroom', 'print', (6.95, 3.72, 1.28), N_, 0.28, 0.21, 'kid_draw', up=(-0.05, 0, 1))
+    spot('bed_sticker0', 'bedroom', 'print', (5.00, 3.72, 0.62), N_, 0.075, 0.075, 'sticker', up=(0.1, 0, 1))
+    spot('bed_sticker1', 'bedroom', 'print', (5.14, 3.72, 0.52), N_, 0.075, 0.075, 'sticker', up=(-0.15, 0, 1))
+    t0 = hero_top('SM_B_Nightstand', (8.42, 3.957), 90)
+    t1 = hero_top('SM_B_Nightstand', (8.42, 6.08), 90)
+    td = hero_top('SM_B_Dresser', (4.6, 5.255), 270)
+    ph, pyaw = (t0[0] - 0.05, t0[1] + 0.02, t0[2] + 0.001), 25.0
+    F.place('m_phone', 'SM_V3_Phone', ph, yaw=pyaw)
+    spot('bed_phone', 'bedroom', 'screen', (ph[0], ph[1], ph[2] + 0.0102), UP, 0.076, 0.152, 'phone',
+         up=(math.sin(math.radians(pyaw)), -math.cos(math.radians(pyaw)), 0), glow=1.4, host='SM_V3_Phone', off=0.0005)
+    spot('bed_book', 'bedroom', 'print', (t1[0] - 0.06, t1[1] + 0.03, t1[2] + 0.35), UP, 0.14, 0.19, 'book', up=(1, 0.2, 0), drop=1)
+    spot('bed_mag', 'bedroom', 'print', (td[0] + 0.03, td[1] - 0.22, td[2] + 0.35), UP, 0.21, 0.28, 'mag', up=(-1, 0.15, 0), drop=1)
+    # ---- hall, toilet, bathroom: a picture over the shoe rack, a small print, a sticker over the washing machine and the
+    #      machine's display (the smoked window of its control strip: Tools/blender/hero_flat.py build_washer)
+    frame('hall_pic', 'hall', (2.98, 5.8), 1.62, (1, 0), 0.7, 'hall_pic')
+    spot('wc_pic', 'wc', 'print', (2.86, 6.0, 1.45), W_, 0.24, 0.32, 'wc_pic')
+    spot('bath_sticker', 'bath', 'print', (0.0, 5.92, 1.15), E_, 0.09, 0.09, 'sticker', up=(0.08, 0, 1))
+    wo = hero_org('SM_Bath_Washer', (0.0, 5.8), 270)
+    spot('bath_washer', 'bath', 'screen', hero_point(wo, 270, (0.10, -0.3072, 0.758)), E_, 0.096, 0.032, 'washer', glow=2.0, blink=1.0,
+         host='SM_Bath_Washer', off=0.0006)
+    # ---- loggia: what is written on the boxes (their faces towards the rooms)
+    spot('log_box0', 'loggia', 'print', (7.85, -0.95, 0.22), N_, 0.30, 0.15, 'boxlabel')
+    spot('log_box1', 'loggia', 'print', (7.90, -1.00, 0.62), N_, 0.30, 0.15, 'boxlabel')
+    spot('log_box2', 'loggia', 'print', (8.00, -1.05, 1.00), N_, 0.30, 0.15, 'boxlabel')
+
+
 # ---------------------------------------------------------------------------------------------------------- variant A
 
 def variant_A():
@@ -639,6 +758,7 @@ def variant_A():
     Hm('hmirror', 'SM_Hall_Mirror', (2.98, 6.56), yaw=270, by='origin')
     Hm('shoerack', 'SM_L_ShoeRack', (2.98, 5.8), yaw=270)
     F.climb_art += ['duvet', 'mat', 'btowel', 'paper', 'coat', 'washer', 'shoerack']   # cloth, paper, the hoses behind the washer, the rack's slats
+    flat_media(F)   # KAN-46: pictures and small screens (the frames, the phone, the remote are rows of the art table)
     # ---- the pets (KAN-40): where the cat and the dog sleep, sit and sniff (do: 0 sleep, 1 eat or sniff, 2 sit; high: on furniture)
     F.pets = dict(
         cat=[dict(at=[7.95, 1.25, 0.45], do=0, time=55, high=1, yaw=180),     # asleep on the south end of the sofa
@@ -842,7 +962,7 @@ def export(F):
                 origin_uu=[60000.0, 0.0, 0.0], bounds=[min(xs), min(ys), max(xs), max(ys)], ceiling=CEIL,
                 rooms=F.rooms, boxes=F.boxes, zones=F.zones, hatches=F.hatches, cover=F.cover, nest=F.nest,
                 food=F.food, cake=F.cake, human=F.human, nodes=list(F.nodes.values()), edges=F.edges,
-                art=F.art, movers=F.movers, homes=F.homes, slots=F.slots, climb_art=F.climb_art, pets=F.pets, water=dict(basins=F.basins))
+                art=F.art, movers=F.movers, homes=F.homes, slots=F.slots, climb_art=F.climb_art, pets=F.pets, water=dict(basins=F.basins), media=getattr(F, 'media', []))
 
 # ---------------------------------------------------------------------------------------------------------- the check
 

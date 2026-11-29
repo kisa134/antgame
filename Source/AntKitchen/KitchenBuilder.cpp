@@ -76,6 +76,7 @@ void AKitchenBuilder::BeginPlay()
 	{
 		bLab = true;
 		BuildLab();   // KAN-37: the grey-box flat of the lab variant instead of the kitchen (KitchenBuilderLab.cpp)
+		AntLife::Spawn(GetWorld());   // KAN-46: the flat's TV (the kitchen's channels), its pictures and small screens (AntFlatMedia.cpp)
 		return;
 	}
 	Build();

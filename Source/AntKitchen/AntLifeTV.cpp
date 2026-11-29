@@ -13,6 +13,7 @@
 #include "NpcRoutine.h"
 #include "Map4Look.h"
 #include "AntRun.h"
+#include "AntLab.h"
 #include "MediaPlayer.h"
 #include "MediaTexture.h"
 #include "FileMediaSource.h"
@@ -363,15 +364,22 @@ FVector AAntLifeTV::ButtonAt(int32 Button) const
 void AAntLifeTV::FindTV()
 {
 	UWorld* W = GetWorld();
+	const FAntLabVariant* Lab = AntLab::Get();   // (KAN-46: a lab flat has its TV where its data put it)
 	if (!TvComp.IsValid())
 	{
-		if (UStaticMeshComponent* C = FindMeshNear(W, TEXT("SM_L_TV"), FVector(13150.f, -8700.f, 1100.f), 4000.f))
+		if (UStaticMeshComponent* C = FindMeshNear(W, TEXT("SM_L_TV"), FVector(13150.f, -8700.f, 1100.f), Lab ? 1.e9f : 4000.f))
 		{
 			TvComp = C;
 			const FTransform T = C->GetComponentTransform();
 			// The Screen slot of SM_L_TV (cm): x -100.1..100.1, z 12..113.3, on the face at y -3; which world side is the room's decides the normal.
 			FVector N = T.GetUnitAxis(EAxis::Y);
-			const FVector ToRoom = (FVector(13700.f, -3750.f, 1100.f) - T.GetLocation()).GetSafeNormal2D();
+			FVector RoomC(13700.f, -3750.f, 1100.f);
+			if (Lab)
+			{
+				const int32 Ri = AntLab::RoomIndexAt(T.GetLocation(), 200.f);
+				if (Lab->Rooms.IsValidIndex(Ri)) { const FVector2D Rc = Lab->Rooms[Ri].Rect.GetCenter(); RoomC = FVector(Rc.X, Rc.Y, T.GetLocation().Z); }
+			}
+			const FVector ToRoom = (RoomC - T.GetLocation()).GetSafeNormal2D();
 			if (FVector::DotProduct(N, ToRoom) < 0.f) { N = -N; }
 			ScreenN = N;
 			ScreenX = T.GetUnitAxis(EAxis::X);
@@ -384,7 +392,7 @@ void AAntLifeTV::FindTV()
 	}
 	if (!RemoteComp.IsValid())
 	{
-		RemoteComp = FindMeshNear(W, TEXT("SM_L_Remote"), FVector(13000.f, -3900.f, 980.f), 6000.f);
+		RemoteComp = FindMeshNear(W, TEXT("SM_L_Remote"), FVector(13000.f, -3900.f, 980.f), Lab ? 1.e9f : 6000.f);
 		if (RemoteComp.IsValid())
 		{
 			UE_LOG(LogTemp, Display, TEXT("ANTLIFE remote at %s: power %s channel %s volume %s"), *RemoteComp->GetComponentLocation().ToCompactString(),
@@ -563,6 +571,30 @@ void AAntLifeTV::ServerTick(float Dt)
 {
 	UWorld* W = GetWorld();
 	const float Now = AntLife::Now(W);
+	if (AntLab::On())
+	{
+		// (KAN-46) a lab flat has no residents' TV routine yet: the TV is left on (quietly), and flips to the next channel now and then
+		const TConstArrayView<AntLife::FChannel> Ch = AntLife::Channels();
+		if (!bLabStarted && TvComp.IsValid() && Now > 4.f && Ch.Num() > 0)
+		{
+			bLabStarted = true;
+			if (!FParse::Param(FCommandLine::Get(), TEXT("AntTvOff")))
+			{
+				int32 First = AntLife::MediaSeed(W) % Ch.Num();
+				if (Ch[First].Kind == AntLife::KStatic) { First = 0; }
+				Hold = 1;
+				SetState(true, First, 3, TEXT("the flat: left on"));
+				ZapAt = Now + FMath::FRandRange(40.f, 70.f);
+			}
+		}
+		if (bLabStarted && bOn && Hold == 1 && Now > ZapAt && Ch.Num() > 1)
+		{
+			int32 Next = (Channel + 1) % Ch.Num();
+			if (Ch[Next].Kind == AntLife::KStatic) { Next = (Next + 1) % Ch.Num(); }
+			SetState(true, Next, Volume, TEXT("the flat: the next channel"));
+			ZapAt = Now + FMath::FRandRange(40.f, 70.f);
+		}
+	}
 	// ---- who watches
 	int32 N = 0;
 	bool bDadWatch = false, bKidWatch = false;
@@ -600,7 +632,7 @@ void AAntLifeTV::ServerTick(float Dt)
 		if (bDadWatch && bOn && Now > ZapAt)
 		{
 			// the Dad flips through the channels now and then (adverts break in on their own)
-			static const int32 Zap[] = { 3, 2, 1, 5, 4, 3, 2 };
+			static const int32 Zap[] = { 3, 2, 9, 1, 5, 4, 10, 3, 2 };   // (KAN-46: the weather forecast and the lemonade advert are in his round too)
 			static int32 Zi = 0;
 			SetState(true, Zap[Zi++ % UE_ARRAY_COUNT(Zap)], Volume, TEXT("the Dad flips channels"));
 			ZapAt = Now + FMath::FRandRange(45.f, 80.f);
@@ -672,6 +704,7 @@ void AAntLifeTV::ServerTick(float Dt)
 void AAntLifeTV::ServerLifeDuties(float Dt)
 {
 	UWorld* W = GetWorld();
+	if (AntLab::On()) { return; }   // (KAN-46: the robot vacuum, the dishwasher and the pigeon are the kitchen's, at the kitchen's places)
 	const float Now = AntLife::Now(W);
 	const AAntRaid* Raid = AAntRaid::Get(W);
 	const bool bLive = !Raid || Raid->InRaid();
@@ -830,6 +863,7 @@ void AAntLifeTV::ClientTick(float Dt)
 		{
 			const FVector Eye = PC->PlayerCameraManager->GetCameraLocation();
 			bNear = Map4Look::RoomAt(Eye, 200.f) == 2 || FVector::Dist(Eye, ScreenC) < 9000.f || Tv->WasRecentlyRendered(0.5f);
+			if (AntLab::On()) { bNear = FVector::Dist(Eye, ScreenC) < 9000.f || Tv->WasRecentlyRendered(0.5f) || AntLab::RoomIndexAt(Eye, 100.f) == AntLab::RoomIndexAt(ScreenC, 100.f); }
 		}
 	}
 	const bool bWant = bOn && bNear && AntLife::Channels().IsValidIndex(Channel);

@@ -644,6 +644,103 @@ def ch_nosignal(cid):
     tone = stereo(np.sin(2 * np.pi * 1000 * tt) * 0.15) * (1 - gate)
     return finish(cid, d, n, hiss * gate + tone)
 
+# ---------------------------------------------------------------- KAN-46: two more channels on Higgsfield clips (hf/weather.mp4, hf/lemonade.mp4)
+def draw_sun(dr, cx, cy, r, col=(255, 205, 60)):
+    for k in range(12):
+        a = k * math.pi / 6
+        dr.line([cx + math.cos(a) * r * 1.25, cy + math.sin(a) * r * 1.25, cx + math.cos(a) * r * 1.7, cy + math.sin(a) * r * 1.7], fill=col, width=max(3, r // 6))
+    dr.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col)
+
+def draw_cloud(dr, cx, cy, s, col=(235, 240, 248), rain=False):
+    for (ox, oy, rr) in ((-0.9, 0.15, 0.6), (-0.3, -0.25, 0.8), (0.5, -0.1, 0.7), (1.0, 0.2, 0.5)):
+        dr.ellipse([cx + (ox - rr) * s, cy + (oy - rr) * s, cx + (ox + rr) * s, cy + (oy + rr) * s], fill=col)
+    dr.rounded_rectangle([cx - 1.4 * s, cy + 0.05 * s, cx + 1.45 * s, cy + 0.7 * s], int(0.3 * s), fill=col)
+    if rain:
+        for k in range(4):
+            x = cx + (-0.9 + 0.6 * k) * s
+            dr.line([x, cy + 0.95 * s, x - 0.2 * s, cy + 1.5 * s], fill=(120, 180, 255), width=max(3, int(s * 0.12)))
+
+@channel("ch9_weather")
+def ch_weather(cid):
+    d = frames(cid)
+    i = 0
+    for k in range(int(2.0 * FPS)):
+        t = k / FPS
+        im = vgrad(W, H, (70, 150, 230), (190, 225, 250)); dr = ImageDraw.Draw(im)
+        draw_sun(dr, int(150 + 60 * min(1, t / 1.0)), 130, 54)
+        draw_cloud(dr, W - 210 - int(40 * t), 150, 60)
+        outline_text(dr, (W // 2, H // 2 + 20), "ПРОГНОЗ ПОГОДЫ", RUSSO(74), (255, 255, 255), (20, 60, 120), 4)
+        if t > 0.6: outline_text(dr, (W // 2, H // 2 + 96), "на выходные", SANS(36), (255, 245, 190), (20, 60, 120), 2)
+        put(d, i, im); i += 1
+    first = i
+    i += clip_frames(os.path.join(HF, "weather.mp4"), d, i)
+    lt = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dr = ImageDraw.Draw(lt)
+    dr.rectangle([0, H - 110, W, H - 52], fill=(25, 95, 170, 235))
+    dr.rectangle([0, H - 110, 170, H - 52], fill=(255, 205, 60, 255))
+    dr.text((85, H - 81), "ПОГОДА", font=RUSSO(30), fill=(25, 60, 110), anchor="mm")
+    dr.text((190, H - 81), "Завтра, в субботу: +3°, без осадков", font=SANS(36), fill=(255, 255, 255), anchor="lm")
+    dr.text((W - 24, 30), "ПРОГНОЗ ПОГОДЫ", font=RUSSO(22), fill=(255, 255, 255), anchor="rm", stroke_width=2, stroke_fill=(20, 60, 120))
+    overlay_on(d, first, i - first, lambda k: lt)
+    # the board: three days
+    days = [("СУББОТА", "+3°", 0), ("ВОСКРЕСЕНЬЕ", "0°", 1), ("ПОНЕДЕЛЬНИК", "-2°", 2)]
+    for k in range(int(5.0 * FPS)):
+        t = k / FPS
+        im = vgrad(W, H, (60, 135, 215), (175, 215, 245)); dr = ImageDraw.Draw(im)
+        outline_text(dr, (W // 2, 62), "ПОГОДА НА ВЫХОДНЫЕ", RUSSO(46), (255, 255, 255), (20, 60, 120), 3)
+        for n, (name, deg, kind) in enumerate(days):
+            if t < 0.35 * n: continue
+            x0 = 40 + n * 300
+            dr.rounded_rectangle([x0, 120, x0 + 280, H - 60], 22, fill=(255, 255, 255, 255), outline=(25, 95, 170), width=4)
+            dr.text((x0 + 140, 160), name, font=RUSSO(30), fill=(25, 95, 170), anchor="mm")
+            bob = int(5 * math.sin(t * 3 + n))
+            if kind == 0:
+                draw_sun(dr, x0 + 100, 240 + bob, 30); draw_cloud(dr, x0 + 155, 275 + bob, 44, (225, 232, 242))
+            elif kind == 1:
+                draw_sun(dr, x0 + 100, 240 + bob, 30); draw_cloud(dr, x0 + 155, 275 + bob, 44, (200, 210, 225), rain=True)
+            else: draw_cloud(dr, x0 + 140, 255 + bob, 50, (190, 200, 215), rain=True)
+            dr.text((x0 + 140, 395), deg, font=RUSSO(64), fill=(230, 120, 40) if kind == 0 else (60, 110, 170), anchor="mm")
+            dr.text((x0 + 140, 448), ("облачно", "мокрый снег", "снег, гололедица")[kind], font=SANS(30), fill=(60, 70, 90), anchor="mm")
+        put(d, i, im); i += 1
+    seconds = i / FPS
+    vo = tts("weather", "О погоде. Завтра, в субботу, в городе облачно с прояснениями, плюс три, без осадков. В воскресенье около нуля, мокрый снег. "
+             "В понедельник минус два, снег и гололедица. Одевайтесь теплее. Хорошего вечера!", "Irina", 1.0, 1.0)
+    audio = bed_pad(seconds, [["C3", "E3", "G3"], ["A2", "C3", "E3"], ["F2", "A2", "C3"], ["G2", "B2", "D3"]], 1500.0, 0.3) * 0.5
+    mix_into(audio, load(vo, 1.5), 1.6)
+    return finish(cid, d, i, norm(audio))
+
+@channel("ch10_soda")
+def ch_soda(cid):
+    d = frames(cid)
+    i = clip_frames(os.path.join(HF, "lemonade.mp4"), d, 0)
+    n_clip = i
+    def layer(k):
+        t = k / FPS
+        if t < 3.2: return None
+        a = min(1.0, (t - 3.2) / 0.5)
+        L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dr = ImageDraw.Draw(L)
+        dr.text((40, 150), "ПУЗЫРЁК", font=RUSSO(84), fill=(255, 255, 255, int(255 * a)), anchor="lm", stroke_width=5, stroke_fill=(230, 110, 20, int(255 * a)))
+        if t > 4.4:
+            b = min(1.0, (t - 4.4) / 0.5)
+            dr.text((44, 228), "апельсиновый лимонад", font=SANS(38), fill=(255, 255, 255, int(255 * b)), anchor="lm", stroke_width=3, stroke_fill=(200, 90, 10, int(255 * b)))
+            dr.text((44, 272), "щекочет нос!", font=HAND(44), fill=(255, 245, 150, int(255 * b)), anchor="lm", stroke_width=3, stroke_fill=(200, 90, 10, int(255 * b)))
+        return L
+    overlay_on(d, 0, n_clip, layer)
+    for k in range(int(3.0 * FPS)):
+        t = k / FPS
+        im = vgrad(W, H, (255, 170, 40), (255, 120, 30)); dr = ImageDraw.Draw(im)
+        for b in range(26):
+            bx = (b * 97) % W; r = 8 + (b * 7) % 22
+            by = int((H + 60 - (t * (70 + b * 9) + b * 53) % (H + 120)))
+            dr.ellipse([bx - r, by - r, bx + r, by + r], outline=(255, 235, 180), width=3)
+        outline_text(dr, (W // 2, H // 2 - 40), "ПУЗЫРЁК", RUSSO(110), (255, 255, 255), (200, 80, 10), 6)
+        outline_text(dr, (W // 2, H // 2 + 60), "бери с собой лето!", HAND(58), (255, 250, 200), (200, 80, 10), 3)
+        put(d, i, im); i += 1
+    seconds = i / FPS
+    vo = tts("soda", "Соскучились по лету? Пузырёк! Апельсиновый лимонад, который щекочет нос. Пузырёк! Бери с собой лето!", "Irina", 1.08, 1.12)
+    audio = bed_kids(seconds) * 0.5
+    mix_into(audio, load(vo, 1.5), 0.6)
+    return finish(cid, d, i, norm(audio))
+
 if __name__ == "__main__":
     report = {}
     for cid, f in CHANNELS:
