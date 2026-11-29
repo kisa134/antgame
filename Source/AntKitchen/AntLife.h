@@ -63,6 +63,10 @@ namespace AntLife
 	ANTKITCHEN_API float ClockHours(const UWorld* W);
 	/** The time of day the lights are heading for: 0 day, 1 evening, 2 night. */
 	ANTKITCHEN_API int32 Tod();
+	/** KAN-46. What picks the pictures of the flat's media places: -AntMediaSeed=N, else the level seed, else 0. */
+	ANTKITCHEN_API int32 MediaSeed(const UWorld* W);
+	/** KAN-46. Which of a pool's Num pictures the place Slot of that pool shows at this seed (places of one pool differ). */
+	ANTKITCHEN_API int32 MediaPick(int32 Seed, const FString& Pool, int32 Slot, int32 Num);
 	/** KitchenBuilder::BeginPlay, every machine: the life actors of this world. */
 	ANTKITCHEN_API void Spawn(UWorld* W);
 	/** AAntKitchenGameMode::NoiseChecked: the Human came to Source (the TV): he turns it down / off. */
@@ -164,6 +168,7 @@ private:
 	float ReholdAt = -1.f;     // the ants switched it off under the Dad's nose: he turns it back on at this time
 	float ReactCool = 0.f;
 	int32 LoggedWatch = -1;
+	bool bLabStarted = false;  // (KAN-46) a lab flat: the TV was left on once
 };
 
 UCLASS()
@@ -198,6 +203,12 @@ private:
 	void TickOutside(float Dt, float Now, float Tod01);
 	void TickRoom(float Dt, float Now);
 	void TickDisplays(float Dt, float Now);
+	// KAN-46 (AntFlatMedia.cpp): a lab flat's pictures and small screens, from the variant's "media" data
+	void BuildFlat();
+	void TickFlat(float Dt, float Now);
+	struct FFlatScreen { TWeakObjectPtr<UMaterialInstanceDynamic> Mid; float Glow; float Blink; float Phase; };
+	TArray<FFlatScreen> FlatScreens;
+	UPROPERTY() TArray<UMaterialInstanceDynamic*> FlatMids;
 
 	UStaticMeshComponent* Mesh(const TCHAR* Prop, const FTransform& World, const TCHAR* Look = nullptr, bool bSolid = false, USceneComponent* Parent = nullptr);
 	UStaticMeshComponent* PrintQuad(UTexture* Tex, const FTransform& World, bool bGlow, USceneComponent* Parent = nullptr, bool bTwoSided = false);

@@ -1320,8 +1320,10 @@ def main():
                 if os.environ.get("AK_SHOT_EXIT"):
                     os._exit(0)
         threading.Thread(target=snap, daemon=True).start()
+    # private_mode=False pins pywebview to port 42001. ASTRA Launcher uses that same
+    # port, so the second window renders the first app. Ant Kitchen keeps its own port.
     webview.start(gui="edgechromium" if IS_WIN else None, debug=bool(os.environ.get("AK_DEBUG")),
-                  storage_path=os.path.join(cfg_dir(), "webview"), private_mode=False)
+                  storage_path=os.path.join(cfg_dir(), "webview"), private_mode=False, http_port=42111)
 
 
 if __name__ == "__main__":

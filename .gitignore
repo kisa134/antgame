@@ -24,3 +24,6 @@ DistFx/
 DistArt/
 
 DistPlay/
+
+# KAN-46: the flat's pictures after Tools/media/make_media.py (made from SourceArt/Media/hf, imported into /Game/Media)
+/SourceArt/Media/tex/

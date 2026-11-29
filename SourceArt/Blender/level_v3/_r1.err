@@ -1,0 +1,4 @@
+C:\Users\HYPERPC\Documents\Unreal Projects\AntKitchen\Tools\blender\level_v3_preview.py:24: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+C:\Users\HYPERPC\Documents\Unreal Projects\AntKitchen\Tools\blender\level_v3_preview.py:183: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world = bpy.data.worlds.new("World"); world.use_nodes = True

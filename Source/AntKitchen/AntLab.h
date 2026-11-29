@@ -28,6 +28,19 @@ struct FAntLabBasin { FString Name; FVector2D Min, Max, Ref; float Z = 0.f, Up =
 struct FAntLabHome { FString Id; FTransform K, L; };
 /** KAN-40. A place of the cat or the dog (ACritter::ResolveSpots): Do 0 sleep, 1 eat or sniff, 2 sit; bHigh: on furniture (the height is taken from it). */
 struct FAntLabPetSpot { FVector P; uint8 Do = 0; float Time = 20.f; bool bHigh = false; float Yaw = 1000.f; };
+/** KAN-46. A picture or a small screen of the flat (build_lab.py flat_media; AntFlatMedia.cpp builds it), world uu: the point on the
+ *  surface, the surface's normal, where the picture's top points, its size; Kind print | screen | tablet; Pool + Slot + Pics:
+ *  the pictures this place can show (T_Media_<name>), one is taken by the seed; Host: the model it hangs on (it moves with it);
+ *  bDrop: it lies on whatever stands under the point. */
+struct FAntLabMedia
+{
+	FString Id, Room, Kind, Pool, Host;
+	FVector At = FVector::ZeroVector, N = FVector::UpVector, Up = FVector::UpVector;
+	float W = 0.f, H = 0.f, Off = 0.f, Glow = 0.f, Blink = 0.f, Yaw = 0.f;
+	int32 Slot = 0;
+	bool bDrop = false;
+	TArray<FString> Pics;
+};
 struct FAntLabZone { FString Kind; FBox Box; float Temp = 0.f; float Rate = 0.f; FString Note; };
 struct FAntLabHatchDef { FString Id; FString Name; FVector C; FVector S; int32 Class = 1; TArray<FVector> Use; FString Note; };
 struct FAntLabRoom { FString Id; FString Name; FBox2D Rect; FString Hero; FString Physics; float Area = 0.f; };
@@ -70,6 +83,7 @@ struct FAntLabVariant
 	TArray<FAntLabHome> Homes;
 	TArray<FAntLabBasin> Basins;
 	TArray<FAntLabPetSpot> CatSpots, DogSpots;
+	TArray<FAntLabMedia> Media;                      // KAN-46: pictures and small screens
 	FVector Rival = FVector::ZeroVector;             // where the red clan comes into the flat (their «hill»)
 	bool bRival = false;
 

@@ -10,6 +10,7 @@
 #include "Critters.h"
 #include "KitchenEvents.h"
 #include "LevelV3.h"
+#include "AntLab.h"
 #include "NpcRoutine.h"
 #include "Map4Look.h"
 #include "Map4.h"
@@ -690,11 +691,15 @@ void AAntLifeWorld::BuildRoomLife()
 void AAntLifeWorld::BuildDisplays()
 {
 	UMaterialInterface* M = LifeMat(TEXT("M_Life_Display"));
+	// (KAN-46: in a lab flat the microwave and the fridge stand where its data put them, the fridge's doors look east there)
+	const bool bLabFlat = AntLab::On();
+	const float MwRange = bLabFlat ? 1.e9f : 2000.f, FdRange = bLabFlat ? 1.e9f : 3000.f;
+	const FVector FridgeOut = bLabFlat ? FVector(1.f, 0.f, 0.f) : FVector(0.f, -1.f, 0.f);
 	UE_LOG(LogTemp, Display, TEXT("ANTLIFE displays: material %d microwave %d freezer door %d"), M != nullptr,
-		FindArt(TEXT("SM_K_Microwave"), FVector(1850.f, 4440.f, 1710.f), 2000.f) != nullptr, FindArt(TEXT("SM_K_Fridge_DoorFreezer"), FVector(4700.f, 3100.f, 2500.f), 3000.f) != nullptr);
+		FindArt(TEXT("SM_K_Microwave"), FVector(1850.f, 4440.f, 1710.f), MwRange) != nullptr, FindArt(TEXT("SM_K_Fridge_DoorFreezer"), FVector(4700.f, 3100.f, 2500.f), FdRange) != nullptr);
 	if (!M) { return; }
 	// ---- the microwave's clock (the BlackGlass panel, SM_K_Microwave cm: x -27.4..-17.9, the face at y 23.7, top part)
-	if (UStaticMeshComponent* Mw = FindArt(TEXT("SM_K_Microwave"), FVector(1850.f, 4440.f, 1710.f), 2000.f))
+	if (UStaticMeshComponent* Mw = FindArt(TEXT("SM_K_Microwave"), FVector(1850.f, 4440.f, 1710.f), MwRange))
 	{
 		MicrowaveRT = UKismetRenderingLibrary::CreateRenderTarget2D(this, 256, 96, RTF_RGBA8);
 		if (UStaticMeshComponent* Q = Mesh(TEXT("SM_Life_Quad"), FTransform::Identity, nullptr, false, Mw))
@@ -711,13 +716,13 @@ void AAntLifeWorld::BuildDisplays()
 		}
 	}
 	// ---- the fridge's little panel on the freezer door (temperatures)
-	if (UStaticMeshComponent* Fd = FindArt(TEXT("SM_K_Fridge_DoorFreezer"), FVector(4700.f, 3100.f, 2500.f), 3000.f))
+	if (UStaticMeshComponent* Fd = FindArt(TEXT("SM_K_Fridge_DoorFreezer"), FVector(4700.f, 3100.f, 2500.f), FdRange))
 	{
 		FridgeRT = UKismetRenderingLibrary::CreateRenderTarget2D(this, 256, 128, RTF_RGBA8);
 		const FBox Lb = Fd->GetStaticMesh()->GetBoundingBox();
 		const FTransform T = Fd->GetComponentTransform();
 		// the face that looks into the room (-Y in the world) in the door's own frame
-		const FVector LocalOut = T.InverseTransformVectorNoScale(FVector(0.f, -1.f, 0.f));
+		const FVector LocalOut = T.InverseTransformVectorNoScale(FridgeOut);
 		const int32 Ax = FMath::Abs(LocalOut.X) > FMath::Abs(LocalOut.Y) ? (FMath::Abs(LocalOut.X) > FMath::Abs(LocalOut.Z) ? 0 : 2) : (FMath::Abs(LocalOut.Y) > FMath::Abs(LocalOut.Z) ? 1 : 2);
 		FVector Face = Lb.GetCenter();
 		Face[Ax] = LocalOut[Ax] > 0.f ? Lb.Max[Ax] + 0.15f : Lb.Min[Ax] - 0.15f;
@@ -1101,6 +1106,20 @@ void AAntLifeWorld::Tick(float Dt)
 	Super::Tick(Dt);
 	if (!AntLife::Enabled()) { return; }
 	UWorld* W = GetWorld();
+	if (AntLab::On())
+	{
+		// KAN-46: a lab flat has its own small life (AntFlatMedia.cpp): pictures and small screens from its data, the displays
+		if (!bBuilt)
+		{
+			BuildRetry -= Dt;
+			if (BuildRetry > 0.f) { return; }
+			BuildRetry = 1.f;
+			if (!FindArt(TEXT("SM_L_TV"), FVector::ZeroVector, 1.e9f) && W->GetTimeSeconds() < 15.f) { return; }   // (the flat's art is in)
+			BuildFlat();
+		}
+		TickFlat(Dt, AntLife::Now(W));
+		return;
+	}
 	if (!bBuilt)
 	{
 		BuildRetry -= Dt;

@@ -1,0 +1,8661 @@
+{
+ "what": "Ant Kitchen level v2: the NEW pieces (Tools/blender/level_v2_pieces.py). One FBX per piece, default FBX export scale. Same conventions as kitchen_manifest.json.",
+ "conventions": {
+  "blender": "metres, +Z up, each piece's front faces -Y, mesh origin as stated per piece",
+  "game_scale": "1 m = 1900 uu; a default UE FBX import gives 1 m = 100 uu, so use component scale 19",
+  "placement": "every instance lists game_loc_uu and game_axis_x/y/z (where the mesh-local UE axes point in the game); game_yaw_deg when the rotation is a pure yaw; pieces modelled in place have yaw 180",
+  "names": "SM_K_* load from /Game/Kitchen, everything else from /Game/Living (KitchenArt::Mesh picks the folder by the prefix)",
+  "materials": "only slot names that KitchenArt.cpp already has a look for"
+ },
+ "notes": [
+  "Not imported into Unreal. Collision: none authored, use complex-as-simple like the kitchen set.",
+  "Pieces whose layout entry says collision ants_only (yarn, garland, chili string, fly ribbon) must not block the Human's capsule."
+ ],
+ "materials": {
+  "Cabinet": {
+   "rgb": [
+    0.42,
+    0.6,
+    0.44
+   ],
+   "roughness": 0.5,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Butcher": {
+   "rgb": [
+    0.68,
+    0.4,
+    0.16
+   ],
+   "roughness": 0.4,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Walnut": {
+   "rgb": [
+    0.33,
+    0.2,
+    0.1
+   ],
+   "roughness": 0.5,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Plinth": {
+   "rgb": [
+    0.08,
+    0.08,
+    0.09
+   ],
+   "roughness": 0.7,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Brass": {
+   "rgb": [
+    0.86,
+    0.62,
+    0.22
+   ],
+   "roughness": 0.3,
+   "metallic": 1,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Steel": {
+   "rgb": [
+    0.72,
+    0.74,
+    0.76
+   ],
+   "roughness": 0.28,
+   "metallic": 1,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Chrome": {
+   "rgb": [
+    0.9,
+    0.9,
+    0.92
+   ],
+   "roughness": 0.12,
+   "metallic": 1,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Enamel": {
+   "rgb": [
+    0.95,
+    0.94,
+    0.9
+   ],
+   "roughness": 0.25,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Red": {
+   "rgb": [
+    0.75,
+    0.1,
+    0.08
+   ],
+   "roughness": 0.35,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Blue": {
+   "rgb": [
+    0.1,
+    0.25,
+    0.75
+   ],
+   "roughness": 0.35,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "MugBlue": {
+   "rgb": [
+    0.15,
+    0.35,
+    0.6
+   ],
+   "roughness": 0.3,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Fabric": {
+   "rgb": [
+    0.96,
+    0.72,
+    0.16
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Terracotta": {
+   "rgb": [
+    0.72,
+    0.35,
+    0.2
+   ],
+   "roughness": 0.8,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Leaf": {
+   "rgb": [
+    0.16,
+    0.5,
+    0.18
+   ],
+   "roughness": 0.5,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Paper": {
+   "rgb": [
+    0.97,
+    0.96,
+    0.88
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Honey": {
+   "rgb": [
+    0.9,
+    0.55,
+    0.05
+   ],
+   "roughness": 0.15,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Jam": {
+   "rgb": [
+    0.55,
+    0.05,
+    0.12
+   ],
+   "roughness": 0.15,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Sugar": {
+   "rgb": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "roughness": 0.6,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "ShelfGlass": {
+   "rgb": [
+    0.62,
+    0.82,
+    0.88
+   ],
+   "roughness": 0.1,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "PlasticBlue": {
+   "rgb": [
+    0.12,
+    0.3,
+    0.75
+   ],
+   "roughness": 0.35,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Cheese": {
+   "rgb": [
+    0.96,
+    0.78,
+    0.22
+   ],
+   "roughness": 0.5,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Toast": {
+   "rgb": [
+    0.8,
+    0.55,
+    0.25
+   ],
+   "roughness": 0.85,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "CakePink": {
+   "rgb": [
+    0.96,
+    0.58,
+    0.7
+   ],
+   "roughness": 0.6,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Cardboard": {
+   "rgb": [
+    0.7,
+    0.52,
+    0.32
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Leather": {
+   "rgb": [
+    0.24,
+    0.17,
+    0.13
+   ],
+   "roughness": 0.6,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Ice": {
+   "rgb": [
+    0.78,
+    0.92,
+    1.0
+   ],
+   "roughness": 0.1,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Teal": {
+   "rgb": [
+    0.05,
+    0.45,
+    0.48
+   ],
+   "roughness": 0.4,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "SockWool": {
+   "rgb": [
+    0.42,
+    0.46,
+    0.62
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Yarn": {
+   "rgb": [
+    0.78,
+    0.12,
+    0.3
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Sisal": {
+   "rgb": [
+    0.8,
+    0.66,
+    0.42
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Biscuit": {
+   "rgb": [
+    0.74,
+    0.48,
+    0.2
+   ],
+   "roughness": 0.8,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Dust": {
+   "rgb": [
+    0.55,
+    0.53,
+    0.5
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Soil": {
+   "rgb": [
+    0.22,
+    0.13,
+    0.07
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Stone": {
+   "rgb": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "roughness": 0.85,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "BinGreen": {
+   "rgb": [
+    0.1,
+    0.34,
+    0.18
+   ],
+   "roughness": 0.45,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "CarPaint": {
+   "rgb": [
+    0.08,
+    0.52,
+    0.58
+   ],
+   "roughness": 0.22,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "LeafLight": {
+   "rgb": [
+    0.36,
+    0.62,
+    0.18
+   ],
+   "roughness": 0.55,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  }
+ },
+ "totals": {
+  "pieces": 52,
+  "triangles": 25610,
+  "placed_instances": 107,
+  "placed_triangles": 40358
+ },
+ "pieces": [
+  {
+   "name": "SM_K_HighChair",
+   "file": "SM_K_HighChair.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.4947,
+    0.6168,
+    1.423
+   ],
+   "bbox_min_m": [
+    -0.2473,
+    -0.3684,
+    -0.002
+   ],
+   "bbox_max_m": [
+    0.2473,
+    0.2484,
+    1.4211
+   ],
+   "bbox_size_game_uu": [
+    939.9,
+    1172.0,
+    2703.8
+   ],
+   "triangles": 1140,
+   "materials": [
+    "Butcher",
+    "Plinth",
+    "Teal",
+    "Enamel"
+   ],
+   "note": "seat top z=1500, tray floor z=1750 (rim 1790); the tray side is the front; four splayed legs, footrest at 600",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -1.78947,
+      -0.26316,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      3400.0,
+      -500.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -1.0,
+      -0.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 90.0,
+     "game_bbox_min_uu": [
+      2700.0,
+      -969.9,
+      -3.8
+     ],
+     "game_bbox_max_uu": [
+      3872.0,
+      -30.1,
+      2700.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_CarTrack",
+   "file": "SM_K_CarTrack.fbx",
+   "origin": "bottom-centre of bounding box",
+   "bbox_size_m": [
+    1.7895,
+    0.1242,
+    0.7784
+   ],
+   "bbox_min_m": [
+    -0.8947,
+    -0.0621,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.8947,
+    0.0621,
+    0.7784
+   ],
+   "bbox_size_game_uu": [
+    3400.0,
+    236.0,
+    1479.0
+   ],
+   "triangles": 436,
+   "materials": [
+    "Honey",
+    "Blue",
+    "PlasticBlue"
+   ],
+   "note": "toy car track clamped to the west edge of the dining table: slope 27.9 deg, 148 uu wide between the lips; the ramp heavy loot is dragged down",
+   "instances": [
+    {
+     "blender_loc_m": [
+      1.68421,
+      -0.15789,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -3200.0,
+      -300.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      -4900.0,
+      -418.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      -1500.0,
+      -182.0,
+      1479.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_Broom",
+   "file": "SM_K_Broom.fbx",
+   "origin": "bottom-centre of bounding box",
+   "bbox_size_m": [
+    0.3154,
+    1.5021,
+    0.9921
+   ],
+   "bbox_min_m": [
+    -0.1577,
+    -0.7511,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1577,
+    0.7511,
+    0.9921
+   ],
+   "bbox_size_game_uu": [
+    599.3,
+    2854.0,
+    1885.0
+   ],
+   "triangles": 416,
+   "materials": [
+    "Sisal",
+    "Red",
+    "Butcher",
+    "Fabric"
+   ],
+   "note": "leans on the west end of the worktop: slope 34.0 deg; the rag hung over its handle (320 wide, down to the floor) is the way up and down for dragged loot along the west wall",
+   "instances": [
+    {
+     "blender_loc_m": [
+      3.52088,
+      0.89842,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -6689.7,
+      1707.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      -6989.3,
+      280.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      -6390.0,
+      3134.0,
+      1885.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_Dustpan",
+   "file": "SM_K_Dustpan.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.2737,
+    0.3478,
+    0.1245
+   ],
+   "bbox_min_m": [
+    -0.1368,
+    -0.1684,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1368,
+    0.1793,
+    0.1245
+   ],
+   "bbox_size_game_uu": [
+    520.0,
+    660.7,
+    236.5
+   ],
+   "triangles": 264,
+   "materials": [
+    "Red"
+   ],
+   "note": "open towards the front: ants walk in; 240 uu high at the handle",
+   "instances": [
+    {
+     "blender_loc_m": [
+      3.28947,
+      -0.36842,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       0.939693,
+       0.34202,
+       0.0
+      ],
+      [
+       -0.34202,
+       0.939693,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -6250.0,
+      -700.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -0.93969,
+      -0.34202,
+      0.0
+     ],
+     "game_axis_y": [
+      0.34202,
+      -0.93969,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -160.0,
+     "game_bbox_min_uu": [
+      -6610.9,
+      -1089.6,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      -5896.2,
+      -290.9,
+      236.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_Slipper",
+   "file": "SM_K_Slipper.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.2105,
+    0.5,
+    0.1289
+   ],
+   "bbox_min_m": [
+    -0.1053,
+    -0.25,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1053,
+    0.25,
+    0.1289
+   ],
+   "bbox_size_game_uu": [
+    400.0,
+    950.0,
+    245.0
+   ],
+   "triangles": 640,
+   "materials": [
+    "Leather",
+    "SockWool",
+    "Yarn"
+   ],
+   "note": "felt slipper, open at the heel: a cave 370 x 480 x 146 inside; 230 high, the Human steps over it",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -2.78947,
+      -2.39474,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.939692,
+       -0.34202,
+       0.0
+      ],
+      [
+       0.34202,
+       -0.939692,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      5300.0,
+      -4550.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.93969,
+      0.34202,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.34202,
+      0.93969,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 20.0,
+     "game_bbox_min_uu": [
+      4949.6,
+      -5064.8,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      5650.4,
+      -4035.2,
+      245.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -1.21053,
+      -1.52632,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.34202,
+       -0.939693,
+       0.0
+      ],
+      [
+       0.939693,
+       -0.34202,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      2300.0,
+      -2900.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.34202,
+      0.93969,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.93969,
+      0.34202,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 70.0,
+     "game_bbox_min_uu": [
+      1785.2,
+      -3250.4,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      2814.8,
+      -2549.6,
+      245.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -4.52632,
+      0.13158,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.866025,
+       -0.5,
+       0.0
+      ],
+      [
+       0.5,
+       -0.866025,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      8600.0,
+      250.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.86603,
+      0.5,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.5,
+      0.86603,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 30.0,
+     "game_bbox_min_uu": [
+      8189.3,
+      -261.4,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      9010.7,
+      761.4,
+      245.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -5.57895,
+      -0.34211,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.984808,
+       0.173648,
+       0.0
+      ],
+      [
+       -0.173648,
+       -0.984808,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      10600.0,
+      -650.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.98481,
+      -0.17365,
+      0.0
+     ],
+     "game_axis_y": [
+      0.17365,
+      0.98481,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -10.0,
+     "game_bbox_min_uu": [
+      10320.6,
+      -1152.5,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      10879.4,
+      -147.5,
+      245.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_GroceryBag",
+   "file": "SM_K_GroceryBag.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.5789,
+    0.7039,
+    0.3421
+   ],
+   "bbox_min_m": [
+    -0.2895,
+    -0.3847,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.2895,
+    0.3192,
+    0.3421
+   ],
+   "bbox_size_game_uu": [
+    1100.0,
+    1337.5,
+    650.0
+   ],
+   "triangles": 556,
+   "materials": [
+    "Cardboard",
+    "Sisal",
+    "Toast",
+    "Leaf"
+   ],
+   "note": "paper bag on its side, mouth at the front (1070 x 590 opening): a cave 1170 deep",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -3.21053,
+      1.52632,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      6100.0,
+      2900.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -1.0,
+      -0.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 90.0,
+     "game_bbox_min_uu": [
+      5369.1,
+      2350.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      6706.6,
+      3450.0,
+      650.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_Apple",
+   "file": "SM_K_Apple.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.1231,
+    0.1263,
+    0.1383
+   ],
+   "bbox_min_m": [
+    -0.0616,
+    -0.0632,
+    0.0002
+   ],
+   "bbox_max_m": [
+    0.0616,
+    0.0632,
+    0.1385
+   ],
+   "bbox_size_game_uu": [
+    234.0,
+    240.0,
+    262.8
+   ],
+   "triangles": 352,
+   "materials": [
+    "Red",
+    "Walnut",
+    "Leaf"
+   ],
+   "instances": [
+    {
+     "blender_loc_m": [
+      -3.05263,
+      1.55263,
+      0.01158
+     ],
+     "blender_rot_3x3": [
+      [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      5800.0,
+      2950.0,
+      22.0
+     ],
+     "game_axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 0.0,
+     "game_bbox_min_uu": [
+      5683.0,
+      2830.0,
+      22.4
+     ],
+     "game_bbox_max_uu": [
+      5917.0,
+      3070.0,
+      285.2
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -2.65789,
+      1.5,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.766044,
+       -0.642788,
+       0.0
+      ],
+      [
+       0.642788,
+       -0.766044,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      5050.0,
+      2850.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.76604,
+      0.64279,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.64279,
+      0.76604,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 40.0,
+     "game_bbox_min_uu": [
+      4883.2,
+      2682.9,
+      0.4
+     ],
+     "game_bbox_max_uu": [
+      5216.8,
+      3017.1,
+      263.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_CardboardBox",
+   "file": "SM_K_CardboardBox.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    1.0135,
+    0.7276,
+    0.8471
+   ],
+   "bbox_min_m": [
+    -0.505,
+    -0.3638,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.5085,
+    0.3638,
+    0.8471
+   ],
+   "bbox_size_game_uu": [
+    1925.7,
+    1382.5,
+    1609.6
+   ],
+   "triangles": 1106,
+   "materials": [
+    "Cardboard",
+    "Paper"
+   ],
+   "note": "delivery box, flaps open: inside 1664 x 1114 x 1080; holes: front 260 x 182 at the floor, back 260 x 172 at the floor, hand holes 300 x 120 at z 700 on both ends",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -3.28947,
+      0.60526,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      6250.0,
+      1150.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -1.0,
+      -0.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 90.0,
+     "game_bbox_min_uu": [
+      5558.8,
+      190.5,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      6941.2,
+      2116.2,
+      1609.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_Bottle",
+   "file": "SM_K_Bottle.fbx",
+   "origin": "bottom-centre of bounding box",
+   "bbox_size_m": [
+    0.1263,
+    0.5789,
+    0.1284
+   ],
+   "bbox_min_m": [
+    -0.0632,
+    -0.2895,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.0632,
+    0.2895,
+    0.1284
+   ],
+   "bbox_size_game_uu": [
+    240.0,
+    1100.0,
+    244.0
+   ],
+   "triangles": 384,
+   "materials": [
+    "ShelfGlass",
+    "Paper"
+   ],
+   "note": "empty bottle on its side, neck towards the front: a tunnel 68 uu wide at the neck, 216 inside",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -2.26316,
+      0.34211,
+      -0.00105
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.866025,
+       -0.5,
+       0.0
+      ],
+      [
+       0.5,
+       -0.866025,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      4300.0,
+      650.0,
+      -2.0
+     ],
+     "game_axis_x": [
+      0.86603,
+      0.5,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.5,
+      0.86603,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 30.0,
+     "game_bbox_min_uu": [
+      3921.1,
+      113.7,
+      -2.0
+     ],
+     "game_bbox_max_uu": [
+      4678.9,
+      1186.3,
+      242.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -2.52632,
+      0.5,
+      -0.00105
+     ],
+     "blender_rot_3x3": [
+      [
+       0.173648,
+       -0.984808,
+       0.0
+      ],
+      [
+       0.984808,
+       0.173648,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      4800.0,
+      950.0,
+      -2.0
+     ],
+     "game_axis_x": [
+      -0.17365,
+      0.98481,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.98481,
+      -0.17365,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 100.0,
+     "game_bbox_min_uu": [
+      4237.5,
+      736.3,
+      -2.0
+     ],
+     "game_bbox_max_uu": [
+      5362.5,
+      1163.7,
+      242.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -3.28947,
+      -0.22105,
+      -0.00105
+     ],
+     "blender_rot_3x3": [
+      [
+       0.087156,
+       -0.996195,
+       0.0
+      ],
+      [
+       0.996195,
+       0.087156,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      6250.0,
+      -420.0,
+      -2.0
+     ],
+     "game_axis_x": [
+      -0.08716,
+      0.99619,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.99619,
+      -0.08716,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 95.0,
+     "game_bbox_min_uu": [
+      5691.6,
+      -587.5,
+      -2.0
+     ],
+     "game_bbox_max_uu": [
+      6808.4,
+      -252.5,
+      242.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -1.15789,
+      0.94737,
+      -0.00105
+     ],
+     "blender_rot_3x3": [
+      [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      2200.0,
+      1800.0,
+      -2.0
+     ],
+     "game_axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 0.0,
+     "game_bbox_min_uu": [
+      2080.0,
+      1250.0,
+      -2.0
+     ],
+     "game_bbox_max_uu": [
+      2320.0,
+      2350.0,
+      242.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_TinCan",
+   "file": "SM_K_TinCan.fbx",
+   "origin": "bottom-centre of bounding box",
+   "bbox_size_m": [
+    0.1295,
+    0.2724,
+    0.1304
+   ],
+   "bbox_min_m": [
+    -0.0647,
+    -0.1362,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.0647,
+    0.1362,
+    0.1304
+   ],
+   "bbox_size_game_uu": [
+    246.0,
+    517.5,
+    247.8
+   ],
+   "triangles": 376,
+   "materials": [
+    "Steel",
+    "Red"
+   ],
+   "note": "open tin on its side, lid bent up at the front",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -2.31532,
+      -0.62073,
+      -0.00158
+     ],
+     "blender_rot_3x3": [
+      [
+       0.5,
+       -0.866025,
+       0.0
+      ],
+      [
+       0.866025,
+       0.5,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      4399.1,
+      -1179.4,
+      -3.0
+     ],
+     "game_axis_x": [
+      -0.5,
+      0.86603,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.86603,
+      -0.5,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 120.0,
+     "game_bbox_min_uu": [
+      4113.5,
+      -1415.3,
+      -3.0
+     ],
+     "game_bbox_max_uu": [
+      4684.7,
+      -943.5,
+      244.8
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -2.24328,
+      -0.08157,
+      -0.00158
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.766044,
+       -0.642788,
+       0.0
+      ],
+      [
+       0.642788,
+       -0.766044,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      4262.2,
+      -155.0,
+      -3.0
+     ],
+     "game_axis_x": [
+      0.76604,
+      0.64279,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.64279,
+      0.76604,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 40.0,
+     "game_bbox_min_uu": [
+      4001.7,
+      -432.3,
+      -3.0
+     ],
+     "game_bbox_max_uu": [
+      4522.8,
+      122.3,
+      244.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_BreadBox",
+   "file": "SM_K_BreadBox.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.6316,
+    0.3684,
+    0.3158
+   ],
+   "bbox_min_m": [
+    -0.3158,
+    -0.1842,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.3158,
+    0.1842,
+    0.3158
+   ],
+   "bbox_size_game_uu": [
+    1200.0,
+    700.0,
+    600.0
+   ],
+   "triangles": 448,
+   "materials": [
+    "Butcher"
+   ],
+   "note": "floor top z=30, top z=600; the slanted front is SM_K_BreadBox_Lid",
+   "instances": [
+    {
+     "blender_loc_m": [
+      3.3,
+      1.76316,
+      0.9
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -6270.0,
+      3350.0,
+      1710.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      -6870.0,
+      3000.0,
+      1710.0
+     ],
+     "game_bbox_max_uu": [
+      -5670.0,
+      3700.0,
+      2310.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_BreadBox_Lid",
+   "file": "SM_K_BreadBox_Lid.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.5958,
+    0.1882,
+    0.1987
+   ],
+   "bbox_min_m": [
+    -0.2979,
+    -0.1815,
+    -0.2004
+   ],
+   "bbox_max_m": [
+    0.2979,
+    0.0067,
+    -0.0017
+   ],
+   "bbox_size_game_uu": [
+    1132.0,
+    357.6,
+    377.5
+   ],
+   "triangles": 144,
+   "materials": [
+    "Butcher",
+    "Brass"
+   ],
+   "parent": "SM_K_BreadBox",
+   "offset_from_parent_m": [
+    0.0,
+    0.0,
+    0.31474
+   ],
+   "offset_from_parent_ue_local_uu": [
+    0.0,
+    -0.0,
+    598.0
+   ],
+   "motion": {
+    "type": "hinge",
+    "angle_deg": -95,
+    "note": "hinge along the top edge; swings up and back over the roof",
+    "axis_blender": [
+     1,
+     0,
+     0
+    ],
+    "axis_ue_local": [
+     1,
+     0,
+     0
+    ],
+    "angle_ue_local_deg": 95
+   },
+   "default_state": "closed",
+   "instances": [
+    {
+     "blender_loc_m": [
+      3.3,
+      1.76316,
+      1.21474
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -6270.0,
+      3350.0,
+      2308.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      -6836.0,
+      3005.2,
+      1927.3
+     ],
+     "game_bbox_max_uu": [
+      -5704.0,
+      3362.8,
+      2304.7
+     ],
+     "hinge_axis_game": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "open_angle_game_deg": 95
+    }
+   ]
+  },
+  {
+   "name": "SM_K_Bun",
+   "file": "SM_K_Bun.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.2,
+    0.2,
+    0.116
+   ],
+   "bbox_min_m": [
+    -0.1,
+    -0.1,
+    -0.0012
+   ],
+   "bbox_max_m": [
+    0.1,
+    0.1,
+    0.1148
+   ],
+   "bbox_size_game_uu": [
+    380.0,
+    380.0,
+    220.4
+   ],
+   "triangles": 168,
+   "materials": [
+    "Toast"
+   ],
+   "instances": [
+    {
+     "blender_loc_m": [
+      3.40526,
+      1.77895,
+      0.91579
+     ],
+     "blender_rot_3x3": [
+      [
+       0.939693,
+       -0.34202,
+       0.0
+      ],
+      [
+       0.34202,
+       0.939693,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -6470.0,
+      3380.0,
+      1740.0
+     ],
+     "game_axis_x": [
+      -0.93969,
+      0.34202,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.34202,
+      -0.93969,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 160.0,
+     "game_bbox_min_uu": [
+      -6713.5,
+      3136.5,
+      1737.8
+     ],
+     "game_bbox_max_uu": [
+      -6226.5,
+      3623.5,
+      1958.2
+     ]
+    },
+    {
+     "blender_loc_m": [
+      3.16842,
+      1.75263,
+      0.91579
+     ],
+     "blender_rot_3x3": [
+      [
+       0.939693,
+       0.34202,
+       0.0
+      ],
+      [
+       -0.34202,
+       0.939693,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -6020.0,
+      3330.0,
+      1740.0
+     ],
+     "game_axis_x": [
+      -0.93969,
+      -0.34202,
+      0.0
+     ],
+     "game_axis_y": [
+      0.34202,
+      -0.93969,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -160.0,
+     "game_bbox_min_uu": [
+      -6263.5,
+      3086.5,
+      1737.8
+     ],
+     "game_bbox_max_uu": [
+      -5776.5,
+      3573.5,
+      1958.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_KnifeBlock",
+   "file": "SM_K_KnifeBlock.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.2211,
+    0.3158,
+    0.5745
+   ],
+   "bbox_min_m": [
+    -0.1105,
+    -0.1579,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1105,
+    0.1579,
+    0.5745
+   ],
+   "bbox_size_game_uu": [
+    420.0,
+    600.0,
+    1091.5
+   ],
+   "triangles": 352,
+   "materials": [
+    "Walnut",
+    "Plinth",
+    "Brass"
+   ],
+   "instances": [
+    {
+     "blender_loc_m": [
+      2.97368,
+      2.47368,
+      0.9
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -5650.0,
+      4700.0,
+      1710.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      -5860.0,
+      4400.0,
+      1710.0
+     ],
+     "game_bbox_max_uu": [
+      -5440.0,
+      5000.0,
+      2801.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_DishRack",
+   "file": "SM_K_DishRack.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.6316,
+    0.4737,
+    0.1737
+   ],
+   "bbox_min_m": [
+    -0.3158,
+    -0.2368,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.3158,
+    0.2368,
+    0.1737
+   ],
+   "bbox_size_game_uu": [
+    1200.0,
+    900.0,
+    330.0
+   ],
+   "triangles": 888,
+   "materials": [
+    "Enamel",
+    "Chrome"
+   ],
+   "note": "drip tray + wire rack; three SM_K_Plate stand in it (placed by the layout)",
+   "instances": [
+    {
+     "blender_loc_m": [
+      1.13158,
+      1.83158,
+      0.9
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -2150.0,
+      3480.0,
+      1710.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      -2750.0,
+      3030.0,
+      1710.0
+     ],
+     "game_bbox_max_uu": [
+      -1550.0,
+      3930.0,
+      2040.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_FruitBowl",
+   "file": "SM_K_FruitBowl.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.4737,
+    0.4737,
+    0.2381
+   ],
+   "bbox_min_m": [
+    -0.2368,
+    -0.2368,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.2368,
+    0.2368,
+    0.2381
+   ],
+   "bbox_size_game_uu": [
+    900.0,
+    900.0,
+    452.3
+   ],
+   "triangles": 1084,
+   "materials": [
+    "MugBlue",
+    "Red",
+    "Honey",
+    "LeafLight",
+    "Cheese"
+   ],
+   "instances": [
+    {
+     "blender_loc_m": [
+      0.55263,
+      -0.60526,
+      0.73684
+     ],
+     "blender_rot_3x3": [
+      [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -1050.0,
+      -1150.0,
+      1400.0
+     ],
+     "game_axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 0.0,
+     "game_bbox_min_uu": [
+      -1500.0,
+      -1600.0,
+      1400.0
+     ],
+     "game_bbox_max_uu": [
+      -600.0,
+      -700.0,
+      1852.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_FlyPaper",
+   "file": "SM_K_FlyPaper.fbx",
+   "origin": "bottom-centre of bounding box",
+   "bbox_size_m": [
+    0.0461,
+    0.0484,
+    1.1032
+   ],
+   "bbox_min_m": [
+    -0.023,
+    -0.0242,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.023,
+    0.0242,
+    1.1032
+   ],
+   "bbox_size_game_uu": [
+    87.5,
+    92.0,
+    2096.0
+   ],
+   "triangles": 336,
+   "materials": [
+    "Cardboard",
+    "Honey",
+    "Plinth"
+   ],
+   "note": "sticky fly ribbon from the lamp over the dining table down to 20 uu above the table top; a slow way up to the lamp",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -0.26316,
+      -0.26316,
+      0.73895
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      500.0,
+      -500.0,
+      1404.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      456.3,
+      -546.0,
+      1404.0
+     ],
+     "game_bbox_max_uu": [
+      543.7,
+      -454.0,
+      3500.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_PaperTowel",
+   "file": "SM_K_PaperTowel.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.2947,
+    0.1557,
+    0.6711
+   ],
+   "bbox_min_m": [
+    -0.1474,
+    -0.0767,
+    -0.0132
+   ],
+   "bbox_max_m": [
+    0.1474,
+    0.0789,
+    0.6579
+   ],
+   "bbox_size_game_uu": [
+    560.0,
+    295.8,
+    1275.1
+   ],
+   "triangles": 244,
+   "materials": [
+    "Paper",
+    "Chrome"
+   ],
+   "note": "roll under the wall cabinet (holder top at 1250 = cabinet bottom), tail hanging to the worktop",
+   "instances": [
+    {
+     "blender_loc_m": [
+      2.68421,
+      2.55263,
+      0.91579
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -5100.0,
+      4850.0,
+      1740.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      -5380.0,
+      4704.2,
+      1714.9
+     ],
+     "game_bbox_max_uu": [
+      -4820.0,
+      5000.0,
+      2990.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_ChiliString",
+   "file": "SM_K_ChiliString.fbx",
+   "origin": "bottom-centre of bounding box",
+   "bbox_size_m": [
+    0.088,
+    1.7232,
+    0.3466
+   ],
+   "bbox_min_m": [
+    -0.044,
+    -0.8616,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.044,
+    0.8616,
+    0.3466
+   ],
+   "bbox_size_game_uu": [
+    167.2,
+    3274.0,
+    658.5
+   ],
+   "triangles": 1300,
+   "materials": [
+    "Sisal",
+    "Red",
+    "Leaf",
+    "Brass"
+   ],
+   "note": "string of dried chilies along the west wall from the wall shelf to the side of the first wall cabinet",
+   "instances": [
+    {
+     "blender_loc_m": [
+      3.67331,
+      1.40263,
+      1.2841
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -6979.3,
+      2665.0,
+      2439.8
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      -7062.9,
+      1028.0,
+      2439.8
+     ],
+     "game_bbox_max_uu": [
+      -6895.7,
+      4302.0,
+      3098.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_FridgeMagnet",
+   "file": "SM_K_FridgeMagnet.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.0821,
+    0.0242,
+    0.0842
+   ],
+   "bbox_min_m": [
+    -0.041,
+    -0.0242,
+    -0.0421
+   ],
+   "bbox_max_m": [
+    0.041,
+    0.0,
+    0.0421
+   ],
+   "bbox_size_game_uu": [
+    156.0,
+    46.0,
+    160.0
+   ],
+   "triangles": 96,
+   "materials": [
+    "Honey",
+    "Enamel"
+   ],
+   "note": "origin on the surface it sticks to; front = -Y",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -2.47368,
+      1.78947,
+      0.31579
+     ],
+     "blender_rot_3x3": [
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      4700.0,
+      3400.0,
+      600.0
+     ],
+     "game_axis_x": [
+      -0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_y": [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -90.0,
+     "game_bbox_min_uu": [
+      4700.0,
+      3322.0,
+      520.0
+     ],
+     "game_bbox_max_uu": [
+      4746.0,
+      3478.0,
+      680.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -2.47368,
+      2.26316,
+      0.57895
+     ],
+     "blender_rot_3x3": [
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      4700.0,
+      4300.0,
+      1100.0
+     ],
+     "game_axis_x": [
+      -0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_y": [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -90.0,
+     "game_bbox_min_uu": [
+      4700.0,
+      4222.0,
+      1020.0
+     ],
+     "game_bbox_max_uu": [
+      4746.0,
+      4378.0,
+      1180.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -2.47368,
+      1.84211,
+      0.89474
+     ],
+     "blender_rot_3x3": [
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      4700.0,
+      3500.0,
+      1700.0
+     ],
+     "game_axis_x": [
+      -0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_y": [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -90.0,
+     "game_bbox_min_uu": [
+      4700.0,
+      3422.0,
+      1620.0
+     ],
+     "game_bbox_max_uu": [
+      4746.0,
+      3578.0,
+      1780.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -2.47368,
+      2.28947,
+      1.21053
+     ],
+     "blender_rot_3x3": [
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      4700.0,
+      4350.0,
+      2300.0
+     ],
+     "game_axis_x": [
+      -0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_y": [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -90.0,
+     "game_bbox_min_uu": [
+      4700.0,
+      4272.0,
+      2220.0
+     ],
+     "game_bbox_max_uu": [
+      4746.0,
+      4428.0,
+      2380.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -2.47368,
+      1.89474,
+      1.52632
+     ],
+     "blender_rot_3x3": [
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      4700.0,
+      3600.0,
+      2900.0
+     ],
+     "game_axis_x": [
+      -0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_y": [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -90.0,
+     "game_bbox_min_uu": [
+      4700.0,
+      3522.0,
+      2820.0
+     ],
+     "game_bbox_max_uu": [
+      4746.0,
+      3678.0,
+      2980.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -2.47368,
+      2.26316,
+      1.76316
+     ],
+     "blender_rot_3x3": [
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      4700.0,
+      4300.0,
+      3350.0
+     ],
+     "game_axis_x": [
+      -0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_y": [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -90.0,
+     "game_bbox_min_uu": [
+      4700.0,
+      4222.0,
+      3270.0
+     ],
+     "game_bbox_max_uu": [
+      4746.0,
+      4378.0,
+      3430.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_FridgeNote",
+   "file": "SM_K_FridgeNote.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.2105,
+    0.0317,
+    0.2732
+   ],
+   "bbox_min_m": [
+    -0.1053,
+    -0.0327,
+    0.0005
+   ],
+   "bbox_max_m": [
+    0.1053,
+    -0.001,
+    0.2737
+   ],
+   "bbox_size_game_uu": [
+    400.0,
+    60.2,
+    519.0
+   ],
+   "triangles": 56,
+   "materials": [
+    "Paper",
+    "Red"
+   ],
+   "note": "paper note under a magnet, its lower edge stands 55 uu off the surface: room to hide behind",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -2.47368,
+      2.05263,
+      0.65789
+     ],
+     "blender_rot_3x3": [
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      4700.0,
+      3900.0,
+      1250.0
+     ],
+     "game_axis_x": [
+      -0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_y": [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -90.0,
+     "game_bbox_min_uu": [
+      4701.9,
+      3700.0,
+      1251.0
+     ],
+     "game_bbox_max_uu": [
+      4762.1,
+      4100.0,
+      1770.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -2.47368,
+      2.07895,
+      1.28947
+     ],
+     "blender_rot_3x3": [
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      4700.0,
+      3950.0,
+      2450.0
+     ],
+     "game_axis_x": [
+      -0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_y": [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -90.0,
+     "game_bbox_min_uu": [
+      4701.9,
+      3750.0,
+      2451.0
+     ],
+     "game_bbox_max_uu": [
+      4762.1,
+      4150.0,
+      2970.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_Calendar",
+   "file": "SM_K_Calendar.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.3684,
+    0.0216,
+    0.5526
+   ],
+   "bbox_min_m": [
+    -0.1842,
+    -0.0189,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1842,
+    0.0026,
+    0.5526
+   ],
+   "bbox_size_game_uu": [
+    700.0,
+    41.0,
+    1050.0
+   ],
+   "triangles": 180,
+   "materials": [
+    "Paper",
+    "Red",
+    "Enamel",
+    "Chrome",
+    "Plinth"
+   ],
+   "instances": [
+    {
+     "blender_loc_m": [
+      3.68421,
+      -1.89474,
+      1.21053
+     ],
+     "blender_rot_3x3": [
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -7000.0,
+      -3600.0,
+      2300.0
+     ],
+     "game_axis_x": [
+      -0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_y": [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -90.0,
+     "game_bbox_min_uu": [
+      -7005.0,
+      -3950.0,
+      2300.0
+     ],
+     "game_bbox_max_uu": [
+      -6964.0,
+      -3250.0,
+      3350.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_Sandwich",
+   "file": "SM_K_Sandwich.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.3818,
+    0.3818,
+    0.1058
+   ],
+   "bbox_min_m": [
+    -0.1909,
+    -0.1909,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1909,
+    0.1909,
+    0.1058
+   ],
+   "bbox_size_game_uu": [
+    725.4,
+    725.4,
+    201.0
+   ],
+   "triangles": 348,
+   "materials": [
+    "Toast",
+    "Leaf",
+    "CakePink",
+    "Cheese"
+   ],
+   "instances": [
+    {
+     "blender_loc_m": [
+      -1.51579,
+      -0.29474,
+      0.92105
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.906308,
+       -0.422618,
+       0.0
+      ],
+      [
+       0.422618,
+       -0.906308,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      2880.0,
+      -560.0,
+      1750.0
+     ],
+     "game_axis_x": [
+      0.90631,
+      0.42262,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.42262,
+      0.90631,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 25.0,
+     "game_bbox_min_uu": [
+      2398.0,
+      -1042.0,
+      1750.0
+     ],
+     "game_bbox_max_uu": [
+      3362.0,
+      -78.0,
+      1951.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_SugarSpill",
+   "file": "SM_K_SugarSpill.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.4138,
+    0.9622,
+    0.0632
+   ],
+   "bbox_min_m": [
+    -0.2253,
+    -0.4766,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1885,
+    0.4856,
+    0.0632
+   ],
+   "bbox_size_game_uu": [
+    786.3,
+    1828.1,
+    120.0
+   ],
+   "triangles": 860,
+   "materials": [
+    "Sugar"
+   ],
+   "note": "spilled sugar: 6 uu thick, two cubes of 120",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -0.65789,
+      -1.28947,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.939692,
+       -0.34202,
+       0.0
+      ],
+      [
+       0.34202,
+       -0.939692,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      1250.0,
+      -2450.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.93969,
+      0.34202,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.34202,
+      0.93969,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 20.0,
+     "game_bbox_min_uu": [
+      538.0,
+      -3463.3,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      1902.2,
+      -1476.5,
+      120.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_JamPuddle",
+   "file": "SM_K_JamPuddle.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.3782,
+    0.3155,
+    0.0042
+   ],
+   "bbox_min_m": [
+    -0.1884,
+    -0.141,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1898,
+    0.1745,
+    0.0042
+   ],
+   "bbox_size_game_uu": [
+    718.6,
+    599.5,
+    8.0
+   ],
+   "triangles": 60,
+   "materials": [
+    "Jam"
+   ],
+   "note": "sticky: the game needs a sticky zone here (level_v2.json hazards)",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -1.81579,
+      -0.78947,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      3450.0,
+      -1500.0,
+      0.0
+     ],
+     "game_axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 0.0,
+     "game_bbox_min_uu": [
+      3092.0,
+      -1831.5,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      3810.6,
+      -1232.0,
+      8.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_Puddle",
+   "file": "SM_K_Puddle.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.2703,
+    0.2134,
+    0.0026
+   ],
+   "bbox_min_m": [
+    -0.1502,
+    -0.1026,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1201,
+    0.1108,
+    0.0026
+   ],
+   "bbox_size_game_uu": [
+    513.5,
+    405.5,
+    5.0
+   ],
+   "triangles": 52,
+   "materials": [
+    "Ice"
+   ],
+   "instances": [
+    {
+     "blender_loc_m": [
+      1.76316,
+      1.92105,
+      0.07368
+     ],
+     "blender_rot_3x3": [
+      [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -3350.0,
+      3650.0,
+      140.0
+     ],
+     "game_axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 0.0,
+     "game_bbox_min_uu": [
+      -3635.3,
+      3439.5,
+      140.0
+     ],
+     "game_bbox_max_uu": [
+      -3121.8,
+      3845.0,
+      145.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      2.27895,
+      1.84211,
+      0.9
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.5,
+       -0.866026,
+       0.0
+      ],
+      [
+       0.866026,
+       -0.5,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -4330.0,
+      3500.0,
+      1710.0
+     ],
+     "game_axis_x": [
+      0.5,
+      0.86603,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.86603,
+      0.5,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 60.0,
+     "game_bbox_min_uu": [
+      -4641.6,
+      3147.6,
+      1710.0
+     ],
+     "game_bbox_max_uu": [
+      -4033.6,
+      3795.1,
+      1715.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_FlourSack",
+   "file": "SM_K_FlourSack.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.3158,
+    0.2137,
+    0.4158
+   ],
+   "bbox_min_m": [
+    -0.1579,
+    -0.1084,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1579,
+    0.1053,
+    0.4158
+   ],
+   "bbox_size_game_uu": [
+    600.0,
+    406.0,
+    790.0
+   ],
+   "triangles": 376,
+   "materials": [
+    "Paper",
+    "Sisal",
+    "Blue"
+   ],
+   "instances": [
+    {
+     "blender_loc_m": [
+      3.13158,
+      2.34211,
+      0.07368
+     ],
+     "blender_rot_3x3": [
+      [
+       0.984808,
+       -0.173648,
+       0.0
+      ],
+      [
+       0.173648,
+       0.984808,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -5950.0,
+      4450.0,
+      140.0
+     ],
+     "game_axis_x": [
+      -0.98481,
+      0.17365,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.17365,
+      -0.98481,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 170.0,
+     "game_bbox_min_uu": [
+      -6281.2,
+      4195.0,
+      140.0
+     ],
+     "game_bbox_max_uu": [
+      -5619.8,
+      4699.1,
+      930.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      0.97368,
+      2.34211,
+      0.07368
+     ],
+     "blender_rot_3x3": [
+      [
+       0.984808,
+       0.173648,
+       0.0
+      ],
+      [
+       -0.173648,
+       0.984808,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -1850.0,
+      4450.0,
+      140.0
+     ],
+     "game_axis_x": [
+      -0.98481,
+      -0.17365,
+      0.0
+     ],
+     "game_axis_y": [
+      0.17365,
+      -0.98481,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -170.0,
+     "game_bbox_min_uu": [
+      -2180.2,
+      4195.0,
+      140.0
+     ],
+     "game_bbox_max_uu": [
+      -1518.8,
+      4699.1,
+      930.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_PastaBox",
+   "file": "SM_K_PastaBox.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.1579,
+    0.1074,
+    0.3947
+   ],
+   "bbox_min_m": [
+    -0.0789,
+    -0.0547,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.0789,
+    0.0526,
+    0.3947
+   ],
+   "bbox_size_game_uu": [
+    300.0,
+    204.0,
+    750.0
+   ],
+   "triangles": 152,
+   "materials": [
+    "Blue",
+    "Cheese"
+   ],
+   "instances": [
+    {
+     "blender_loc_m": [
+      3.57895,
+      2.43158,
+      0.07368
+     ],
+     "blender_rot_3x3": [
+      [
+       0.939693,
+       0.34202,
+       0.0
+      ],
+      [
+       -0.34202,
+       0.939693,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -6800.0,
+      4620.0,
+      140.0
+     ],
+     "game_axis_x": [
+      -0.93969,
+      -0.34202,
+      0.0
+     ],
+     "game_axis_y": [
+      0.34202,
+      -0.93969,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -160.0,
+     "game_bbox_min_uu": [
+      -6975.2,
+      4471.0,
+      140.0
+     ],
+     "game_bbox_max_uu": [
+      -6623.5,
+      4765.3,
+      890.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -0.81579,
+      2.31579,
+      0.07368
+     ],
+     "blender_rot_3x3": [
+      [
+       0.984808,
+       -0.173648,
+       0.0
+      ],
+      [
+       0.173648,
+       0.984808,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      1550.0,
+      4400.0,
+      140.0
+     ],
+     "game_axis_x": [
+      -0.98481,
+      0.17365,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.17365,
+      -0.98481,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 170.0,
+     "game_bbox_min_uu": [
+      1384.2,
+      4271.5,
+      140.0
+     ],
+     "game_bbox_max_uu": [
+      1715.1,
+      4524.5,
+      890.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      3.36842,
+      2.44737,
+      1.6
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -6400.0,
+      4650.0,
+      3040.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      -6550.0,
+      4546.0,
+      3040.0
+     ],
+     "game_bbox_max_uu": [
+      -6250.0,
+      4750.0,
+      3790.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_K_CookieTin",
+   "file": "SM_K_CookieTin.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.4742,
+    0.3747,
+    0.3636
+   ],
+   "bbox_min_m": [
+    -0.1842,
+    -0.1874,
+    -0.0502
+   ],
+   "bbox_max_m": [
+    0.29,
+    0.1874,
+    0.3134
+   ],
+   "bbox_size_game_uu": [
+    900.9,
+    712.0,
+    690.7
+   ],
+   "triangles": 532,
+   "materials": [
+    "Red",
+    "Biscuit"
+   ],
+   "note": "open biscuit tin, lid leaning against it",
+   "instances": [
+    {
+     "blender_loc_m": [
+      3.28947,
+      1.81579,
+      0.07368
+     ],
+     "blender_rot_3x3": [
+      [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -6250.0,
+      3450.0,
+      140.0
+     ],
+     "game_axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 0.0,
+     "game_bbox_min_uu": [
+      -6600.0,
+      3094.0,
+      44.6
+     ],
+     "game_bbox_max_uu": [
+      -5699.1,
+      3806.0,
+      735.4
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -1.13158,
+      2.28947,
+      0.07368
+     ],
+     "blender_rot_3x3": [
+      [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      2150.0,
+      4350.0,
+      140.0
+     ],
+     "game_axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 0.0,
+     "game_bbox_min_uu": [
+      1800.0,
+      3994.0,
+      44.6
+     ],
+     "game_bbox_max_uu": [
+      2700.9,
+      4706.0,
+      735.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_L_ShoeRack",
+   "file": "SM_L_ShoeRack.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.8947,
+    0.3158,
+    0.5789
+   ],
+   "bbox_min_m": [
+    -0.4474,
+    -0.1579,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.4474,
+    0.1579,
+    0.5789
+   ],
+   "bbox_size_game_uu": [
+    1700.0,
+    600.0,
+    1100.0
+   ],
+   "triangles": 836,
+   "materials": [
+    "Butcher",
+    "Walnut"
+   ],
+   "note": "open rack: slatted shelves with tops at 120 / 420 / 780, top board at 1100; ants pass between the slats (45 uu gaps)",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -3.94737,
+      -0.36842,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      7500.0,
+      -700.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_y": [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -90.0,
+     "game_bbox_min_uu": [
+      7200.0,
+      -1550.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      7800.0,
+      150.0,
+      1100.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_L_ToyBlock",
+   "file": "SM_L_ToyBlock.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.1284,
+    0.1284,
+    0.1263
+   ],
+   "bbox_min_m": [
+    -0.0642,
+    -0.0642,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.0642,
+    0.0642,
+    0.1263
+   ],
+   "bbox_size_game_uu": [
+    244.0,
+    244.0,
+    240.0
+   ],
+   "triangles": 156,
+   "materials": [
+    "Butcher",
+    "Red",
+    "Blue",
+    "Leaf",
+    "Honey"
+   ],
+   "note": "240 cube: lower than the Human's step, stacks of them are stairs for dropped loot",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -6.51053,
+      -1.57895,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      12370.0,
+      -3000.0,
+      0.0
+     ],
+     "game_axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 0.0,
+     "game_bbox_min_uu": [
+      12248.0,
+      -3122.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      12492.0,
+      -2878.0,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -6.51053,
+      -1.57895,
+      0.12632
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.994522,
+       -0.104528,
+       0.0
+      ],
+      [
+       0.104528,
+       -0.994522,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      12370.0,
+      -3000.0,
+      240.0
+     ],
+     "game_axis_x": [
+      0.99452,
+      0.10453,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.10453,
+      0.99452,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 6.0,
+     "game_bbox_min_uu": [
+      12235.9,
+      -3134.1,
+      240.0
+     ],
+     "game_bbox_max_uu": [
+      12504.1,
+      -2865.9,
+      480.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -6.51053,
+      -1.57895,
+      0.25263
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.997564,
+       0.069756,
+       0.0
+      ],
+      [
+       -0.069756,
+       -0.997564,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      12370.0,
+      -3000.0,
+      480.0
+     ],
+     "game_axis_x": [
+      0.99756,
+      -0.06976,
+      0.0
+     ],
+     "game_axis_y": [
+      0.06976,
+      0.99756,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -4.0,
+     "game_bbox_min_uu": [
+      12239.8,
+      -3130.2,
+      480.0
+     ],
+     "game_bbox_max_uu": [
+      12500.2,
+      -2869.8,
+      720.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -6.51053,
+      -1.57895,
+      0.37895
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.99863,
+       -0.052336,
+       0.0
+      ],
+      [
+       0.052336,
+       -0.99863,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      12370.0,
+      -3000.0,
+      720.0
+     ],
+     "game_axis_x": [
+      0.99863,
+      0.05234,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.05234,
+      0.99863,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 3.0,
+     "game_bbox_min_uu": [
+      12241.8,
+      -3128.2,
+      720.0
+     ],
+     "game_bbox_max_uu": [
+      12498.2,
+      -2871.8,
+      960.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -6.37895,
+      -1.57895,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.999391,
+       -0.0349,
+       0.0
+      ],
+      [
+       0.0349,
+       -0.999391,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      12120.0,
+      -3000.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.99939,
+      0.0349,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0349,
+      0.99939,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 2.0,
+     "game_bbox_min_uu": [
+      11993.8,
+      -3126.2,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      12246.2,
+      -2873.8,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -6.37895,
+      -1.57895,
+      0.12632
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.996195,
+       0.087156,
+       0.0
+      ],
+      [
+       -0.087156,
+       -0.996195,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      12120.0,
+      -3000.0,
+      240.0
+     ],
+     "game_axis_x": [
+      0.99619,
+      -0.08716,
+      0.0
+     ],
+     "game_axis_y": [
+      0.08716,
+      0.99619,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -5.0,
+     "game_bbox_min_uu": [
+      11987.8,
+      -3132.2,
+      240.0
+     ],
+     "game_bbox_max_uu": [
+      12252.2,
+      -2867.8,
+      480.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -6.37895,
+      -1.57895,
+      0.25263
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.997564,
+       -0.069756,
+       0.0
+      ],
+      [
+       0.069756,
+       -0.997564,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      12120.0,
+      -3000.0,
+      480.0
+     ],
+     "game_axis_x": [
+      0.99756,
+      0.06976,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.06976,
+      0.99756,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 4.0,
+     "game_bbox_min_uu": [
+      11989.8,
+      -3130.2,
+      480.0
+     ],
+     "game_bbox_max_uu": [
+      12250.2,
+      -2869.8,
+      720.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -6.24737,
+      -1.57895,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.99863,
+       0.052336,
+       0.0
+      ],
+      [
+       -0.052336,
+       -0.99863,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      11870.0,
+      -3000.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.99863,
+      -0.05234,
+      0.0
+     ],
+     "game_axis_y": [
+      0.05234,
+      0.99863,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -3.0,
+     "game_bbox_min_uu": [
+      11741.8,
+      -3128.2,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      11998.2,
+      -2871.8,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -6.24737,
+      -1.57895,
+      0.12632
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.996195,
+       -0.087156,
+       0.0
+      ],
+      [
+       0.087156,
+       -0.996195,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      11870.0,
+      -3000.0,
+      240.0
+     ],
+     "game_axis_x": [
+      0.99619,
+      0.08716,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.08716,
+      0.99619,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 5.0,
+     "game_bbox_min_uu": [
+      11737.8,
+      -3132.2,
+      240.0
+     ],
+     "game_bbox_max_uu": [
+      12002.2,
+      -2867.8,
+      480.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -6.11579,
+      -1.57895,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.990268,
+       -0.139173,
+       0.0
+      ],
+      [
+       0.139173,
+       -0.990268,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      11620.0,
+      -3000.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.99027,
+      0.13917,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.13917,
+      0.99027,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 8.0,
+     "game_bbox_min_uu": [
+      11482.2,
+      -3137.8,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      11757.8,
+      -2862.2,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -8.44211,
+      -4.36842,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      16040.0,
+      -8300.0,
+      0.0
+     ],
+     "game_axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 0.0,
+     "game_bbox_min_uu": [
+      15918.0,
+      -8422.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      16162.0,
+      -8178.0,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -8.44211,
+      -4.36842,
+      0.12632
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.994522,
+       0.104528,
+       0.0
+      ],
+      [
+       -0.104528,
+       -0.994522,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      16040.0,
+      -8300.0,
+      240.0
+     ],
+     "game_axis_x": [
+      0.99452,
+      -0.10453,
+      0.0
+     ],
+     "game_axis_y": [
+      0.10453,
+      0.99452,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -6.0,
+     "game_bbox_min_uu": [
+      15905.9,
+      -8434.1,
+      240.0
+     ],
+     "game_bbox_max_uu": [
+      16174.1,
+      -8165.9,
+      480.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -8.44211,
+      -4.36842,
+      0.25263
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.996195,
+       -0.087156,
+       0.0
+      ],
+      [
+       0.087156,
+       -0.996195,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      16040.0,
+      -8300.0,
+      480.0
+     ],
+     "game_axis_x": [
+      0.99619,
+      0.08716,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.08716,
+      0.99619,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 5.0,
+     "game_bbox_min_uu": [
+      15907.8,
+      -8432.2,
+      480.0
+     ],
+     "game_bbox_max_uu": [
+      16172.2,
+      -8167.8,
+      720.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -8.44211,
+      -4.36842,
+      0.37895
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.999391,
+       0.034899,
+       0.0
+      ],
+      [
+       -0.034899,
+       -0.999391,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      16040.0,
+      -8300.0,
+      720.0
+     ],
+     "game_axis_x": [
+      0.99939,
+      -0.0349,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0349,
+      0.99939,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -2.0,
+     "game_bbox_min_uu": [
+      15913.8,
+      -8426.2,
+      720.0
+     ],
+     "game_bbox_max_uu": [
+      16166.2,
+      -8173.8,
+      960.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -8.57368,
+      -4.36842,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.99863,
+       -0.052336,
+       0.0
+      ],
+      [
+       0.052336,
+       -0.99863,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      16290.0,
+      -8300.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.99863,
+      0.05234,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.05234,
+      0.99863,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 3.0,
+     "game_bbox_min_uu": [
+      16161.8,
+      -8428.2,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      16418.2,
+      -8171.8,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -8.57368,
+      -4.36842,
+      0.12632
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.992546,
+       -0.121869,
+       0.0
+      ],
+      [
+       0.121869,
+       -0.992546,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      16290.0,
+      -8300.0,
+      240.0
+     ],
+     "game_axis_x": [
+      0.99255,
+      0.12187,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.12187,
+      0.99255,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 7.0,
+     "game_bbox_min_uu": [
+      16154.0,
+      -8436.0,
+      240.0
+     ],
+     "game_bbox_max_uu": [
+      16426.0,
+      -8164.0,
+      480.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -8.57368,
+      -4.36842,
+      0.25263
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.997564,
+       0.069756,
+       0.0
+      ],
+      [
+       -0.069756,
+       -0.997564,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      16290.0,
+      -8300.0,
+      480.0
+     ],
+     "game_axis_x": [
+      0.99756,
+      -0.06976,
+      0.0
+     ],
+     "game_axis_y": [
+      0.06976,
+      0.99756,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -4.0,
+     "game_bbox_min_uu": [
+      16159.8,
+      -8430.2,
+      480.0
+     ],
+     "game_bbox_max_uu": [
+      16420.2,
+      -8169.8,
+      720.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -8.70526,
+      -4.36842,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.996195,
+       0.087156,
+       0.0
+      ],
+      [
+       -0.087156,
+       -0.996195,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      16540.0,
+      -8300.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.99619,
+      -0.08716,
+      0.0
+     ],
+     "game_axis_y": [
+      0.08716,
+      0.99619,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -5.0,
+     "game_bbox_min_uu": [
+      16407.8,
+      -8432.2,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      16672.2,
+      -8167.8,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -8.70526,
+      -4.36842,
+      0.12632
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.997564,
+       -0.069756,
+       0.0
+      ],
+      [
+       0.069756,
+       -0.997564,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      16540.0,
+      -8300.0,
+      240.0
+     ],
+     "game_axis_x": [
+      0.99756,
+      0.06976,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.06976,
+      0.99756,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 4.0,
+     "game_bbox_min_uu": [
+      16409.8,
+      -8430.2,
+      240.0
+     ],
+     "game_bbox_max_uu": [
+      16670.2,
+      -8169.8,
+      480.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -8.83684,
+      -4.36842,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.984808,
+       -0.173649,
+       0.0
+      ],
+      [
+       0.173649,
+       -0.984808,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      16790.0,
+      -8300.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.98481,
+      0.17365,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.17365,
+      0.98481,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 10.0,
+     "game_bbox_min_uu": [
+      16648.7,
+      -8441.3,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      16931.3,
+      -8158.7,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -5.94737,
+      -1.21053,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      11300.0,
+      -2300.0,
+      0.0
+     ],
+     "game_axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 0.0,
+     "game_bbox_min_uu": [
+      11178.0,
+      -2422.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      11422.0,
+      -2178.0,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -6.2,
+      -1.21053,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      11780.0,
+      -2300.0,
+      0.0
+     ],
+     "game_axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 0.0,
+     "game_bbox_min_uu": [
+      11658.0,
+      -2422.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      11902.0,
+      -2178.0,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -5.94737,
+      -1.07368,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.997564,
+       -0.069756,
+       0.0
+      ],
+      [
+       0.069756,
+       -0.997564,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      11300.0,
+      -2040.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.99756,
+      0.06976,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.06976,
+      0.99756,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 4.0,
+     "game_bbox_min_uu": [
+      11169.8,
+      -2170.2,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      11430.2,
+      -1909.8,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -6.2,
+      -1.07368,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.99863,
+       0.052336,
+       0.0
+      ],
+      [
+       -0.052336,
+       -0.99863,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      11780.0,
+      -2040.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.99863,
+      -0.05234,
+      0.0
+     ],
+     "game_axis_y": [
+      0.05234,
+      0.99863,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -3.0,
+     "game_bbox_min_uu": [
+      11651.8,
+      -2168.2,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      11908.2,
+      -1911.8,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -8.8421,
+      -1.31579,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.866025,
+       -0.5,
+       0.0
+      ],
+      [
+       0.5,
+       -0.866025,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      16800.0,
+      -2500.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.86603,
+      0.5,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.5,
+      0.86603,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 30.0,
+     "game_bbox_min_uu": [
+      16633.3,
+      -2666.7,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      16966.7,
+      -2333.3,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -6.47368,
+      -3.31579,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.642787,
+       -0.766045,
+       0.0
+      ],
+      [
+       0.766045,
+       -0.642787,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      12300.0,
+      -6300.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.64279,
+      0.76604,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.76604,
+      0.64279,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 50.0,
+     "game_bbox_min_uu": [
+      12128.1,
+      -6471.9,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      12471.9,
+      -6128.1,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      1.94737,
+      0.47368,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.965926,
+       -0.258819,
+       0.0
+      ],
+      [
+       0.258819,
+       -0.965926,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -3700.0,
+      900.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.96593,
+      0.25882,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.25882,
+      0.96593,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 15.0,
+     "game_bbox_min_uu": [
+      -3849.4,
+      750.6,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      -3550.6,
+      1049.4,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      1.78947,
+      0.65789,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.766044,
+       -0.642788,
+       0.0
+      ],
+      [
+       0.642788,
+       -0.766044,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -3400.0,
+      1250.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.76604,
+      0.64279,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.64279,
+      0.76604,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 40.0,
+     "game_bbox_min_uu": [
+      -3571.9,
+      1078.1,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      -3228.1,
+      1421.9,
+      240.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_L_ToyArch",
+   "file": "SM_L_ToyArch.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.3158,
+    0.1263,
+    0.1263
+   ],
+   "bbox_min_m": [
+    -0.1579,
+    -0.0632,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1579,
+    0.0632,
+    0.1263
+   ],
+   "bbox_size_game_uu": [
+    600.0,
+    240.0,
+    240.0
+   ],
+   "triangles": 260,
+   "materials": [
+    "Blue"
+   ],
+   "instances": [
+    {
+     "blender_loc_m": [
+      -6.07368,
+      -1.21053,
+      0.12632
+     ],
+     "blender_rot_3x3": [
+      [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      11540.0,
+      -2300.0,
+      240.0
+     ],
+     "game_axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 0.0,
+     "game_bbox_min_uu": [
+      11240.0,
+      -2420.0,
+      240.0
+     ],
+     "game_bbox_max_uu": [
+      11840.0,
+      -2180.0,
+      480.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -0.13158,
+      0.78947,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.939692,
+       -0.34202,
+       0.0
+      ],
+      [
+       0.34202,
+       -0.939692,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      250.0,
+      1500.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.93969,
+      0.34202,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.34202,
+      0.93969,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 20.0,
+     "game_bbox_min_uu": [
+      -73.0,
+      1284.6,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      573.0,
+      1715.4,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      1.57895,
+      0.5,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.866026,
+       0.5,
+       0.0
+      ],
+      [
+       -0.5,
+       -0.866026,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -3000.0,
+      950.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.86603,
+      -0.5,
+      0.0
+     ],
+     "game_axis_y": [
+      0.5,
+      0.86603,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -30.0,
+     "game_bbox_min_uu": [
+      -3319.8,
+      696.1,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      -2680.2,
+      1203.9,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -9.21053,
+      -3.26316,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.965926,
+       -0.258819,
+       0.0
+      ],
+      [
+       0.258819,
+       -0.965926,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      17500.0,
+      -6200.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.96593,
+      0.25882,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.25882,
+      0.96593,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 15.0,
+     "game_bbox_min_uu": [
+      17179.2,
+      -6393.6,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      17820.8,
+      -6006.4,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -9.26316,
+      -1.21053,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.5,
+       -0.866026,
+       0.0
+      ],
+      [
+       0.866026,
+       -0.5,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      17600.0,
+      -2300.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.5,
+      0.86603,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.86603,
+      0.5,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 60.0,
+     "game_bbox_min_uu": [
+      17346.1,
+      -2619.8,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      17853.9,
+      -1980.2,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -7.63158,
+      -3.31579,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.939693,
+       0.34202,
+       0.0
+      ],
+      [
+       -0.34202,
+       -0.939693,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      14500.0,
+      -6300.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.93969,
+      -0.34202,
+      0.0
+     ],
+     "game_axis_y": [
+      0.34202,
+      0.93969,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -20.0,
+     "game_bbox_min_uu": [
+      14177.0,
+      -6515.4,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      14823.0,
+      -6084.6,
+      240.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_L_ToyCar",
+   "file": "SM_L_ToyCar.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.2116,
+    0.3626,
+    0.1263
+   ],
+   "bbox_min_m": [
+    -0.1058,
+    -0.1811,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1058,
+    0.1816,
+    0.1263
+   ],
+   "bbox_size_game_uu": [
+    402.0,
+    689.0,
+    240.0
+   ],
+   "triangles": 672,
+   "materials": [
+    "Plinth",
+    "Red",
+    "ShelfGlass",
+    "Honey",
+    "Enamel"
+   ],
+   "note": "toy truck, 240 high, nose at the front; 70 uu of clearance under the chassis",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -6.15789,
+      -3.10526,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.766044,
+       -0.642788,
+       0.0
+      ],
+      [
+       0.642788,
+       -0.766044,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      11700.0,
+      -5900.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.76604,
+      0.64279,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.64279,
+      0.76604,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 40.0,
+     "game_bbox_min_uu": [
+      11324.9,
+      -6293.5,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      12075.7,
+      -5507.3,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      2.81579,
+      -0.15789,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -5350.0,
+      -300.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -1.0,
+      -0.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 90.0,
+     "game_bbox_min_uu": [
+      -5694.0,
+      -501.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      -5005.0,
+      -99.0,
+      240.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -9.36842,
+      -2.21053,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.866026,
+       0.5,
+       0.0
+      ],
+      [
+       -0.5,
+       -0.866026,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      17800.0,
+      -4200.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.86603,
+      -0.5,
+      0.0
+     ],
+     "game_axis_y": [
+      0.5,
+      0.86603,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": -30.0,
+     "game_bbox_min_uu": [
+      17453.4,
+      -4599.3,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      18146.1,
+      -3801.6,
+      240.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_L_ToyTrain",
+   "file": "SM_L_ToyTrain.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.1337,
+    0.2632,
+    0.1711
+   ],
+   "bbox_min_m": [
+    -0.0668,
+    -0.1316,
+    0.0015
+   ],
+   "bbox_max_m": [
+    0.0668,
+    0.1316,
+    0.1726
+   ],
+   "bbox_size_game_uu": [
+    254.0,
+    500.0,
+    325.1
+   ],
+   "triangles": 576,
+   "materials": [
+    "Plinth",
+    "Red",
+    "Blue",
+    "Leaf",
+    "Honey"
+   ],
+   "note": "wooden engine, stands on the track (rail top 40)",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -8.05263,
+      -2.47368,
+      0.02211
+     ],
+     "blender_rot_3x3": [
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      15300.0,
+      -4700.0,
+      42.0
+     ],
+     "game_axis_x": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -1.0,
+      -0.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 90.0,
+     "game_bbox_min_uu": [
+      15050.0,
+      -4827.0,
+      44.9
+     ],
+     "game_bbox_max_uu": [
+      15550.0,
+      -4573.0,
+      370.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_L_ToyMouse",
+   "file": "SM_L_ToyMouse.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.0821,
+    0.276,
+    0.0762
+   ],
+   "bbox_min_m": [
+    -0.0411,
+    -0.0842,
+    0.0003
+   ],
+   "bbox_max_m": [
+    0.0411,
+    0.1918,
+    0.0765
+   ],
+   "bbox_size_game_uu": [
+    156.0,
+    524.5,
+    144.8
+   ],
+   "triangles": 276,
+   "materials": [
+    "Dust",
+    "CakePink",
+    "Plinth",
+    "Yarn"
+   ],
+   "instances": [
+    {
+     "blender_loc_m": [
+      -4.68421,
+      -4.39474,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.5,
+       -0.866026,
+       0.0
+      ],
+      [
+       0.866026,
+       -0.5,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      8900.0,
+      -8350.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.5,
+      0.86603,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.86603,
+      0.5,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 60.0,
+     "game_bbox_min_uu": [
+      8722.4,
+      -8599.8,
+      0.5
+     ],
+     "game_bbox_max_uu": [
+      9254.7,
+      -8202.5,
+      145.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_L_TrainTrack",
+   "file": "SM_L_TrainTrack.fbx",
+   "origin": "bottom-centre of bounding box",
+   "bbox_size_m": [
+    1.9895,
+    1.0421,
+    0.0211
+   ],
+   "bbox_min_m": [
+    -0.9947,
+    -0.5211,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.9947,
+    0.5211,
+    0.0211
+   ],
+   "bbox_size_game_uu": [
+    3780.0,
+    1980.0,
+    40.0
+   ],
+   "triangles": 1080,
+   "materials": [
+    "Butcher",
+    "Walnut"
+   ],
+   "note": "wooden train set, an oval 3600 x 1980 on the carpet: 180 wide, 40 high; a clear lane round the toys",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -8.05263,
+      -2.94737,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      15300.0,
+      -5600.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      13410.0,
+      -6590.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      17190.0,
+      -4610.0,
+      40.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_L_BookRamp",
+   "file": "SM_L_BookRamp.fbx",
+   "origin": "bottom-centre of bounding box",
+   "bbox_size_m": [
+    1.0078,
+    0.4737,
+    0.5727
+   ],
+   "bbox_min_m": [
+    -0.5039,
+    -0.2368,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.5039,
+    0.2368,
+    0.5727
+   ],
+   "bbox_size_game_uu": [
+    1914.8,
+    900.0,
+    1088.1
+   ],
+   "triangles": 108,
+   "materials": [
+    "Blue",
+    "Paper",
+    "Honey",
+    "Red"
+   ],
+   "note": "board book leaning on the west edge of the coffee table: slope 29.0 deg, 900 wide; the way down for the main object",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -8.33416,
+      -1.78947,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      15834.9,
+      -3400.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      14877.5,
+      -3850.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      16792.3,
+      -2950.0,
+      1088.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_L_Blanket",
+   "file": "SM_L_Blanket.fbx",
+   "origin": "bottom-centre of bounding box",
+   "bbox_size_m": [
+    0.7368,
+    1.1421,
+    0.5137
+   ],
+   "bbox_min_m": [
+    -0.3684,
+    -0.5711,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.3684,
+    0.5711,
+    0.5137
+   ],
+   "bbox_size_game_uu": [
+    1400.0,
+    2170.0,
+    976.0
+   ],
+   "triangles": 124,
+   "materials": [
+    "Yarn",
+    "Sisal"
+   ],
+   "note": "throw hanging from the sofa seat to the floor: slope 38.4 deg; a tent underneath",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -8.10526,
+      -0.30789,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      15400.0,
+      -585.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      14700.0,
+      -1670.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      16100.0,
+      500.0,
+      976.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_L_YarnBridge",
+   "file": "SM_L_YarnBridge.fbx",
+   "origin": "bottom-centre of bounding box",
+   "bbox_size_m": [
+    1.2235,
+    0.2842,
+    0.1389
+   ],
+   "bbox_min_m": [
+    -0.6117,
+    -0.1421,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.6117,
+    0.1421,
+    0.1389
+   ],
+   "bbox_size_game_uu": [
+    2324.6,
+    540.0,
+    264.0
+   ],
+   "triangles": 272,
+   "materials": [
+    "Yarn"
+   ],
+   "note": "a strand of yarn from the rim of the knitting basket to the coffee table top; ants only: the Human must walk through it",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -5.99737,
+      -2.21053,
+      0.39053
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      11395.0,
+      -4200.0,
+      742.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      10232.7,
+      -4470.0,
+      742.0
+     ],
+     "game_bbox_max_uu": [
+      12557.3,
+      -3930.0,
+      1006.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_L_Garland",
+   "file": "SM_L_Garland.fbx",
+   "origin": "bottom-centre of bounding box",
+   "bbox_size_m": [
+    6.3561,
+    0.2884,
+    0.5431
+   ],
+   "bbox_min_m": [
+    -3.178,
+    -0.1442,
+    0.0
+   ],
+   "bbox_max_m": [
+    3.178,
+    0.1442,
+    0.5431
+   ],
+   "bbox_size_game_uu": [
+    12076.6,
+    548.0,
+    1031.9
+   ],
+   "triangles": 936,
+   "materials": [
+    "Sisal",
+    "Honey",
+    "Blue",
+    "Leaf",
+    "CakePink",
+    "Red",
+    "Brass"
+   ],
+   "note": "birthday bunting from the wall above the door to the top of the bookshelf, lowest point about 3780 (the Human is 3400); ants only",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -6.95921,
+      -2.23684,
+      1.92428
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      13222.5,
+      -4250.0,
+      3656.1
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      7184.2,
+      -4524.0,
+      3656.1
+     ],
+     "game_bbox_max_uu": [
+      19260.8,
+      -3976.0,
+      4688.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_L_SideTable",
+   "file": "SM_L_SideTable.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.4211,
+    0.4211,
+    0.5268
+   ],
+   "bbox_min_m": [
+    -0.2105,
+    -0.2105,
+    -0.0005
+   ],
+   "bbox_max_m": [
+    0.2105,
+    0.2105,
+    0.5263
+   ],
+   "bbox_size_game_uu": [
+    800.0,
+    800.0,
+    1001.0
+   ],
+   "triangles": 460,
+   "materials": [
+    "Walnut"
+   ],
+   "note": "top z=1000, lower shelf z=330",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -4.73684,
+      -3.89474,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      9000.0,
+      -7400.0,
+      0.0
+     ],
+     "game_axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 0.0,
+     "game_bbox_min_uu": [
+      8600.0,
+      -7800.0,
+      -1.0
+     ],
+     "game_bbox_max_uu": [
+      9400.0,
+      -7000.0,
+      1000.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_L_CatFlap",
+   "file": "SM_L_CatFlap.fbx",
+   "origin": "bottom-centre of bounding box",
+   "bbox_size_m": [
+    0.1158,
+    0.2863,
+    0.3179
+   ],
+   "bbox_min_m": [
+    -0.0579,
+    -0.1432,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.0579,
+    0.1432,
+    0.3179
+   ],
+   "bbox_size_game_uu": [
+    220.0,
+    544.0,
+    604.0
+   ],
+   "triangles": 176,
+   "materials": [
+    "Enamel"
+   ],
+   "note": "liner of the opening x 7000..7200, y -7600..-7100, z 30..590 in the living room's west wall (the wall needs this hole in the code)",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -3.73684,
+      -3.86842,
+      0.00421
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      7100.0,
+      -7350.0,
+      8.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      6990.0,
+      -7622.0,
+      8.0
+     ],
+     "game_bbox_max_uu": [
+      7210.0,
+      -7078.0,
+      612.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_L_CatFlap_Leaf",
+   "file": "SM_L_CatFlap_Leaf.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.0168,
+    0.2568,
+    0.2884
+   ],
+   "bbox_min_m": [
+    -0.0084,
+    -0.1284,
+    -0.2884
+   ],
+   "bbox_max_m": [
+    0.0084,
+    0.1284,
+    0.0
+   ],
+   "bbox_size_game_uu": [
+    32.0,
+    488.0,
+    548.0
+   ],
+   "triangles": 88,
+   "materials": [
+    "ShelfGlass",
+    "Enamel"
+   ],
+   "parent": "SM_L_CatFlap",
+   "offset_from_parent_m": [
+    0.0,
+    0.0,
+    0.30421
+   ],
+   "offset_from_parent_ue_local_uu": [
+    0.0,
+    -0.0,
+    578.0
+   ],
+   "motion": {
+    "type": "hinge",
+    "angle_deg": -80,
+    "note": "hinged along its top edge; swings out towards the yard (game -X)",
+    "axis_blender": [
+     0,
+     1,
+     0
+    ],
+    "axis_ue_local": [
+     0,
+     -1,
+     0
+    ],
+    "angle_ue_local_deg": 80
+   },
+   "default_state": "closed, latched from inside",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -3.73684,
+      -3.86842,
+      0.30842
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      7100.0,
+      -7350.0,
+      586.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      7084.0,
+      -7594.0,
+      38.0
+     ],
+     "game_bbox_max_uu": [
+      7116.0,
+      -7106.0,
+      586.0
+     ],
+     "hinge_axis_game": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "open_angle_game_deg": 80
+    }
+   ]
+  },
+  {
+   "name": "SM_L_PowerStrip",
+   "file": "SM_L_PowerStrip.fbx",
+   "origin": "bottom-centre of bounding box",
+   "bbox_size_m": [
+    0.5478,
+    0.5214,
+    0.5951
+   ],
+   "bbox_min_m": [
+    -0.2739,
+    -0.2607,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.2739,
+    0.2607,
+    0.5951
+   ],
+   "bbox_size_game_uu": [
+    1040.8,
+    990.7,
+    1130.8
+   ],
+   "triangles": 644,
+   "materials": [
+    "Enamel",
+    "Plinth",
+    "Red"
+   ],
+   "note": "extension lead by the south wall: one cable climbs the west end of the TV stand to its top (a way up), one runs to the floor lamp",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -5.24759,
+      -4.40771,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      9970.4,
+      -8374.7,
+      0.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      9450.0,
+      -8870.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      10490.8,
+      -7879.3,
+      1130.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_Y_AntHill",
+   "file": "SM_Y_AntHill.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.7368,
+    0.7256,
+    0.2247
+   ],
+   "bbox_min_m": [
+    -0.3684,
+    -0.3628,
+    -0.0037
+   ],
+   "bbox_max_m": [
+    0.3684,
+    0.3628,
+    0.2211
+   ],
+   "bbox_size_game_uu": [
+    1400.0,
+    1378.7,
+    427.0
+   ],
+   "triangles": 840,
+   "materials": [
+    "Soil",
+    "Stone",
+    "Plinth"
+   ],
+   "note": "the red clan's mound: crater on top, three tunnel mouths on the slope; their safe zone has radius 560",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -6.73684,
+      -5.63158,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      12800.0,
+      -10700.0,
+      0.0
+     ],
+     "game_axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 0.0,
+     "game_bbox_min_uu": [
+      12100.0,
+      -11389.4,
+      -7.0
+     ],
+     "game_bbox_max_uu": [
+      13500.0,
+      -10010.6,
+      420.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_Y_FlowerBed",
+   "file": "SM_Y_FlowerBed.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    1.2632,
+    0.3158,
+    0.4442
+   ],
+   "bbox_min_m": [
+    -0.6316,
+    -0.1579,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.6316,
+    0.1579,
+    0.4442
+   ],
+   "bbox_size_game_uu": [
+    2400.0,
+    600.0,
+    844.0
+   ],
+   "triangles": 2124,
+   "materials": [
+    "Terracotta",
+    "Soil",
+    "Leaf",
+    "CakePink",
+    "Cheese",
+    "LeafLight",
+    "Honey",
+    "Red"
+   ],
+   "note": "brick-edged bed, soil top z=240; cover between the stems",
+   "instances": [
+    {
+     "blender_loc_m": [
+      0.0,
+      -2.95789,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -0.0,
+      -5620.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      -1200.0,
+      -5920.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      1200.0,
+      -5320.0,
+      844.0
+     ]
+    },
+    {
+     "blender_loc_m": [
+      -9.42105,
+      -5.03158,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      17900.0,
+      -9560.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      16700.0,
+      -9860.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      19100.0,
+      -9260.0,
+      844.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_Y_Sprinkler",
+   "file": "SM_Y_Sprinkler.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.1789,
+    0.1553,
+    0.1368
+   ],
+   "bbox_min_m": [
+    -0.0895,
+    -0.0684,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.0895,
+    0.0868,
+    0.1368
+   ],
+   "bbox_size_game_uu": [
+    340.0,
+    295.0,
+    260.0
+   ],
+   "triangles": 208,
+   "materials": [
+    "PlasticBlue",
+    "Brass"
+   ],
+   "instances": [
+    {
+     "blender_loc_m": [
+      0.78947,
+      -3.84211,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -1500.0,
+      -7300.0,
+      0.0
+     ],
+     "game_axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 0.0,
+     "game_bbox_min_uu": [
+      -1670.0,
+      -7465.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      -1330.0,
+      -7170.0,
+      260.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_Y_GardenHose",
+   "file": "SM_Y_GardenHose.fbx",
+   "origin": "bottom-centre of bounding box",
+   "bbox_size_m": [
+    2.3585,
+    1.0958,
+    0.4575
+   ],
+   "bbox_min_m": [
+    -1.1793,
+    -0.5479,
+    0.0
+   ],
+   "bbox_max_m": [
+    1.1793,
+    0.5479,
+    0.4575
+   ],
+   "bbox_size_game_uu": [
+    4481.2,
+    2082.0,
+    869.3
+   ],
+   "triangles": 748,
+   "materials": [
+    "Leaf",
+    "Brass"
+   ],
+   "note": "garden hose from the wall tap to the sprinkler: 68 uu thick, a dry line across the lawn",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -0.42874,
+      -3.30789,
+      -0.01228
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      814.6,
+      -6285.0,
+      -23.3
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      -1426.0,
+      -7326.0,
+      -23.3
+     ],
+     "game_bbox_max_uu": [
+      3055.2,
+      -5244.0,
+      846.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_Y_OutdoorTap",
+   "file": "SM_Y_OutdoorTap.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.0737,
+    0.1382,
+    0.1142
+   ],
+   "bbox_min_m": [
+    -0.0368,
+    -0.1382,
+    -0.0516
+   ],
+   "bbox_max_m": [
+    0.0368,
+    0.0,
+    0.0626
+   ],
+   "bbox_size_game_uu": [
+    140.0,
+    262.6,
+    217.1
+   ],
+   "triangles": 356,
+   "materials": [
+    "Brass",
+    "Red"
+   ],
+   "note": "origin on the wall face, on the pipe's axis",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -1.57895,
+      -2.73684,
+      0.42105
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      3000.0,
+      -5200.0,
+      800.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      2930.0,
+      -5462.6,
+      701.9
+     ],
+     "game_bbox_max_uu": [
+      3070.0,
+      -5200.0,
+      919.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_Y_WateringCan",
+   "file": "SM_Y_WateringCan.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.1842,
+    0.423,
+    0.324
+   ],
+   "bbox_min_m": [
+    -0.0921,
+    -0.2414,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.0921,
+    0.1816,
+    0.324
+   ],
+   "bbox_size_game_uu": [
+    350.0,
+    803.7,
+    615.5
+   ],
+   "triangles": 328,
+   "materials": [
+    "BinGreen"
+   ],
+   "note": "open top: a pool or a hiding place inside; the spout is the front",
+   "instances": [
+    {
+     "blender_loc_m": [
+      -2.36842,
+      -3.02632,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.866025,
+       -0.5,
+       0.0
+      ],
+      [
+       0.5,
+       -0.866025,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      4500.0,
+      -5750.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.86603,
+      0.5,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.5,
+      0.86603,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 30.0,
+     "game_bbox_min_uu": [
+      4119.1,
+      -6136.3,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      4824.1,
+      -5265.3,
+      615.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_Y_LawnRobot",
+   "file": "SM_Y_LawnRobot.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.3842,
+    0.4768,
+    0.1684
+   ],
+   "bbox_min_m": [
+    -0.1921,
+    -0.24,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.1921,
+    0.2368,
+    0.1684
+   ],
+   "bbox_size_game_uu": [
+    730.0,
+    906.0,
+    320.0
+   ],
+   "triangles": 568,
+   "materials": [
+    "CarPaint",
+    "Plinth",
+    "Red"
+   ],
+   "note": "mower robot; in the game it should drive like the robot vacuum of event 3 (needs code)",
+   "instances": [
+    {
+     "blender_loc_m": [
+      4.63158,
+      -4.36842,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -8800.0,
+      -8300.0,
+      0.0
+     ],
+     "game_axis_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.0,
+      1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 0.0,
+     "game_bbox_min_uu": [
+      -9165.0,
+      -8750.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      -8435.0,
+      -7844.0,
+      320.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_S_CoffeeCup",
+   "file": "SM_S_CoffeeCup.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.4022,
+    0.5181,
+    0.1737
+   ],
+   "bbox_min_m": [
+    -0.138,
+    -0.3865,
+    -0.0
+   ],
+   "bbox_max_m": [
+    0.2642,
+    0.1316,
+    0.1737
+   ],
+   "bbox_size_game_uu": [
+    764.2,
+    984.4,
+    330.0
+   ],
+   "triangles": 428,
+   "materials": [
+    "Paper",
+    "Cardboard",
+    "Plinth",
+    "Walnut"
+   ],
+   "note": "dropped paper cup on its side with a coffee puddle (sticky zone) and its lid",
+   "instances": [
+    {
+     "blender_loc_m": [
+      5.42105,
+      0.36842,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       -0.766044,
+       -0.642788,
+       0.0
+      ],
+      [
+       0.642788,
+       -0.766044,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -10300.0,
+      700.0,
+      0.0
+     ],
+     "game_axis_x": [
+      0.76604,
+      0.64279,
+      0.0
+     ],
+     "game_axis_y": [
+      -0.64279,
+      0.76604,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 40.0,
+     "game_bbox_min_uu": [
+      -10972.9,
+      340.0,
+      -0.0
+     ],
+     "game_bbox_max_uu": [
+      -9754.7,
+      1585.3,
+      330.0
+     ]
+    }
+   ]
+  }
+ ]
+}

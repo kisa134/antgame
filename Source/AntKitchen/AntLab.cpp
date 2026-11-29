@@ -389,6 +389,33 @@ namespace
 				}
 			}
 		}
+		if (R->TryGetArrayField(TEXT("media"), Arr))   // KAN-46: pictures and small screens (AntFlatMedia.cpp)
+		{
+			for (const TSharedPtr<FJsonValue>& J : *Arr)
+			{
+				const TSharedPtr<FJsonObject> O = J->AsObject();
+				FAntLabMedia Md;
+				Md.Id = Str(O, TEXT("id"));
+				Md.Room = Str(O, TEXT("room"));
+				Md.Kind = Str(O, TEXT("kind"));
+				Md.Pool = Str(O, TEXT("pool"));
+				Md.Host = Str(O, TEXT("host"));
+				Md.At = P(VecField(O, TEXT("at")));
+				Md.N = VecField(O, TEXT("n")).GetSafeNormal();
+				Md.Up = VecField(O, TEXT("up")).GetSafeNormal();
+				Md.W = (float)(Num(O, TEXT("w")) * M);
+				Md.H = (float)(Num(O, TEXT("h")) * M);
+				Md.Off = (float)(Num(O, TEXT("off")) * M);
+				Md.Glow = (float)Num(O, TEXT("glow"));
+				Md.Blink = (float)Num(O, TEXT("blink"));
+				Md.Yaw = (float)Num(O, TEXT("yaw"));
+				Md.Slot = (int32)Num(O, TEXT("slot"));
+				Md.bDrop = Num(O, TEXT("drop")) > 0.5;
+				const TArray<TSharedPtr<FJsonValue>>* PA = nullptr;
+				if (O->TryGetArrayField(TEXT("pics"), PA)) { for (const TSharedPtr<FJsonValue>& Pv : *PA) { Md.Pics.Add(Pv->AsString()); } }
+				V->Media.Add(Md);
+			}
+		}
 		const TSharedPtr<FJsonObject>* WaterO = nullptr;
 		if (R->TryGetObjectField(TEXT("water"), WaterO) && (*WaterO)->TryGetArrayField(TEXT("basins"), Arr))
 		{

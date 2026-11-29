@@ -1,0 +1,951 @@
+{
+ "what": "Ant Kitchen level v3.1: believable replacements of five v2 ramps, built to the originals' boxes (Tools/blender/level_v31_pieces.py).",
+ "conventions": {
+  "blender": "metres, +Z up, the original piece's local frame and origin",
+  "game_scale": "1 m = 1900 uu (component scale 19)",
+  "names": "SM_V31_* load from /Game/LevelV3",
+  "replaces": {
+   "SM_K_Spoon": "SM_V31_PizzaPeel",
+   "SM_K_Broom": "SM_V31_Broom",
+   "SM_K_CerealBox": "SM_V31_DeliveryBox",
+   "SM_L_Blanket": "SM_V31_Throw",
+   "SM_L_ToyBlock": "SM_V31_BoardBooks"
+  }
+ },
+ "notes": [
+  "Same bounding boxes as the pieces they replace (BOXFIT in the log): the routes and the cover the checker proves are unchanged."
+ ],
+ "materials": {
+  "Cabinet": {
+   "rgb": [
+    0.42,
+    0.6,
+    0.44
+   ],
+   "roughness": 0.5,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Butcher": {
+   "rgb": [
+    0.68,
+    0.4,
+    0.16
+   ],
+   "roughness": 0.4,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Walnut": {
+   "rgb": [
+    0.33,
+    0.2,
+    0.1
+   ],
+   "roughness": 0.5,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Plinth": {
+   "rgb": [
+    0.08,
+    0.08,
+    0.09
+   ],
+   "roughness": 0.7,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Brass": {
+   "rgb": [
+    0.86,
+    0.62,
+    0.22
+   ],
+   "roughness": 0.3,
+   "metallic": 1,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Steel": {
+   "rgb": [
+    0.72,
+    0.74,
+    0.76
+   ],
+   "roughness": 0.28,
+   "metallic": 1,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Chrome": {
+   "rgb": [
+    0.9,
+    0.9,
+    0.92
+   ],
+   "roughness": 0.12,
+   "metallic": 1,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Enamel": {
+   "rgb": [
+    0.95,
+    0.94,
+    0.9
+   ],
+   "roughness": 0.25,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Red": {
+   "rgb": [
+    0.75,
+    0.1,
+    0.08
+   ],
+   "roughness": 0.35,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Blue": {
+   "rgb": [
+    0.1,
+    0.25,
+    0.75
+   ],
+   "roughness": 0.35,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "MugBlue": {
+   "rgb": [
+    0.15,
+    0.35,
+    0.6
+   ],
+   "roughness": 0.3,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Fabric": {
+   "rgb": [
+    0.96,
+    0.72,
+    0.16
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Terracotta": {
+   "rgb": [
+    0.72,
+    0.35,
+    0.2
+   ],
+   "roughness": 0.8,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Leaf": {
+   "rgb": [
+    0.16,
+    0.5,
+    0.18
+   ],
+   "roughness": 0.5,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Paper": {
+   "rgb": [
+    0.97,
+    0.96,
+    0.88
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Honey": {
+   "rgb": [
+    0.9,
+    0.55,
+    0.05
+   ],
+   "roughness": 0.15,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Jam": {
+   "rgb": [
+    0.55,
+    0.05,
+    0.12
+   ],
+   "roughness": 0.15,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Sugar": {
+   "rgb": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "roughness": 0.6,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "ShelfGlass": {
+   "rgb": [
+    0.62,
+    0.82,
+    0.88
+   ],
+   "roughness": 0.1,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "PlasticBlue": {
+   "rgb": [
+    0.12,
+    0.3,
+    0.75
+   ],
+   "roughness": 0.35,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Toast": {
+   "rgb": [
+    0.8,
+    0.55,
+    0.25
+   ],
+   "roughness": 0.85,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "CakePink": {
+   "rgb": [
+    0.96,
+    0.58,
+    0.7
+   ],
+   "roughness": 0.6,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Cardboard": {
+   "rgb": [
+    0.7,
+    0.52,
+    0.32
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Leather": {
+   "rgb": [
+    0.24,
+    0.17,
+    0.13
+   ],
+   "roughness": 0.6,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Teal": {
+   "rgb": [
+    0.05,
+    0.45,
+    0.48
+   ],
+   "roughness": 0.4,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "SockWool": {
+   "rgb": [
+    0.42,
+    0.46,
+    0.62
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Yarn": {
+   "rgb": [
+    0.78,
+    0.12,
+    0.3
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Sisal": {
+   "rgb": [
+    0.8,
+    0.66,
+    0.42
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Soil": {
+   "rgb": [
+    0.22,
+    0.13,
+    0.07
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "Stone": {
+   "rgb": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "roughness": 0.85,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": false
+  },
+  "ClothCheck": {
+   "rgb": [
+    0.8,
+    0.22,
+    0.2
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": true
+  },
+  "Curtain": {
+   "rgb": [
+    0.86,
+    0.78,
+    0.6
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": true
+  },
+  "Cola": {
+   "rgb": [
+    0.16,
+    0.05,
+    0.02
+   ],
+   "roughness": 0.08,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": true
+  },
+  "PetClear": {
+   "rgb": [
+    0.82,
+    0.9,
+    0.88
+   ],
+   "roughness": 0.05,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": true
+  },
+  "GiftWrap": {
+   "rgb": [
+    0.2,
+    0.32,
+    0.7
+   ],
+   "roughness": 0.5,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": true
+  },
+  "Photo": {
+   "rgb": [
+    0.55,
+    0.62,
+    0.7
+   ],
+   "roughness": 0.3,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": true
+  },
+  "Bulb": {
+   "rgb": [
+    1.0,
+    0.86,
+    0.6
+   ],
+   "roughness": 0.3,
+   "metallic": 0,
+   "emission": 4.0,
+   "new_slot": true
+  },
+  "Brine": {
+   "rgb": [
+    0.7,
+    0.78,
+    0.45
+   ],
+   "roughness": 0.1,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": true
+  },
+  "Latex": {
+   "rgb": [
+    0.85,
+    0.12,
+    0.15
+   ],
+   "roughness": 0.25,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": true
+  },
+  "Plaster": {
+   "rgb": [
+    0.93,
+    0.92,
+    0.88
+   ],
+   "roughness": 0.85,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": true
+  },
+  "Potato": {
+   "rgb": [
+    0.7,
+    0.55,
+    0.32
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "emission": 0,
+   "new_slot": true
+  }
+ },
+ "totals": {
+  "pieces": 5,
+  "triangles": 7528,
+  "placed_instances": 5,
+  "placed_triangles": 7528
+ },
+ "pieces": [
+  {
+   "name": "SM_V31_PizzaPeel",
+   "file": "SM_V31_PizzaPeel.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.7863,
+    0.1579,
+    0.0385
+   ],
+   "bbox_min_m": [
+    -0.3932,
+    -0.0789,
+    -0.0017
+   ],
+   "bbox_max_m": [
+    0.3932,
+    0.0789,
+    0.0368
+   ],
+   "bbox_size_game_uu": [
+    1494.0,
+    300.0,
+    73.1
+   ],
+   "triangles": 396,
+   "materials": [
+    "Butcher",
+    "Plinth"
+   ],
+   "note": "\u0414\u0435\u0440\u0435\u0432\u044f\u043d\u043d\u0430\u044f \u043b\u043e\u043f\u0430\u0442\u0430 \u0434\u043b\u044f \u043f\u0438\u0446\u0446\u044b, \u043f\u0440\u0438\u0441\u043b\u043e\u043d\u0435\u043d\u0430 \u043a \u0441\u0442\u043e\u043b\u0443 (\u0432\u043c\u0435\u0441\u0442\u043e \u0433\u0438\u0433\u0430\u043d\u0442\u0441\u043a\u043e\u0439 \u043b\u043e\u0436\u043a\u0438): \u0442\u043e\u0442 \u0436\u0435 \u043d\u0430\u043a\u043b\u043e\u043d \u0438 \u0448\u0438\u0440\u0438\u043d\u0430 \u0434\u043e\u0440\u043e\u0436\u043a\u0438",
+   "instances": [
+    {
+     "blender_loc_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      -747.0,
+      -150.0,
+      -3.1
+     ],
+     "game_bbox_max_uu": [
+      747.0,
+      150.0,
+      70.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_V31_Broom",
+   "file": "SM_V31_Broom.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.32,
+    1.5041,
+    0.9983
+   ],
+   "bbox_min_m": [
+    -0.16,
+    -0.753,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.16,
+    0.7511,
+    0.9983
+   ],
+   "bbox_size_game_uu": [
+    608.0,
+    2857.7,
+    1896.8
+   ],
+   "triangles": 964,
+   "materials": [
+    "Sisal",
+    "Plinth",
+    "Walnut"
+   ],
+   "note": "\u041d\u0430\u0441\u0442\u043e\u044f\u0449\u0430\u044f \u043c\u0435\u0442\u043b\u0430 \u0443 \u0441\u0442\u0435\u043d\u044b (\u0432\u043c\u0435\u0441\u0442\u043e \u0436\u0451\u043b\u0442\u043e-\u043a\u0440\u0430\u0441\u043d\u043e\u0439): \u0441\u0438\u0437\u0430\u043b\u044c, \u0442\u0451\u043c\u043d\u0430\u044f \u043a\u043e\u043b\u043e\u0434\u043a\u0430, \u0434\u0435\u0440\u0435\u0432\u044f\u043d\u043d\u044b\u0439 \u0447\u0435\u0440\u0435\u043d\u043e\u043a",
+   "instances": [
+    {
+     "blender_loc_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      -304.0,
+      -1430.7,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      304.0,
+      1427.0,
+      1896.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_V31_DeliveryBox",
+   "file": "SM_V31_DeliveryBox.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.7263,
+    0.5516,
+    0.2797
+   ],
+   "bbox_min_m": [
+    -0.3632,
+    -0.2758,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.3632,
+    0.2758,
+    0.2797
+   ],
+   "bbox_size_game_uu": [
+    1380.0,
+    1048.0,
+    531.5
+   ],
+   "triangles": 360,
+   "materials": [
+    "Cardboard",
+    "Paper"
+   ],
+   "note": "\u041a\u043e\u0440\u043e\u0431\u043a\u0430 \u043e\u0442 \u0434\u043e\u0441\u0442\u0430\u0432\u043a\u0438 \u043d\u0430 \u0431\u043e\u043a\u0443, \u043a\u043b\u0430\u043f\u0430\u043d\u044b \u043e\u0442\u043a\u0440\u044b\u0442\u044b (\u0432\u043c\u0435\u0441\u0442\u043e \u043a\u043e\u0440\u043e\u0431\u043a\u0438 \u0445\u043b\u043e\u043f\u044c\u0435\u0432 1,8x): \u0442\u043e\u0442 \u0436\u0435 \u0442\u043e\u043d\u043d\u0435\u043b\u044c",
+   "instances": [
+    {
+     "blender_loc_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      -690.0,
+      -524.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      690.0,
+      524.0,
+      531.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_V31_Throw",
+   "file": "SM_V31_Throw.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.7389,
+    1.1421,
+    0.5196
+   ],
+   "bbox_min_m": [
+    -0.3684,
+    -0.5711,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.3705,
+    0.5711,
+    0.5196
+   ],
+   "bbox_size_game_uu": [
+    1404.0,
+    2170.0,
+    987.3
+   ],
+   "triangles": 5256,
+   "materials": [
+    "SockWool",
+    "Sisal"
+   ],
+   "inverted_shells_fixed": 1,
+   "open_edges": 280,
+   "note": "\u0412\u044f\u0437\u0430\u043d\u044b\u0439 \u043f\u043b\u0435\u0434 \u0441\u043f\u043e\u043b\u0437 \u0441 \u0441\u0438\u0434\u0435\u043d\u044c\u044f \u0434\u0438\u0432\u0430\u043d\u0430 \u043d\u0430 \u043f\u043e\u043b (\u0432\u043c\u0435\u0441\u0442\u043e \u0440\u043e\u0437\u043e\u0432\u043e\u0439 \u043f\u043b\u0438\u0442\u044b): \u0441\u043a\u043b\u0430\u0434\u043a\u0438, \u0442\u0430 \u0436\u0435 \u0433\u043e\u0440\u043a\u0430",
+   "instances": [
+    {
+     "blender_loc_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      -704.0,
+      -1085.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      700.0,
+      1085.0,
+      987.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SM_V31_BoardBooks",
+   "file": "SM_V31_BoardBooks.fbx",
+   "origin": "explicit (hinge axis / pivot)",
+   "bbox_size_m": [
+    0.1284,
+    0.1284,
+    0.1263
+   ],
+   "bbox_min_m": [
+    -0.0642,
+    -0.0642,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.0642,
+    0.0642,
+    0.1263
+   ],
+   "bbox_size_game_uu": [
+    244.0,
+    244.0,
+    240.0
+   ],
+   "triangles": 552,
+   "materials": [
+    "Teal",
+    "Paper",
+    "Honey",
+    "Walnut",
+    "MugBlue",
+    "Leaf"
+   ],
+   "note": "\u0421\u0442\u043e\u043f\u043a\u0430 \u0434\u0435\u0442\u0441\u043a\u0438\u0445 \u043a\u043d\u0438\u0436\u0435\u043a-\u043a\u0430\u0440\u0442\u043e\u043d\u043e\u043a (\u0432\u043c\u0435\u0441\u0442\u043e \u043a\u0443\u0431\u0438\u043a\u0430 12 \u0441\u043c): \u0441\u0442\u0443\u043f\u0435\u043d\u044c 240 uu",
+   "instances": [
+    {
+     "blender_loc_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "blender_rot_3x3": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "game_loc_uu": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "game_axis_y": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "game_axis_z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "game_yaw_deg": 180.0,
+     "game_bbox_min_uu": [
+      -122.0,
+      -122.0,
+      0.0
+     ],
+     "game_bbox_max_uu": [
+      122.0,
+      122.0,
+      240.0
+     ]
+    }
+   ]
+  }
+ ]
+}
