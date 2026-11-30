@@ -577,12 +577,15 @@ void Build(AActor* Owner, USceneComponent* Root, bool bNoCeiling)
 		C->SetupAttachment(Root);
 		C->SetRelativeLocationAndRotation(V->W(T.At) - Base, FRotator(0.f, T.Yaw, 0.f));
 		C->SetRelativeScale3D(T.Scale);
-		if (T.bSolid) { C->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName); }
+		// A frame's (door, arch, balcony, loggia, window) simple collision is one hull over the whole opening: it shut the doorway.
+		// The wall boxes round the opening are what the game touches there; a threshold is a bar on the floor nobody should trip on.
+		const bool bSolid = T.bSolid && !T.Mesh.Contains(TEXT("Frame")) && !T.Mesh.Contains(TEXT("Window")) && !T.Mesh.Contains(TEXT("Threshold"));
+		if (bSolid) { C->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName); }
 		else { C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->SetGenerateOverlapEvents(false); }
 		C->SetCanEverAffectNavigation(false);
 		C->ComponentTags.Add(TEXT("AntLabFinish"));
 		C->ComponentTags.Add(TEXT("AntLabTrim"));
-		FLive L; L.C = C; L.Kind = Trim; L.Room = T.Room; L.bSolid = T.bSolid;
+		FLive L; L.C = C; L.Kind = Trim; L.Room = T.Room; L.bSolid = bSolid;
 		Wear(*D, L, FloorZ);
 		C->RegisterComponent();
 		Owner->AddInstanceComponent(C);
