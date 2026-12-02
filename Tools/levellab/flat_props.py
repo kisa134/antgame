@@ -18,13 +18,13 @@ SCALE = {
 
 # the surfaces: (id, x0, x1, y0, y1, z of the top, [models]) - metres of the flat, kept clear of what already stands there
 SURFACES = [
-    ('ktable', 1.50, 2.30, 1.08, 1.72, 0.76, ['SM_K_Plate', 'SM_K_Mug', 'SM_K_SugarBowl', 'SM_K_Shaker', 'SM_K_TeaBag']),
+    ('ktable', 1.86, 2.34, 1.06, 1.74, 0.76, ['SM_K_Plate', 'SM_K_Mug', 'SM_K_SugarBowl', 'SM_K_Shaker', 'SM_K_TeaBag']),
     ('ksill', 0.90, 1.70, 0.04, 0.20, 0.88, ['SM_K_SpiceJar', 'SM_K_JarSugar', 'SM_K_Matchbox']),
     ('tvstand', 3.16, 3.54, 2.02, 2.54, 0.50, ['SM_L_Controller', 'SM_L_Charger']),
     ('ftable', 5.15, 6.45, 1.35, 2.25, 0.76, ['SM_L_BiscuitPlate', 'SM_L_SnackBowl', 'SM_L_SodaCan', 'SM_L_Magazines', 'SM_K_Newspaper']),
     ('lsill', 4.65, 5.45, 0.04, 0.20, 0.88, ['SM_V3_Glasses']),
     ('sofa', 7.58, 8.10, 0.95, 2.75, 0.46, ['SM_L_YarnBall', 'SM_V3_KnitNeedle', 'SM_L_Sock']),
-    ('toybox', 5.06, 5.54, 3.96, 4.29, 0.41, ['SM_L_ToyMouse']),
+    ('toybox', 5.78, 6.26, 3.96, 4.29, 0.41, ['SM_L_ToyMouse']),
     ('washer', 0.06, 0.54, 5.56, 6.04, 0.86, ['SM_K_Detergent', 'SM_K_Sponge']),
     ('gshelf', 8.04, 8.38, -1.36, -0.94, 1.21, ['SM_V3_PickleJar', 'SM_V3_JamJar', 'SM_K_JarJam']),
 ]
@@ -36,12 +36,16 @@ FLOOR = {
     'living': ['SM_L_ToyCar', 'SM_L_ToyTrain', 'SM_L_TrainTrack', 'SM_L_ToyArch', 'SM_L_Sock', 'SM_L_Coin', 'SM_L_SodaCan',
                'SM_V31_BoardBooks', 'SM_K_TennisBall', 'SM_V3_GiftBox', 'SM_L_PowerStrip'],
     'bedroom': ['SM_K_CarTrack', 'SM_L_ToyCar', 'SM_L_Sock', 'SM_K_TennisBall', 'SM_V3_KidDrawing', 'SM_V3_GiftBox', 'SM_L_Coin', 'SM_L_ToyTrain'],
-    'corridor': ['SM_V3_DogFoodBag', 'SM_K_PetBowl', 'SM_K_Newspaper', 'SM_K_GroceryBag', 'SM_K_Sponge'],
-    'hall': ['SM_K_CardboardBox', 'SM_V3_ColaBottle', 'SM_K_PaperTowel', 'SM_K_Dustpan'],
-    'loggia': ['SM_K_FlourSack', 'SM_V3_CerealBox', 'SM_K_CardboardBox', 'SM_K_IceCreamTub', 'SM_K_PastaBox', 'SM_K_FruitBowl',
+    'corridor': ['SM_K_Newspaper', 'SM_K_Sponge', 'SM_L_Coin'],   # (a narrow passage: nothing big)
+    'hall': ['SM_V3_ColaBottle', 'SM_K_PaperTowel', 'SM_K_Dustpan'],
+    'loggia': ['SM_V3_DogFoodBag', 'SM_K_GroceryBag', 'SM_K_FlourSack', 'SM_V3_CerealBox', 'SM_K_CardboardBox', 'SM_K_IceCreamTub', 'SM_K_PastaBox', 'SM_K_FruitBowl',
                'SM_K_CookieTin', 'SM_K_IceTray', 'SM_K_DishRack', 'SM_V3_PickleJar', 'SM_K_Shaker'],
 }
 SOLID = ('furn', 'top', 'climb', 'wall', 'shell', 'shell_in', 'glass')
+# the doorways (their middle, metres): nothing is put on the floor within KEEP of one, so a person and a squad walk through
+DOORS = [(2.5, 3.66), (3.9, 3.66), (1.2, 5.06), (2.36, 5.06), (3.73, 5.06), (4.54, 4.4), (2.4, -0.15), (6.4, -0.15), (3.65, 6.9), (0.3, 2.82)]
+KEEP = 0.9
+NARROW = ('corridor', 'hall', 'loggia')   # here the things lie along a wall, the middle stays free
 
 
 def _scale(name):
@@ -113,7 +117,8 @@ def flat_props(F, mesh_bbox):
         names = FLOOR.get(rid)
         if not names:
             continue
-        rx0, ry0, rx1, ry1 = rect[0] + 0.45, rect[1] + 0.45, rect[2] - 0.45, rect[3] - 0.45
+        m = 0.12 if rid in NARROW else 0.45
+        rx0, ry0, rx1, ry1 = rect[0] + m, rect[1] + m, rect[2] - m, rect[3] - m
         for n in names:
             try:
                 yaw = rng.choice([0, 20, 45, 90, 135, 180, 250, 300])
@@ -124,6 +129,11 @@ def flat_props(F, mesh_bbox):
             ok = False
             for _ in range(400):
                 cx, cy = rng.uniform(rx0 + w / 2, rx1 - w / 2), rng.uniform(ry0 + d / 2, ry1 - d / 2)
+                if rid in NARROW:   # against the longer walls
+                    if rect[2] - rect[0] > rect[3] - rect[1]: cy = rng.choice([ry0 + d / 2, ry1 - d / 2])
+                    else: cx = rng.choice([rx0 + w / 2, rx1 - w / 2])
+                if any((cx - dx) ** 2 + (cy - dy) ** 2 < (KEEP + max(w, d) / 2) ** 2 for dx, dy in DOORS):
+                    continue
                 a0, a1, b0_, b1_ = cx - w / 2 - 0.12, cx + w / 2 + 0.12, cy - d / 2 - 0.12, cy + d / 2 + 0.12
                 if any(a0 < sx1 and a1 > sx0 and b0_ < sy1 and b1_ > sy0 for sx0, sx1, sy0, sy1 in solids):
                     continue

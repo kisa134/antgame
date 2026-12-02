@@ -385,6 +385,8 @@ MEDIA_POOLS = {
     'cor_pic': ['cor_pic_a', 'cor_pic_b'],
     'hall_pic': ['hall_pic_a', 'hall_pic_b'],
     'wc_pic': ['wc_pic_a', 'wc_pic_b'],
+    'bath_pic': ['bath_pic_a'],                                          # (2.12) the seaside print over the washing machine
+    'kit_print': ['kit_print_a'],                                        # (2.12) the still life by the kitchen door
     'mag': ['mag_a', 'mag_b', 'mag_c'],                                  # magazines
     'book': ['book_a', 'book_b'],
     'boxlabel': ['boxlabel_a', 'boxlabel_b', 'boxlabel_c', 'boxlabel_d'],  # the loggia's boxes
@@ -475,6 +477,8 @@ def flat_media(F):
     #      machine's display (the smoked window of its control strip: Tools/blender/hero_flat.py build_washer)
     frame('hall_pic', 'hall', (2.98, 5.8), 1.62, (1, 0), 0.7, 'hall_pic')
     spot('wc_pic', 'wc', 'print', (2.86, 6.0, 1.45), W_, 0.24, 0.32, 'wc_pic')
+    spot('bath_pic', 'bath', 'print', (0.0, 5.8, 1.50), E_, 0.27, 0.36, 'bath_pic')
+    spot('kit_print', 'kitchen', 'print', (3.0, 2.45, 1.55), W_, 0.44, 0.33, 'kit_print')
     spot('bath_sticker', 'bath', 'print', (0.0, 5.92, 1.15), E_, 0.09, 0.09, 'sticker', up=(0.08, 0, 1))
     wo = hero_org('SM_Bath_Washer', (0.0, 5.8), 270)
     spot('bath_washer', 'bath', 'screen', hero_point(wo, 270, (0.10, -0.3072, 0.758)), E_, 0.096, 0.032, 'washer', glow=2.0, blink=1.0,
@@ -628,9 +632,9 @@ def variant_A():
     F.box('headboard', (8.3, 4.2, 0.55), (8.42, 5.8, 1.1), 'climb', CLIMB, climb=True, art='bed')   # padded headboard
     F.cover.append(dict(min=[6.4, 4.2, 0.0], max=[8.42, 5.8, 0.25], name='под кроватью'))
     F.box('wardrobe', (4.6, 6.3, 0.0), (5.8, 6.9, 2.2), 'furn', FURN, art='wardrobe')
-    F.box('toybox', (5.0, 3.9, 0.0), (5.6, 4.35, 0.4), 'furn', '#9a8fb0', art='toybox')
+    F.box('toybox', (5.72, 3.9, 0.0), (6.32, 4.35, 0.4), 'furn', '#9a8fb0', art='toybox')   # (2.12: it stood in the bedroom's doorway)
     for i, h in enumerate((0.13, 0.26, 0.4)):                                            # the kid's blocks, a staircase up to the toy box
-        F.box('block', (5.6, 3.95 + 0.1 * i, 0.0), (5.7, 4.05 + 0.1 * i, h), 'climb', CLIMB, climb=True, art='blocks')
+        F.box('block', (5.0, 3.95 + 0.1 * i, 0.0), (5.1, 4.05 + 0.1 * i, h), 'climb', CLIMB, climb=True, art='blocks')
     F.box('bear', (7.0, 6.3, 0.0), (7.3, 6.6, 0.3), 'climb', CLIMB, climb=True, art='bear')          # a plush bear
     F.zone('soft', (6.4, 4.2, 0.55), (8.3, 5.8, 0.7), 'мягкое: на одеяле не слышно шагов (пока только в данных)')
     F.box('skirtB', (4.6, 3.72, 0.05), (8.42, 3.74, 0.08), 'furn', '#7b6a58', art='bskirt')            # the bedroom's skirting board
@@ -749,12 +753,12 @@ def variant_A():
     Hm('dresser', 'SM_B_Dresser', (4.6, 5.255), yaw=270)
     # (KAN-41 pass 2) the kid's blocks, a staircase to the toy box; the bear on the floor by the window; the window sill on its
     # brackets; the skirting board of the south wall, 5 cm off the floor as its box was (the gap under it is the hatch «skirt»)
-    Hm('blocks', 'SM_B_Blocks', (5.65, 3.95), yaw=0, by='origin')
+    Hm('blocks', 'SM_B_Blocks', (5.05, 3.95), yaw=0, by='origin')
     Hm('bear', 'SM_B_Bear', (7.15, 6.45), yaw=180, by='mid')
     Hm('bsill', 'SM_B_WindowSill', (6.6, 6.9), yaw=180, by='origin', z=0.82)
     for k in range(4):
         F.fit('bskirt', 'SM_L_Skirting', (4.6 + 0.955 * k, 3.72, 0.05), (4.6 + 0.955 * (k + 1), 3.737, 0.166), index=k)
-    G('toybox', [602, 603, 604, 605], (8306, 520, 0), (9854, 1427, 780), (4.783, 3.886, 0.0), (4.783 + 1548 / UU, 3.886 + 907 / UU, 780 / UU), yaw=180)
+    G('toybox', [602, 603, 604, 605], (8306, 520, 0), (9854, 1427, 780), (5.5, 3.886, 0.0), (5.5 + 1548 / UU, 3.886 + 907 / UU, 780 / UU), yaw=180)
     # bath: the tub along the north wall (its screen to the south, the mixer at the west end), the washing machine at the west
     # wall, the washbasin with the mirror cabinet over it at the east wall, the towel rail under the vent grille
     Hm('tub', 'SM_Bath_Tub', (0.87, 6.9), yaw=180, parts={'SM_Bath_Mat': 'mat'})
