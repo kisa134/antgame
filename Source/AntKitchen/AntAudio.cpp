@@ -1,4 +1,5 @@
 ﻿#include "AntAudio.h"
+#include "AntLife.h"
 #include "AntTypes.h"
 #include "AntGameState.h"
 #include "AntRaid.h"
@@ -1247,7 +1248,7 @@ void UAntAudioSubsystem::TickAmbience(float Dt)
 	const float Amb = ClassVolume(AntMixClass::Ambience);
 	AAntRaid* Raid = AAntRaid::Get(W);
 	const bool bNest = Raid && Raid->Phase != AntRaidPhase::Raid;
-	const int32 Tod = LevelV3::Enabled() ? FMath::Clamp(LevelV3::TimeOfDay(), 0, 2) : 0;
+	const int32 Tod = AntLife::Tod();   // (the flat too)
 	if (Tod != RoomToneTod)
 	{
 		if (RoomTone)

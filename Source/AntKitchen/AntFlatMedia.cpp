@@ -40,6 +40,10 @@ namespace
 		return FRotationMatrix::MakeFromXY(FVector::CrossProduct(Nn, U), -U).ToQuat();
 	}
 
+	// The yard behind the windows: one big picture on each side of the house (SourceArt/Media/hf/yard_*.png).
+	TWeakObjectPtr<UMaterialInstanceDynamic> GYard[2];
+	int32 GYardTod = -1;
+
 	uint32 PoolHash(int32 Seed, const FString& Pool)
 	{
 		uint32 H = (uint32)Seed * 2654435761u + 0x7f4a7c15u;
@@ -184,6 +188,25 @@ void AAntLifeWorld::BuildFlat()
 			++Prints;
 		}
 	}
+	if (Disp)
+	{
+		const float YW = 30.f * V->M, YH = YW * 9.f / 16.f;
+		for (int32 s = 0; s < 2; ++s)
+		{
+			const FVector N = s == 0 ? FVector(0.f, 1.f, 0.f) : FVector(0.f, -1.f, 0.f);
+			const FVector At = V->W(FVector(4.2f, s == 0 ? -7.f : 13.9f, 0.2f));
+			if (UStaticMeshComponent* Q = Mesh(TEXT("SM_Life_Quad"), FTransform(MediaFacing(N, FVector::UpVector), At, FVector(YW / 100.f, YH / 100.f, 1.f)), nullptr, false))
+			{
+				UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Disp, this);
+				Q->SetMaterial(0, M);
+				Q->SetCastShadow(false);
+				Q->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				FlatMids.Add(M);
+				GYard[s] = M;
+			}
+		}
+		GYardTod = -1;
+	}
 	BuildDisplays();
 	UE_LOG(LogTemp, Display, TEXT("ANTMEDIA flat %s: %d places in the data, %d prints, %d screens, %d on a model, %d textures missing, seed %d (-AntMediaSeed=N)"),
 		*V->Id, V->Media.Num(), Prints, Screens, Hosted, Missing, Seed);
@@ -192,6 +215,19 @@ void AAntLifeWorld::BuildFlat()
 
 void AAntLifeWorld::TickFlat(float Dt, float Now)
 {
+	const int32 YT = FMath::Clamp(AntLife::Tod(), 0, 2);
+	if (YT != GYardTod)
+	{
+		GYardTod = YT;
+		static const TCHAR* Names[3] = { TEXT("yard_day"), TEXT("yard_evening"), TEXT("yard_night") };
+		static const float Bright[3] = { 1.f, 1.f, 1.f };
+		UTexture* Tx = MediaTex(Names[YT]);
+		for (int32 s = 0; s < 2 && Tx; ++s)
+		{
+			if (UMaterialInstanceDynamic* M = GYard[s].Get()) { M->SetTextureParameterValue(TEXT("Tex"), Tx); M->SetScalarParameterValue(TEXT("Bright"), Bright[YT]); }
+		}
+		UE_LOG(LogTemp, Display, TEXT("ANTMEDIA yard: time of day %d, picture %s"), YT, Tx ? Names[YT] : TEXT("MISSING"));
+	}
 	for (const FFlatScreen& S : FlatScreens)
 	{
 		UMaterialInstanceDynamic* M = S.Mid.Get();

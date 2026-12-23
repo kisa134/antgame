@@ -1,4 +1,6 @@
 ﻿#include "AntLife.h"
+#include "Engine/Engine.h"
+#include "AntGameState.h"
 #include "AntKitchenGameMode.h"
 #include "AntCharacter.h"
 #include "AntAudio.h"
@@ -74,6 +76,16 @@ int32 Tod()
 	}
 	if (Forced >= 0) { return Forced; }
 	if (LevelV3::Enabled() && LevelV3::Current()) { return FMath::Clamp(LevelV3::TimeOfDay(), 0, 2); }
+	// The flat has a seed of its own (AAntGameState::FlatSeed): until v14.30 the living world thought it was always day there.
+	if (AntLab::Get() && GEngine)
+	{
+		for (const FWorldContext& C : GEngine->GetWorldContexts())
+		{
+			const UWorld* W = C.World();
+			const AAntGameState* GS = W ? W->GetGameState<AAntGameState>() : nullptr;
+			if (GS && GS->FlatSeed >= 0) { return GS->FlatSeed % 3; }
+		}
+	}
 	return 0;
 }
 
