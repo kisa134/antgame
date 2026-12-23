@@ -346,7 +346,7 @@ bool GFlatFixed = false;   // -AntLabFinish=N or "lab finish N": no shuffle by t
 				static UMaterialInterface* Clear = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FoodV2/M_FoodV2_Glass.M_FoodV2_Glass"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 				const FAntLabVariant* LV = AntLab::Get();
 				const float Ym = LV ? (float)((C->Bounds.Origin.Y - LV->Origin.Y) / LV->M) : 100.f;
-				if (Clear && (Ym < 0.35f || Ym > 6.6f)) { C->SetMaterial(0, Clear); C->SetCastShadow(false); return; }
+				if (C->ComponentHasTag(TEXT("LabClear")) || (Clear && (Ym < 0.35f || Ym > 6.6f))) { if (Clear) { C->SetMaterial(0, Clear); } C->SetCastShadow(false); return; }
 			}
 			if (const FRef* R = RefFor(D, L.Room, L.Cls))
 			{
