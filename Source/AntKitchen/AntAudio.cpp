@@ -46,7 +46,7 @@ static TAutoConsoleVariable<float> CVarMusic(TEXT("ant.Audio.Music"), 0.8f, TEXT
 static TAutoConsoleVariable<float> CVarSfx(TEXT("ant.Audio.Sfx"), 1.f, TEXT("Sound effects volume 0..1"));
 static TAutoConsoleVariable<float> CVarVoice(TEXT("ant.Audio.Voice"), 1.f, TEXT("Voices (residents, shouts) volume 0..1"));
 static TAutoConsoleVariable<float> CVarUi(TEXT("ant.Audio.Ui"), 0.9f, TEXT("Interface sounds volume 0..1"));
-static TAutoConsoleVariable<float> CVarAmb(TEXT("ant.Audio.Ambience"), 0.9f, TEXT("Room tone and household sounds volume 0..1"));
+static TAutoConsoleVariable<float> CVarAmb(TEXT("ant.Audio.Ambience"), 0.6f, TEXT("Room tone and household sounds volume 0..1"));
 static TAutoConsoleVariable<int32> CVarMute(TEXT("ant.Audio.MusicMute"), 0, TEXT("1: music off (the M key toggles it)"));
 static TAutoConsoleVariable<int32> CVarLog(TEXT("ant.Audio.Log"), 0, TEXT("1: log every sound played (ANTSFX) and the music state (ANTMUSIC)"));
 static TAutoConsoleVariable<float> CVarForce(TEXT("ant.Audio.ForceIntensity"), -1.f, TEXT("Dev: >= 0 pins the music intensity (0 calm .. 1 chaos)"));
@@ -504,6 +504,11 @@ static IConsoleVariable* VolumeVar(uint8 MixClass)
 float GetVolume(uint8 MixClass)
 {
 	return FMath::Clamp(VolumeVar(MixClass)->GetFloat(), 0.f, 1.f);
+}
+
+float MixVolume(uint8 MixClass)
+{
+	return ClassVolume(MixClass);
 }
 
 void SetVolume(uint8 MixClass, float Value)
@@ -1268,7 +1273,7 @@ void UAntAudioSubsystem::TickAmbience(float Dt)
 	}
 	if (ClockTick)
 	{
-		ClockTick->SetVolumeMultiplier(FMath::Max(0.0001f, Table[(int32)EAntSfx::AmbClock].Vol * Amb * (Tod == 0 ? 0.35f : 1.f) * (bNest ? 0.3f : 1.f)));
+		ClockTick->SetVolumeMultiplier(FMath::Max(0.0001f, Table[(int32)EAntSfx::AmbClock].Vol * Amb * 0.4f * (Tod == 0 ? 0.35f : 1.f) * (bNest ? 0.3f : 1.f)));
 	}
 	if (TapDrip)
 	{

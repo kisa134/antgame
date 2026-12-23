@@ -1,4 +1,5 @@
 ﻿#include "HumanBody.h"
+#include "AntAudio.h"
 #include "AntWeapon.h"
 #include "HumanCharacter.h"
 #include "AntCharacter.h"
@@ -2006,7 +2007,7 @@ void AHumanCharacter::BodyEffects(float DeltaSeconds)
 	{
 		if (USoundBase* Hiss = AntSfx::Get(AntSfx::Spray))
 		{
-			SprayAudio = UGameplayStatics::SpawnSoundAttached(Hiss, Segs[HumanSeg::HandR], NAME_None, FVector::ZeroVector, EAttachLocation::KeepRelativeOffset, false, 1.2f);
+			SprayAudio = UGameplayStatics::SpawnSoundAttached(Hiss, Segs[HumanSeg::HandR], NAME_None, FVector::ZeroVector, EAttachLocation::KeepRelativeOffset, false, 1.2f * AntAudio::MixVolume(AntMixClass::Sfx));
 		}
 	}
 	if (SprayAudio)

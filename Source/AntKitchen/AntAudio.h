@@ -75,6 +75,8 @@ namespace AntAudio
 	/** Settings (the admin panel's Экран tab, a future options screen): AntMixClass, or AntMixClass::Num for the master. Saved. */
 	ANTKITCHEN_API float GetVolume(uint8 MixClass);
 	ANTKITCHEN_API void SetVolume(uint8 MixClass, float Value);
+	/** Master x class, 0..1: what a sound played outside this module multiplies its volume by. */
+	ANTKITCHEN_API float MixVolume(uint8 MixClass);
 	ANTKITCHEN_API bool MusicMuted();
 	ANTKITCHEN_API void SetMusicMuted(bool bMuted);
 

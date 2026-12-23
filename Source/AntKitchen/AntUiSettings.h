@@ -6,7 +6,7 @@ class APlayerController;
 
 /** Volume channels the settings screen sets. The audio code (AntAudio) reads them from the console variables AntAudio.Master,
  *  AntAudio.Music, AntAudio.Sfx, AntAudio.Voice, AntAudio.Ui (0..1). */
-namespace AntVol { enum EId : uint8 { Master, Music, Sfx, Voice, Ui, Count }; }
+namespace AntVol { enum EId : uint8 { Master, Music, Sfx, Voice, Ui, Amb, Count }; }
 
 /**
  * Everything the settings screen keeps that UGameUserSettings does not: language, subtitles, HUD scale, colour-blind colours,
@@ -20,7 +20,7 @@ struct ANTKITCHEN_API FAntUiSettings
 	bool bColorblind = false;
 	float MouseSens = 1.f;       // x the default mouse sensitivity, 0.2 .. 3
 	bool bInvertY = false;
-	float Vol[AntVol::Count] = { 1.f, 0.8f, 1.f, 1.f, 0.8f };
+	float Vol[AntVol::Count] = { 1.f, 0.8f, 1.f, 1.f, 0.8f, 0.6f };
 	bool bDust = true;
 	bool bMotionBlur = false;
 	/** 0 off, 1 FXAA, 2 TAA, 3 TSR, 4 DLSS (only when the DLSS plugin is in). */

@@ -827,8 +827,8 @@ void AAntLifeTV::ClientTick(float Dt)
 		Sound->bOverrideAttenuation = true;
 		Sound->AttenuationOverrides.bAttenuate = true;
 		Sound->AttenuationOverrides.bSpatialize = true;
-		Sound->AttenuationOverrides.FalloffDistance = 14000.f;
-		Sound->AttenuationOverrides.AttenuationShapeExtents = FVector(1500.f, 0.f, 0.f);
+		Sound->AttenuationOverrides.FalloffDistance = 6000.f;
+		Sound->AttenuationOverrides.AttenuationShapeExtents = FVector(500.f, 0.f, 0.f);
 		if (USoundClass* Amb = LoadObject<USoundClass>(nullptr, TEXT("/Game/Audio/Mix/SC_Ambience.SC_Ambience"), nullptr, LOAD_NoWarn | LOAD_Quiet)) { Sound->SoundClass = Amb; }
 		Sound->RegisterComponent();
 		Sound->Activate(true);
@@ -898,7 +898,7 @@ void AAntLifeTV::ClientTick(float Dt)
 		StaticFlash = 0.35f;
 		if (USoundBase* Click = LoadObject<USoundBase>(nullptr, TEXT("/Game/Life/Audio/A_Life_Click.A_Life_Click"), nullptr, LOAD_NoWarn | LOAD_Quiet))
 		{
-			UGameplayStatics::PlaySoundAtLocation(this, Click, ButtonAt(LastButton), 0.8f);
+			UGameplayStatics::PlaySoundAtLocation(this, Click, ButtonAt(LastButton), 0.8f * AntAudio::MixVolume(AntMixClass::Sfx));
 		}
 	}
 	static uint8 SeenCh = 255;
@@ -934,6 +934,6 @@ void AAntLifeTV::ClientTick(float Dt)
 	}
 	if (Sound)
 	{
-		Sound->SetVolumeMultiplier(FMath::Max(0.0001f, PowerK * Volume / 10.f * 1.8f));
+		Sound->SetVolumeMultiplier(FMath::Max(0.0001f, PowerK * Volume / 10.f * 1.2f * AntAudio::MixVolume(AntMixClass::Ambience)));
 	}
 }

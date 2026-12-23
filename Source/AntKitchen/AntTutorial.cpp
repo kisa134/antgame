@@ -2318,7 +2318,7 @@ namespace AntTut
 		Wave->AddToRoot();
 		Keep.Add(Wave);
 		while (Keep.Num() > 4) { Keep[0]->RemoveFromRoot(); Keep.RemoveAt(0); }
-		UGameplayStatics::PlaySound2D(W, Wave, Voice == 2 ? 0.55f : 0.7f);
+		UGameplayStatics::PlaySound2D(W, Wave, (Voice == 2 ? 0.55f : 0.7f) * AntAudio::MixVolume(AntMixClass::Voice));
 		AntAudio::Duck(W, Wave->Duration);
 	}
 }

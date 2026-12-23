@@ -217,8 +217,8 @@ static USoundAttenuation* LifeAtt(float Radius)
 	USoundAttenuation* A = NewObject<USoundAttenuation>(GetTransientPackage());
 	A->Attenuation.bAttenuate = true;
 	A->Attenuation.bSpatialize = true;
-	A->Attenuation.FalloffDistance = Radius;
-	A->Attenuation.AttenuationShapeExtents = FVector(Radius * 0.08f, 0.f, 0.f);
+	A->Attenuation.FalloffDistance = Radius * 0.5f;
+	A->Attenuation.AttenuationShapeExtents = FVector(Radius * 0.04f, 0.f, 0.f);
 	A->AddToRoot();
 	return Cache.Add((int32)Radius, A);
 }
@@ -230,6 +230,31 @@ USoundBase* AAntLifeWorld::Sfx(const TCHAR* Name) const
 	USoundBase* S = LoadObject<USoundBase>(nullptr, *FString::Printf(TEXT("/Game/Life/Audio/%s.%s"), Name, Name), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	if (S) { S->AddToRoot(); }
 	return Cache.Add(Name, S);
+}
+
+// The household loops (radio, kettle, washer, flies, rain): under the Ambience slider, and only the three nearest are heard,
+// so the flat never turns into a wall of noise (playtest 23.12: "they fill the whole space and cannot be turned down").
+static TMap<TWeakObjectPtr<UAudioComponent>, float> GLifeLoops;
+static void LifeMix(UWorld* W)
+{
+	APlayerController* PC = W ? W->GetFirstPlayerController() : nullptr;
+	if (!PC || !PC->PlayerCameraManager) { return; }
+	const FVector Ear = PC->PlayerCameraManager->GetCameraLocation();
+	const float Amb = AntAudio::MixVolume(AntMixClass::Ambience);
+	TArray<TPair<double, UAudioComponent*>> Near;
+	for (auto It = GLifeLoops.CreateIterator(); It; ++It)
+	{
+		UAudioComponent* A = It.Key().Get();
+		if (!A) { It.RemoveCurrent(); continue; }
+		if (A->GetWorld() != W || !A->IsPlaying()) { continue; }
+		Near.Emplace(FVector::DistSquared(Ear, A->GetComponentLocation()), A);
+	}
+	Near.Sort([](const TPair<double, UAudioComponent*>& L, const TPair<double, UAudioComponent*>& R) { return L.Key < R.Key; });
+	for (int32 i = 0; i < Near.Num(); ++i)
+	{
+		const float Base = GLifeLoops.FindRef(TWeakObjectPtr<UAudioComponent>(Near[i].Value));
+		Near[i].Value->SetVolumeMultiplier(FMath::Max(0.0001f, i < 3 ? Base * Amb * 0.6f : 0.f));
+	}
 }
 
 UAudioComponent* AAntLifeWorld::Loop(const TCHAR* Name, const FVector& At, float Volume, float Radius)
@@ -244,9 +269,10 @@ UAudioComponent* AAntLifeWorld::Loop(const TCHAR* Name, const FVector& At, float
 	A->bOverrideAttenuation = true;
 	A->AttenuationOverrides.bAttenuate = true;
 	A->AttenuationOverrides.bSpatialize = true;
-	A->AttenuationOverrides.FalloffDistance = Radius;
-	A->AttenuationOverrides.AttenuationShapeExtents = FVector(Radius * 0.08f, 0.f, 0.f);
-	A->SetVolumeMultiplier(Volume);
+	A->AttenuationOverrides.FalloffDistance = Radius * 0.45f;
+	A->AttenuationOverrides.AttenuationShapeExtents = FVector(Radius * 0.04f, 0.f, 0.f);
+	A->SetVolumeMultiplier(0.0001f);
+	GLifeLoops.Add(A, Volume);
 	A->RegisterComponent();
 	A->SetWorldLocation(At);
 	AddInstanceComponent(A);
@@ -1103,6 +1129,7 @@ void AAntLifeWorld::DrawSegments(UTextureRenderTarget2D* RT, const FString& Text
 
 void AAntLifeWorld::Tick(float Dt)
 {
+	LifeMix(GetWorld());
 	Super::Tick(Dt);
 	if (!AntLife::Enabled()) { return; }
 	UWorld* W = GetWorld();
@@ -1259,13 +1286,13 @@ void AAntLifeWorld::TickOutside(float Dt, float Now, float)
 			if (PigeonPhase < 0.f)
 			{
 				UE_LOG(LogTemp, Display, TEXT("ANTLIFE pigeon arrives on %s at server time %.1f"), W->GetNetMode() == NM_Client ? TEXT("client") : TEXT("server"), Now);
-				if (USoundBase* S = Sfx(TEXT("A_Life_Flap"))) { UGameplayStatics::PlaySoundAtLocation(this, S, P, FRotator::ZeroRotator, 0.6f, 1.f, 0.f, LifeAtt(4500.f)); }
+				if (USoundBase* S = Sfx(TEXT("A_Life_Flap"))) { UGameplayStatics::PlaySoundAtLocation(this, S, P, FRotator::ZeroRotator, 0.6f * AntAudio::MixVolume(AntMixClass::Ambience), 1.f, 0.f, LifeAtt(4500.f)); }
 				bPigeonWarned = false;
 			}
 			if (Fly <= 0.f && !bPigeonWarned)
 			{
 				bPigeonWarned = true;
-				if (USoundBase* S = Sfx(TEXT("A_Life_Pigeon"))) { UGameplayStatics::PlaySoundAtLocation(this, S, P, FRotator::ZeroRotator, 0.5f, 1.f, 0.f, LifeAtt(6000.f)); }
+				if (USoundBase* S = Sfx(TEXT("A_Life_Pigeon"))) { UGameplayStatics::PlaySoundAtLocation(this, S, P, FRotator::ZeroRotator, 0.5f * AntAudio::MixVolume(AntMixClass::Ambience), 1.f, 0.f, LifeAtt(6000.f)); }
 				if (APlayerController* PC = W->GetFirstPlayerController())
 				{
 					AAntCharacter* Me = Cast<AAntCharacter>(PC->GetPawn());
@@ -1391,7 +1418,7 @@ void AAntLifeWorld::TickRoom(float Dt, float Now)
 		{
 			DripClock = 2.4f;
 			AntFx::Droplets(this, FaucetTip, 1, 4.f);
-			if (USoundBase* S = Sfx(TEXT("A_Life_Drip"))) { UGameplayStatics::PlaySoundAtLocation(this, S, FaucetTip - FVector(0.f, 0.f, 500.f), FRotator::ZeroRotator, 0.35f, FMath::FRandRange(0.9f, 1.1f), 0.f, LifeAtt(3500.f)); }
+			if (USoundBase* S = Sfx(TEXT("A_Life_Drip"))) { UGameplayStatics::PlaySoundAtLocation(this, S, FaucetTip - FVector(0.f, 0.f, 500.f), FRotator::ZeroRotator, 0.35f * AntAudio::MixVolume(AntMixClass::Ambience), FMath::FRandRange(0.9f, 1.1f), 0.f, LifeAtt(3500.f)); }
 		}
 	}
 	// the clock: the flat's time (a game minute per second of the raid), the second hand ticks
@@ -1423,7 +1450,7 @@ void AAntLifeWorld::TickRoom(float Dt, float Now)
 		if (UStaticMeshComponent* R = Z.WingR.Get()) { R->SetRelativeRotation(FRotator(0.f, 0.f, -Flap)); }
 		if (Z.bMoth && FMath::Frac(A * 0.21f) < Dt * Z.Speed * 0.21f)
 		{
-			if (USoundBase* S = Sfx(TEXT("A_Life_MothTap"))) { UGameplayStatics::PlaySoundAtLocation(this, S, P, FRotator::ZeroRotator, 0.5f, 1.f, 0.f, LifeAtt(2500.f)); }
+			if (USoundBase* S = Sfx(TEXT("A_Life_MothTap"))) { UGameplayStatics::PlaySoundAtLocation(this, S, P, FRotator::ZeroRotator, 0.5f * AntAudio::MixVolume(AntMixClass::Ambience), 1.f, 0.f, LifeAtt(2500.f)); }
 		}
 	}
 	if (FlyLoop && !FlyLoop->IsPlaying()) { FlyLoop->Play(); }
@@ -1463,7 +1490,7 @@ void AAntLifeWorld::TickRoom(float Dt, float Now)
 			if (PhoneBuzzAt < 0.f || Now - PhoneBuzzAt > 5.f)
 			{
 				PhoneBuzzAt = Now;
-				if (USoundBase* S = Sfx(TEXT("A_Life_PhoneBuzz"))) { UGameplayStatics::PlaySoundAtLocation(this, S, Ph->GetComponentLocation(), FRotator::ZeroRotator, 0.45f, 1.f, 0.f, LifeAtt(3500.f)); }
+				if (USoundBase* S = Sfx(TEXT("A_Life_PhoneBuzz"))) { UGameplayStatics::PlaySoundAtLocation(this, S, Ph->GetComponentLocation(), FRotator::ZeroRotator, 0.45f * AntAudio::MixVolume(AntMixClass::Ambience), 1.f, 0.f, LifeAtt(3500.f)); }
 			}
 			FVector Off = Ph->GetComponentLocation() - PhoneHome.GetLocation();
 			Off += FVector(FMath::FRandRange(-0.6f, 1.f), FMath::FRandRange(-0.6f, 1.f), 0.f) * Dt * 30.f;

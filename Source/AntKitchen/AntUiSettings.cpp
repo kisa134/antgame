@@ -11,7 +11,7 @@
 namespace
 {
 	const TCHAR* Section = TEXT("AntUi");
-	const TCHAR* VolKey[AntVol::Count] = { TEXT("VolMaster"), TEXT("VolMusic"), TEXT("VolSfx"), TEXT("VolVoice"), TEXT("VolUi") };
+	const TCHAR* VolKey[AntVol::Count] = { TEXT("VolMaster"), TEXT("VolMusic"), TEXT("VolSfx"), TEXT("VolVoice"), TEXT("VolUi"), TEXT("VolAmb") };
 
 	// The audio channels are the sound module's own console variables (AntAudio.cpp: ant.Audio.Master / Music / Sfx / Voice / Ui).
 	/** The dust in the air (AAntMess::TickDust follows it): 1 on, 0 off. */
@@ -23,6 +23,14 @@ namespace
 		if (IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(Name))
 		{
 			Var->Set(V, ECVF_SetByGameSetting);
+		}
+	}
+	// volumes: the admin panel and the live sliders set them "by console", a lower priority would be ignored after that
+	void SetVol(const TCHAR* Name, float V)
+	{
+		if (IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(Name))
+		{
+			Var->Set(V, ECVF_SetByConsole);
 		}
 	}
 	void SetCVarInt(const TCHAR* Name, int32 V)
@@ -113,11 +121,12 @@ bool FAntUiSettings::operator==(const FAntUiSettings& O) const
 
 void FAntUiSettings::Apply(APlayerController* PC) const
 {
-	SetCVar(TEXT("ant.Audio.Master"), Vol[AntVol::Master]);
-	SetCVar(TEXT("ant.Audio.Music"), Vol[AntVol::Music]);
-	SetCVar(TEXT("ant.Audio.Sfx"), Vol[AntVol::Sfx]);
-	SetCVar(TEXT("ant.Audio.Voice"), Vol[AntVol::Voice]);
-	SetCVar(TEXT("ant.Audio.Ui"), Vol[AntVol::Ui]);
+	SetVol(TEXT("ant.Audio.Master"), Vol[AntVol::Master]);
+	SetVol(TEXT("ant.Audio.Music"), Vol[AntVol::Music]);
+	SetVol(TEXT("ant.Audio.Sfx"), Vol[AntVol::Sfx]);
+	SetVol(TEXT("ant.Audio.Voice"), Vol[AntVol::Voice]);
+	SetVol(TEXT("ant.Audio.Ui"), Vol[AntVol::Ui]);
+	SetVol(TEXT("ant.Audio.Ambience"), Vol[AntVol::Amb]);
 	SetCVarInt(TEXT("AntUi.Dust"), bDust ? 1 : 0);
 	SetCVarInt(TEXT("AntUi.Subtitles"), bSubtitles ? 1 : 0);
 	SetCVarInt(TEXT("r.MotionBlurQuality"), bMotionBlur ? 4 : 0);

@@ -845,7 +845,7 @@ void AKitchenFaucet::Tick(float DeltaSeconds)
 			if (USoundBase* S = AntSfx::Get(AntSfx::Faucet))
 			{
 				FlowAudio = UGameplayStatics::SpawnSoundAtLocation(this, S, GetActorTransform().TransformPosition(Spout()),
-					FRotator::ZeroRotator, 0.8f, 1.f, 0.f, AntSfx::Attenuation(), nullptr, true);
+					FRotator::ZeroRotator, 0.8f * AntAudio::MixVolume(AntMixClass::Sfx), 1.f, 0.f, AntSfx::Attenuation(), nullptr, true);
 			}
 		}
 		else if (!bOn && FlowAudio)

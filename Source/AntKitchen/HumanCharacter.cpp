@@ -1,4 +1,5 @@
 ﻿#include "HumanCharacter.h"
+#include "AntAudio.h"
 #include "AntWeapon.h"
 #include "AntFluidWorld.h"
 #include "AntVersus.h"
@@ -1442,7 +1443,7 @@ void AHumanCharacter::UpdateVisuals(float DeltaSeconds)
 	{
 		if (USoundBase* Hiss = AntSfx::Get(AntSfx::Spray))
 		{
-			SprayAudio = UGameplayStatics::SpawnSoundAttached(Hiss, VisualRoot, NAME_None, FVector(1000.f, 470.f, 700.f), EAttachLocation::KeepRelativeOffset, false, 1.2f);
+			SprayAudio = UGameplayStatics::SpawnSoundAttached(Hiss, VisualRoot, NAME_None, FVector(1000.f, 470.f, 700.f), EAttachLocation::KeepRelativeOffset, false, 1.2f * AntAudio::MixVolume(AntMixClass::Sfx));
 		}
 	}
 	if (SprayAudio)

@@ -1,4 +1,5 @@
 ﻿#include "CreatureCharacters.h"
+#include "AntAudio.h"
 #include "AntMovementComponent.h"
 #include "KitchenLoot.h"
 #include "KitchenBuilder.h"
@@ -95,7 +96,7 @@ void AFlyCharacter::BeginPlay()
 	{
 		if (USoundBase* Buzz = AntSfx::Get(AntSfx::Buzz))
 		{
-			BuzzAudio = UGameplayStatics::SpawnSoundAttached(Buzz, RootComponent, NAME_None, FVector::ZeroVector, EAttachLocation::KeepRelativeOffset, false, 0.f, 1.f, 0.f, nullptr, nullptr, false);
+			BuzzAudio = UGameplayStatics::SpawnSoundAttached(Buzz, RootComponent, NAME_None, FVector::ZeroVector, EAttachLocation::KeepRelativeOffset, false, 0.f, 1.f, 0.f, AntAudio::AttenuationFor((uint8)EAntSfx::Buzz), nullptr, false);
 			if (BuzzAudio) { BuzzAudio->Stop(); }
 		}
 	}
@@ -269,7 +270,7 @@ void AFlyCharacter::Tick(float DeltaSeconds)
 		if (!bOn && BuzzAudio->IsPlaying()) { BuzzAudio->FadeOut(0.35f, 0.f); }
 		if (bOn)
 		{
-			BuzzAudio->SetVolumeMultiplier(0.55f * BuzzLevel);
+			BuzzAudio->SetVolumeMultiplier(FMath::Max(0.0001f, 0.4f * BuzzLevel * AntAudio::MixVolume(AntMixClass::Sfx)));
 			BuzzAudio->SetPitchMultiplier(0.95f + FMath::Min(Speed / (900.f * SpeedK), 1.f) * 0.2f + (bBoost ? 0.25f : 0.f));
 		}
 	}

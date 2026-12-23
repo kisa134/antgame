@@ -1,4 +1,5 @@
 ﻿#include "AntUiMenu.h"
+#include "AntAudio.h"
 #include "AntPlaytest.h"
 #include "AntUiStyle.h"
 #include "AntUiSound.h"
@@ -1233,6 +1234,7 @@ void SAntUiMenu::SettingsApply()
 void SAntUiMenu::SettingsRevert()
 {
 	EditUi = SavedUi;
+	EditUi.Apply(PC.Get());   // the live volumes go back too
 	EditGfx = SavedGfx;
 }
 
@@ -1278,10 +1280,11 @@ void SAntUiMenu::PaintSettings(FUiDraw& D) const
 	}
 	else if (SettingsTab == 1)
 	{
-		static const TCHAR* VolKeys[AntVol::Count] = { TEXT("v.master"), TEXT("v.music"), TEXT("v.sfx"), TEXT("v.voice"), TEXT("v.ui") };
+		static const TCHAR* VolKeys[AntVol::Count] = { TEXT("v.master"), TEXT("v.music"), TEXT("v.sfx"), TEXT("v.voice"), TEXT("v.ui"), TEXT("v.amb") };
+		static const uint8 VolMix[AntVol::Count] = { AntMixClass::Num, AntMixClass::Music, AntMixClass::Sfx, AntMixClass::Voice, AntMixClass::Ui, AntMixClass::Ambience };
 		for (int32 i = 0; i < AntVol::Count; ++i)
 		{
-			SliderRow(DC, VolKeys[i], L(VolKeys[i]), U.Vol[i], FString::Printf(TEXT("%d%%"), FMath::RoundToInt(U.Vol[i] * 100.f)), Y, [&U, i](float F) { U.Vol[i] = FMath::RoundToFloat(F * 20.f) / 20.f; });
+			SliderRow(DC, VolKeys[i], L(VolKeys[i]), U.Vol[i], FString::Printf(TEXT("%d%%"), FMath::RoundToInt(U.Vol[i] * 100.f)), Y, [&U, i](float F) { U.Vol[i] = FMath::RoundToFloat(F * 20.f) / 20.f; AntAudio::SetVolume(VolMix[i], U.Vol[i]); });   // heard at once
 			Y += Step;
 		}
 		DC.Wrap(L(TEXT("s.audio.note")), 300.f, Y + 20.f, 1320.f, EFont::Body, 19.f, C::Muted, 3);

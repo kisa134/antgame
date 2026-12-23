@@ -1,4 +1,5 @@
 ﻿#include "AntArmy.h"
+#include "AntAudio.h"
 #include "AntCarry.h"
 #include "AntCharacter.h"
 #include "HumanCharacter.h"
@@ -325,7 +326,7 @@ void AAntArmy::Tick(float Dt)
 		if (USoundBase* S = AntSfx::Get(AntSfx::ArmyMarch))
 		{
 			March = UGameplayStatics::SpawnSoundAttached(S, RootComponent, NAME_None, FVector::ZeroVector, EAttachLocation::KeepRelativeOffset,
-				true, 0.5f, 1.f, 0.f, AntSfx::Attenuation(), nullptr, true);
+				true, 0.5f * AntAudio::MixVolume(AntMixClass::Sfx), 1.f, 0.f, AntSfx::Attenuation(), nullptr, true);
 		}
 	}
 	if (March)
