@@ -549,17 +549,30 @@ bool AAntArmy::SquadTick(float Dt, FVector& OutGoal)
 	if (Lead.Num() == 0 || FVector::DistSquared(Lead.Last(), CP) > FMath::Square(22.f))
 	{
 		Lead.Add(CP);
-		if (Lead.Num() > 600) { Lead.Reset(); bCatchUp = true; }
+		if (Lead.Num() > 4000) { Lead.RemoveAt(0, Lead.Num() - 4000); }   // (v14.32: was "600: forget the path and find a way", there they were lost)
 	}
 	auto FollowCrumbs = [&](float SpeedMul)
 	{
 		if (bCatchUp)
 		{
+			if (CatchUpSince < 0.f) { CatchUpSince = Now; }
+			const float Far = (float)FVector::Dist(GetActorLocation(), CP);
+			// (v14.32) never lost: after 5 s of looking for a way, or further than a room away, it turns up at the commander's heels
+			if (Now - CatchUpSince > 5.f || Far > 6000.f)
+			{
+				const FVector At = CP - Cmd->GetActorForwardVector() * 60.f;
+				SetActorLocation(At);
+				PushTrail(At);
+				bCatchUp = false; CatchUpSince = -1.f; Lead.Reset();
+				UE_LOG(LogTemp, Display, TEXT("ANTSQUAD pulled up to its commander from %.0f uu"), Far);
+				return;
+			}
 			ServerMove(GroundAt(CP), Dt, 1.5f * SpeedMul);
-			if (FVector::Dist(GetActorLocation(), CP) < 220.f) { bCatchUp = false; Lead.Reset(); }
+			if (FVector::Dist(GetActorLocation(), CP) < 220.f) { bCatchUp = false; CatchUpSince = -1.f; Lead.Reset(); }
 			return;
 		}
-		const float Speed = (Lead.Num() > 9 ? 640.f : Lead.Num() > 4 ? 480.f : 300.f) * SpeedMul;
+		CatchUpSince = -1.f;
+		const float Speed = (Lead.Num() > 60 ? 1500.f : Lead.Num() > 25 ? 950.f : Lead.Num() > 9 ? 640.f : Lead.Num() > 4 ? 480.f : 300.f) * SpeedMul;   // (v14.32: the further behind, the faster)
 		float Budget = Speed * Dt;
 		FVector P = Me;
 		while (Budget > 0.f && Lead.Num() > 2)

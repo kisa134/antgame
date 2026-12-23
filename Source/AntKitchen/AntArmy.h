@@ -93,6 +93,7 @@ public:
 	TArray<FVector> Lead;         // where the commander walked: the squad walks the same way
 	FVector LastCmdAt = FVector::ZeroVector;
 	bool bCatchUp = false;
+	float CatchUpSince = -1.f;   // (v14.32) when it began looking for a way to its commander
 	TArray<FVector> Way;          // the way home with a load (route graph)
 	int32 WayAt = 0;
 	float WaitFor = 0.f;
