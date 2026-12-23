@@ -37,7 +37,7 @@ namespace
 		const FVector Nn = N.GetSafeNormal();
 		FVector U = (Up - Nn * FVector::DotProduct(Up, Nn)).GetSafeNormal();
 		if (U.IsNearlyZero()) { U = FMath::Abs(Nn.Z) > 0.9f ? FVector(0.f, 1.f, 0.f) : FVector::UpVector; }
-		return FRotationMatrix::MakeFromXY(FVector::CrossProduct(Nn, U), -U).ToQuat();
+		return FRotationMatrix::MakeFromXY(-FVector::CrossProduct(Nn, U), U).ToQuat();   // (24.12: they hung upside down; turned half a turn in their plane)
 	}
 
 	// The yard behind the windows: one big picture on each side of the house (SourceArt/Media/hf/yard_*.png).
@@ -190,11 +190,11 @@ void AAntLifeWorld::BuildFlat()
 	}
 	if (Disp)
 	{
-		const float YW = 30.f * V->M, YH = YW * 9.f / 16.f;
+		const float YW = 38.f * V->M, YH = YW * 9.f / 16.f;   // 25 m away, a 75 degree view
 		for (int32 s = 0; s < 2; ++s)
 		{
 			const FVector N = s == 0 ? FVector(0.f, 1.f, 0.f) : FVector(0.f, -1.f, 0.f);
-			const FVector At = V->W(FVector(4.2f, s == 0 ? -7.f : 13.9f, 0.2f));
+			const FVector At = V->W(FVector(4.2f, s == 0 ? -26.4f : 31.9f, -0.2f));
 			if (UStaticMeshComponent* Q = Mesh(TEXT("SM_Life_Quad"), FTransform(MediaFacing(N, FVector::UpVector), At, FVector(YW / 100.f, YH / 100.f, 1.f)), nullptr, false))
 			{
 				UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Disp, this);
