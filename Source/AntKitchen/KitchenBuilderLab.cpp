@@ -64,7 +64,7 @@ void AKitchenBuilder::BuildLab()
 			// (v14.30) the panes of the outer walls are clear: the yard is seen through them
 			const float Ym = (float)((B.C.Y - V->Origin.Y) / V->M);
 			static UMaterialInterface* Clear = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FoodV2/M_FoodV2_Glass.M_FoodV2_Glass"), nullptr, LOAD_NoWarn | LOAD_Quiet);
-			if (Clear && (Ym < 0.35f || Ym > 6.6f)) { C->SetMaterial(0, Clear); C->SetCastShadow(false); C->ComponentTags.Add(TEXT("LabClear")); }
+			if (Ym < 0.35f || Ym > 6.6f) { C->SetVisibility(false); C->SetCastShadow(false); C->ComponentTags.Add(TEXT("LabClear")); }
 			UE_LOG(LogTemp, Display, TEXT("ANTGLASS %s y %.2f m clear %d"), *B.Art, Ym, C->ComponentHasTag(TEXT("LabClear")) ? 1 : 0);
 		}
 		else if (B.Kind == TEXT("furn") || B.Kind == TEXT("top") || B.Kind == TEXT("door")) { C->ComponentTags.Add(TEXT("AntMat_wood")); }
