@@ -1292,7 +1292,7 @@ void AAntCharacter::ApplyEnvironment(const FAntEnv& Env, float Dt)
 	}
 	else if (Temperature < -4.f)
 	{
-		Dps += 3.f + (-4.f - Temperature) * 0.3f;
+		Dps += 1.5f + (-4.f - Temperature) * 0.3f;
 		Cause = TEXT("Ты замерзаешь! Беги к теплу");
 	}
 
@@ -1408,7 +1408,9 @@ void AAntCharacter::Tick(float DeltaSeconds)
 
 			if (GetActorLocation().Z < -800.f)
 			{
-				Die(nullptr, nullptr);
+				// Fell through the world (playtest 23.12: red clan bots, nine times by their hill): never the ant's fault, it goes home.
+				UE_LOG(LogTemp, Warning, TEXT("ANTFELL: %s fell through the world at %s, sent home"), *GetDisplayName(), *GetActorLocation().ToCompactString());
+				ApplyTeleport(AKitchenBuilder::NestLocation(Team) + (Team == 0 ? FVector(300.f, 0.f, 60.f) : FVector(800.f, 0.f, 400.f)));
 			}
 			TickTrail();
 			if (HoldingAnt && (!IsValid(HoldingAnt) || HoldingAnt->bDead || HoldingAnt->HeldBy != this))

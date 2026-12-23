@@ -726,11 +726,13 @@ void AKitchenDoor::AffectAnt(AAntCharacter* Ant, FAntEnv& Env) const
 	{
 		if (FBox(FVector(2780.f, 3100.f, 200.f), FVector(4620.f, 4670.f, 2500.f)).IsInside(P))
 		{
-			Env.Temp(-7.f, bOpen ? 3.5f : 6.f);
+			// Playtest 23.12: the raid's cake lies in here and the whole team froze to death in 30 s. Door open: chilly, slows you, never kills.
+			// Door shut: about 13 s before it starts to hurt, then slowly.
+			if (bOpen) { Env.Temp(3.f, 3.5f); } else { Env.Temp(-7.f, 2.f); }
 		}
 		else if (FBox(FVector(2780.f, 3100.f, 2560.f), FVector(4620.f, 4670.f, 3620.f)).IsInside(P))
 		{
-			Env.Temp(-20.f, 9.f);
+			Env.Temp(-20.f, 4.f);
 		}
 	}
 	else if (Kind == EKitchenDoorKind::Oven)
