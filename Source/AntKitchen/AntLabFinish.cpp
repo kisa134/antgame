@@ -352,6 +352,12 @@ bool GFlatFixed = false;   // -AntLabFinish=N or "lab finish N": no shuffle by t
 			const TArray<FStaticMaterial>& Slots = Mesh->GetStaticMaterials();
 			for (int32 i = 0; i < Slots.Num(); ++i)
 			{
+				// The panes of the windows and the balcony doors are clear (v14.30): until then they were painted enamel and the yard was never seen.
+				if (Slots[i].MaterialSlotName.ToString().StartsWith(TEXT("FinGlass")) && (Mesh->GetName().Contains(TEXT("Window")) || Mesh->GetName().Contains(TEXT("Balc"))))
+				{
+					static UMaterialInterface* Clear = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FoodV2/M_FoodV2_Glass.M_FoodV2_Glass"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+					if (Clear) { C->SetMaterial(i, Clear); continue; }
+				}
 				const FRef* R = RefFor(D, L.Room, SlotClass(D, Slots[i].MaterialSlotName));
 				if (!R) { continue; }
 				if (UMaterialInterface* M = MatFor(D, *R, FloorZ)) { C->SetMaterial(i, M); }
