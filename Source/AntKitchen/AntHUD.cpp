@@ -863,14 +863,14 @@ void AAntHUD::DrawAnt(AAntCharacter* Ant)
 		if (bOk && X1 - X0 < W * 0.85f && Y1 - Y0 < H * 0.85f)
 		{
 			const float Pad = 6.f * S + 3.f * S * FMath::Sin(GetWorld()->GetTimeSeconds() * 5.f);
-			const float CX = (X0 + X1) * 0.5f, CY = (Y0 + Y1) * 0.5f;
+			const float FcX = (X0 + X1) * 0.5f, FcY = (Y0 + Y1) * 0.5f;
 			const float HW = FMath::Max((X1 - X0) * 0.5f, 14.f * S) + Pad, HH = FMath::Max((Y1 - Y0) * 0.5f, 14.f * S) + Pad;
 			const float Len = FMath::Clamp(FMath::Min(HW, HH) * 0.5f, 7.f * S, 30.f * S), Th = FMath::Max(2.f, 2.6f * S);
 			const FLinearColor FC = bGadgetWins ? FLinearColor(0.55f, 1.f, 0.9f, 0.95f) : FLinearColor(1.f, 0.86f, 0.35f, 0.95f);
 			for (int32 q = 0; q < 4; ++q)
 			{
 				const float SX = (q & 1) ? 1.f : -1.f, SY = (q & 2) ? 1.f : -1.f;
-				const float PX2 = CX + SX * HW, PY2 = CY + SY * HH;
+				const float PX2 = FcX + SX * HW, PY2 = FcY + SY * HH;
 				DrawLine(PX2, PY2, PX2 - SX * Len, PY2, FC, Th);
 				DrawLine(PX2, PY2, PX2, PY2 - SY * Len, FC, Th);
 			}
