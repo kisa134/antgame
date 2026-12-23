@@ -340,6 +340,14 @@ bool GFlatFixed = false;   // -AntLabFinish=N or "lab finish N": no shuffle by t
 		if (!C) { return; }
 		if (L.Kind == Panel || L.Kind == Painted)
 		{
+			// The panes of the outer walls are clear (v14.30): they were painted enamel and the yard behind them was never seen.
+			if (L.Cls == D.Class(TEXT("glass")))
+			{
+				static UMaterialInterface* Clear = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FoodV2/M_FoodV2_Glass.M_FoodV2_Glass"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+				const FAntLabVariant* LV = AntLab::Get();
+				const float Ym = LV ? (float)((C->Bounds.Origin.Y - LV->Origin.Y) / LV->M) : 100.f;
+				if (Clear && (Ym < 0.35f || Ym > 6.6f)) { C->SetMaterial(0, Clear); C->SetCastShadow(false); return; }
+			}
 			if (const FRef* R = RefFor(D, L.Room, L.Cls))
 			{
 				if (UMaterialInterface* M = MatFor(D, *R, FloorZ)) { C->SetMaterial(0, M); }
