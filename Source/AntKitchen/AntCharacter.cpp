@@ -1578,18 +1578,30 @@ void AAntCharacter::ServerFire_Implementation(FVector_NetQuantize Origin, FVecto
 // Looting and gadgets
 // ---------------------------------------------------------------------------------------------
 
+float AAntCharacter::AimScore(const FVector& Target, float Dist) const
+{
+	const float D = FMath::Max(Dist, 25.f * AntShrink);
+	const AController* C = GetController();
+	if (!C || !C->IsPlayerController()) { return D; }
+	FVector Eye; FRotator Rot;
+	C->GetPlayerViewPoint(Eye, Rot);
+	const float Cos = FVector::DotProduct(Rot.Vector(), (Target - Eye).GetSafeNormal());
+	return D * (1.f + 1.6f * (1.f - FMath::Clamp(Cos, 0.f, 1.f)));
+}
+
 AKitchenLoot* AAntCharacter::FindNearestLoot(float Radius) const
 {
 	AKitchenLoot* Best = nullptr;
-	float BestDist = Radius;
+	float BestDist = TNumericLimits<float>::Max();   // (v14.31: a score, AimScore)
 	const FVector Me = GetActorLocation();
 	for (TActorIterator<AKitchenLoot> It(GetWorld()); It; ++It)
 	{
 		// Big food: measured from its edge, not its middle.
 		const float D = FVector::Dist(It->GetActorLocation(), Me) - (It->bIsGear ? 0.f : It->GetRadius() * 0.7f);
-		if (D < BestDist)
+		const float Score = D < Radius ? AimScore(It->GetActorLocation(), D) : TNumericLimits<float>::Max();
+		if (Score < BestDist)
 		{
-			BestDist = D;
+			BestDist = Score;
 			Best = *It;
 		}
 	}
@@ -1600,6 +1612,7 @@ AKitchenInteractable* AAntCharacter::FindNearestInteractable(float* OutDistance)
 {
 	AKitchenInteractable* Best = nullptr;
 	float BestDist = TNumericLimits<float>::Max();
+	float BestScore = TNumericLimits<float>::Max();
 	const FVector Me = GetActorLocation();
 	for (TActorIterator<AKitchenInteractable> It(GetWorld()); It; ++It)
 	{
@@ -1609,8 +1622,10 @@ AKitchenInteractable* AAntCharacter::FindNearestInteractable(float* OutDistance)
 			continue;
 		}
 		const float D = I->DistanceTo(Me);
-		if (D < I->InteractRadius && D < BestDist)
+		const float Score = D < I->InteractRadius ? AimScore(I->GetActorLocation(), D) : TNumericLimits<float>::Max();
+		if (Score < BestScore)
 		{
+			BestScore = Score;
 			BestDist = D;
 			Best = I;
 		}
@@ -1667,7 +1682,7 @@ void AAntCharacter::ServerInteract_Implementation()
 	UE_LOG(LogTemp, Display, TEXT("ANTCARRY interact loot=%s gadget=%s"), Loot ? *Loot->LootName : TEXT("-"), Gadget ? *Gadget->GetName() : TEXT("-"));
 	const float LootDist = Loot ? FVector::Dist(Loot->GetActorLocation(), GetActorLocation()) : TNumericLimits<float>::Max();
 
-	if (Gadget && (!Loot || GadgetDist < LootDist))
+	if (Gadget && (!Loot || AimScore(Gadget->GetActorLocation(), GadgetDist) < AimScore(Loot->GetActorLocation(), LootDist)))
 	{
 		if (Gadget->DoorClass() > 0)
 		{

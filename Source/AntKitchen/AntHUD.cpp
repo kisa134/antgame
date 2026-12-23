@@ -1,4 +1,5 @@
 ﻿#include "AntHUD.h"
+#include "Components/StaticMeshComponent.h"
 #include "AntCarry.h"
 #include "AntVersus.h"
 #include "KitchenInteractables.h"
@@ -843,6 +844,38 @@ void AAntHUD::DrawAnt(AAntCharacter* Ant)
 	float GadgetDist = 0.f;
 	AKitchenInteractable* Gadget = Ant->FindNearestInteractable(&GadgetDist);
 	AKitchenLoot* NearLoot = Ant->FindNearestLoot(AAntCharacter::InteractRadius);
+	const bool bGadgetWins = Gadget && (!NearLoot || Ant->AimScore(Gadget->GetActorLocation(), GadgetDist)
+		< Ant->AimScore(NearLoot->GetActorLocation(), FVector::Dist(NearLoot->GetActorLocation(), Ant->GetActorLocation())));
+	// (v14.31) what [E] will act on is framed: four corners around it, breathing
+	if (AActor* Focus = bGadgetWins ? static_cast<AActor*>(Gadget) : static_cast<AActor*>(NearLoot))
+	{
+		FVector BO, BE;
+		if (bGadgetWins && Gadget->WreckPart) { BO = Gadget->WreckPart->Bounds.Origin; BE = Gadget->WreckPart->Bounds.BoxExtent; }
+		else { Focus->GetActorBounds(true, BO, BE); }
+		float X0 = 1.e9f, Y0 = 1.e9f, X1 = -1.e9f, Y1 = -1.e9f;
+		bool bOk = !BE.IsNearlyZero();
+		for (int32 c = 0; c < 8 && bOk; ++c)
+		{
+			const FVector P = Canvas->Project(BO + BE * FVector((c & 1) ? 1.f : -1.f, (c & 2) ? 1.f : -1.f, (c & 4) ? 1.f : -1.f));
+			if (P.Z <= 0.f) { bOk = false; break; }
+			X0 = FMath::Min(X0, (float)P.X); Y0 = FMath::Min(Y0, (float)P.Y); X1 = FMath::Max(X1, (float)P.X); Y1 = FMath::Max(Y1, (float)P.Y);
+		}
+		if (bOk && X1 - X0 < W * 0.85f && Y1 - Y0 < H * 0.85f)
+		{
+			const float Pad = 6.f * S + 3.f * S * FMath::Sin(GetWorld()->GetTimeSeconds() * 5.f);
+			const float CX = (X0 + X1) * 0.5f, CY = (Y0 + Y1) * 0.5f;
+			const float HW = FMath::Max((X1 - X0) * 0.5f, 14.f * S) + Pad, HH = FMath::Max((Y1 - Y0) * 0.5f, 14.f * S) + Pad;
+			const float Len = FMath::Clamp(FMath::Min(HW, HH) * 0.5f, 7.f * S, 30.f * S), Th = FMath::Max(2.f, 2.6f * S);
+			const FLinearColor FC = bGadgetWins ? FLinearColor(0.55f, 1.f, 0.9f, 0.95f) : FLinearColor(1.f, 0.86f, 0.35f, 0.95f);
+			for (int32 q = 0; q < 4; ++q)
+			{
+				const float SX = (q & 1) ? 1.f : -1.f, SY = (q & 2) ? 1.f : -1.f;
+				const float PX2 = CX + SX * HW, PY2 = CY + SY * HH;
+				DrawLine(PX2, PY2, PX2 - SX * Len, PY2, FC, Th);
+				DrawLine(PX2, PY2, PX2, PY2 - SY * Len, FC, Th);
+			}
+		}
+	}
 	if (Ant->Pulling && Ant->Pulling->PullMissing > 0)
 	{
 		// Straining at a door that will not give: say how many more it takes.
@@ -850,7 +883,7 @@ void AAntHUD::DrawAnt(AAntCharacter* Ant)
 		Txt(FString::Printf(TEXT("%s  ·  Нужно ещё %d"), Ant->Pulling->IsA<AKitchenSpillBottle>() ? TEXT("БУТЫЛКА НЕ ПОДДАЁТСЯ") : TEXT("ДВЕРЬ НЕ ПОДДАЁТСЯ"), (int32)Ant->Pulling->PullMissing), W * 0.5f, H * 0.5f + 70.f * S, FLinearColor(1.f, 0.55f, 0.2f, Beat), Med, 1.2f * S, true);
 		Txt(TEXT("Держи [E]. Зови своих, выведи армию (F) или переоденься в Солдата"), W * 0.5f, H * 0.5f + 106.f * S, Grey, Small, 1.1f * S, true);
 	}
-	else if (Gadget && (!NearLoot || GadgetDist < FVector::Dist(NearLoot->GetActorLocation(), Ant->GetActorLocation())))
+	else if (bGadgetWins)
 	{
 		const int32 DoorClass = Gadget->DoorClass();
 		const int32 Missing = (DoorClass > 0 && !Gadget->IsDoorOpen()) ? AntDoor::Missing(Gadget->PullNeed(), Ant->GetStrength()) : 0;

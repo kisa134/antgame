@@ -241,6 +241,9 @@ public:
 	bool bMiniDof = false;
 	AKitchenLoot* FindNearestLoot(float Radius) const;
 	AKitchenInteractable* FindNearestInteractable(float* OutDistance = nullptr) const;
+	/** (v14.31) How good a target for [E] a thing at Target, Dist away, is: lower wins. A player's look counts: what is under the
+	 *  crosshair beats what is merely nearer. A bot has no look, for it this is the distance. */
+	float AimScore(const FVector& Target, float Dist) const;
 	FVector GetMuzzleLocation() const;
 	FVector GetGroundLocation() const;
 	FVector GetVisualUp() const { return VisNormal; }
