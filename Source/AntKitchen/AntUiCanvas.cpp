@@ -245,10 +245,10 @@ namespace AntUiCanvas
 	void DrawCardPick(UCanvas* Cv, const TArray<uint8>& Offer, float OfferEnds, float Now, int32 PickNo, const FVector2D& Mouse, bool bMouseOn, FBox2D OutRects[3])
 	{
 		const float K = FMath::Max(0.7f, Cv->ClipY / 1080.f) * HudScale();
-		const float CW = 290.f * K, CH = 420.f * K, Gap = 28.f * K;
+		const float CW = 270.f * K, CH = 270.f * K, Gap = 28.f * K;   // was 290 x 420: three of them covered half the screen
 		const float RowW = CW * 3.f + Gap * 2.f;
 		const float X0 = Cv->ClipX * 0.5f - RowW * 0.5f;
-		const float Y0 = Cv->ClipY - CH - 110.f * K;
+		const float Y0 = Cv->ClipY - CH - 96.f * K;
 		const float Left = FMath::Max(0.f, OfferEnds - Now);
 		const float Age = FMath::Clamp(10.f - Left, 0.f, 10.f);
 
@@ -282,7 +282,7 @@ namespace AntUiCanvas
 				Tile(Cv, Board, X + 5.f * K, Y + 5.f * K, CW - 10.f * K, CH - 10.f * K, FLinearColor(0.32f, 0.22f, 0.15f, 0.55f * A), FVector2D(0.f, 0.f), FVector2D(0.6f, 0.85f));
 			}
 			// The picture: a 3:4 painting cropped to the window.
-			const float IX = X + 12.f * K, IY = Y + 12.f * K, IW = CW - 24.f * K, IH = CH * 0.55f;
+			const float IX = X + 12.f * K, IY = Y + 12.f * K, IW = CW - 24.f * K, IH = CH * 0.36f;
 			const float VisH = FMath::Clamp((IH / IW) * 0.75f, 0.2f, 1.f);
 			if (UTexture2D* Art = Tex(PickArt(Id)))
 			{
@@ -309,7 +309,7 @@ namespace AntUiCanvas
 			TextFit(Cv, AntPick::Name(Id), X + CW * 0.5f, TY, CW - 30.f * K, EFont::Display, 20.f * K, WithA(C::Sugar, A), 1, 0.5f * A);
 			TY += 40.f * K;
 			Wrap(Cv, AntPick::Text(Id), X + 18.f * K, TY, CW - 36.f * K, EFont::Body, 15.5f * K, WithA(FMath::Lerp(C::Sugar, C::Muted, 0.35f), A), 4, 1.15f);
-			Text(Cv, RarityName, X + CW * 0.5f, Y + CH - 30.f * K, EFont::Bold, 13.f * K, WithA(Rar, 0.9f * A), 1);
+			Text(Cv, RarityName, X + CW * 0.5f, Y + CH - 26.f * K, EFont::Bold, 13.f * K, WithA(Rar, 0.9f * A), 1);
 			OutRects[i] = FBox2D(FVector2D(X, Y0), FVector2D(X + CW, Y0 + CH));
 		}
 		Text(Cv, L(TEXT("cards.hint")), Cv->ClipX * 0.5f, Y0 + CH + 24.f * K, EFont::Body, 16.f * K, WithA(C::Muted, 0.85f), 1, 0.7f);
