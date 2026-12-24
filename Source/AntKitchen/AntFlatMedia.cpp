@@ -167,7 +167,7 @@ void AAntLifeWorld::BuildFlat()
 			}
 			continue;
 		}
-		const FTransform T(MediaFacing(N, Md.Up), At + N * Off, FVector(Wd / 100.f, Ht / 100.f, 1.f));
+		const FTransform T(MediaFacing(N, Md.Up), At + N * Off, FVector(-Wd / 100.f, Ht / 100.f, 1.f));   // (v14.36: -X, the print is not mirrored)
 		if (Md.Kind == TEXT("screen") && Disp)
 		{
 			if (UStaticMeshComponent* Q = Mesh(TEXT("SM_Life_Quad"), T, nullptr, false, Host))
@@ -195,7 +195,7 @@ void AAntLifeWorld::BuildFlat()
 		{
 			const FVector N = s == 0 ? FVector(0.f, 1.f, 0.f) : FVector(0.f, -1.f, 0.f);
 			const FVector At = V->W(FVector(4.2f, s == 0 ? -26.4f : 31.9f, -0.2f));
-			if (UStaticMeshComponent* Q = Mesh(TEXT("SM_Life_Quad"), FTransform(MediaFacing(N, FVector::UpVector), At, FVector(YW / 100.f, YH / 100.f, 1.f)), nullptr, false))
+			if (UStaticMeshComponent* Q = Mesh(TEXT("SM_Life_Quad"), FTransform(MediaFacing(N, FVector::UpVector), At, FVector(-YW / 100.f, YH / 100.f, 1.f)), nullptr, false))
 			{
 				UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Disp, this);
 				Q->SetMaterial(0, M);
