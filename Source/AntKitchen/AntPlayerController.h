@@ -69,6 +69,13 @@ public:
 	UFUNCTION(Server, Reliable) void ServerSwarm(uint8 Cmd, int32 A, const TArray<class AAntCharacter*>& Ants, FVector_NetQuantize Point, AActor* Target);
 	void SquadHaul();
 	void SquadHold();
+	/** (v14.33) The squad wheel: [Q] held opens it, the mouse picks a sector (the HUD reads the mouse and draws it), letting go orders. */
+	void SquadWheelDown();
+	void SquadWheelUp();
+	bool bSquadWheel = false;
+	float WheelDownAt = 0.f;
+	FVector2D WheelDir = FVector2D::ZeroVector;
+	int32 WheelSel = -1;
 	void UseTool0();
 	void UseTool1();
 	FVector CrosshairPoint() const;

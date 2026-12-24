@@ -846,6 +846,32 @@ void AAntHUD::DrawAnt(AAntCharacter* Ant)
 	AKitchenLoot* NearLoot = Ant->FindNearestLoot(AAntCharacter::InteractRadius);
 	const bool bGadgetWins = Gadget && (!NearLoot || Ant->AimScore(Gadget->GetActorLocation(), GadgetDist)
 		< Ant->AimScore(NearLoot->GetActorLocation(), FVector::Dist(NearLoot->GetActorLocation(), Ant->GetActorLocation())));
+	// (v14.33) the squad wheel: [Q] held
+	if (AAntPlayerController* WPC = Cast<AAntPlayerController>(PlayerOwner); WPC && WPC->bSquadWheel)
+	{
+		float MX = 0.f, MY = 0.f;
+		WPC->GetInputMouseDelta(MX, MY);
+		WPC->WheelDir = (WPC->WheelDir + FVector2D(MX, -MY) * 0.045f).GetClampedToMaxSize(1.f);
+		WPC->WheelSel = -1;
+		if (WPC->WheelDir.Size() > 0.4f)
+		{
+			const float Ang = FMath::RadiansToDegrees(FMath::Atan2(WPC->WheelDir.X, -WPC->WheelDir.Y));   // 0 is up, clockwise
+			WPC->WheelSel = FMath::FloorToInt(FMath::Fmod(Ang + 390.f, 360.f) / 60.f) % 6;
+		}
+		if (GetWorld()->GetRealTimeSeconds() - WPC->WheelDownAt > 0.25f)
+		{
+			static const TCHAR* WNames[6] = { TEXT("КО МНЕ"), TEXT("НЕСТИ ЭТО"), TEXT("АТАКОВАТЬ"), TEXT("МОСТ / ЦЕПЬ"), TEXT("ДЕРЖАТЬ ТОЧКУ"), TEXT("ВОЛЬНО") };
+			const float WR = 170.f * S;
+			for (int32 wi = 0; wi < 6; ++wi)
+			{
+				const float WA = FMath::DegreesToRadians(60.f * wi);
+				const bool bSel = wi == WPC->WheelSel;
+				Txt(WNames[wi], W * 0.5f + FMath::Sin(WA) * WR * 1.35f, H * 0.5f - FMath::Cos(WA) * WR - 12.f * S, bSel ? Gold : FLinearColor(1.f, 1.f, 1.f, 0.7f), Med, (bSel ? 1.35f : 1.05f) * S, true);
+			}
+			DrawLine(W * 0.5f, H * 0.5f, W * 0.5f + WPC->WheelDir.X * WR * 0.6f, H * 0.5f + WPC->WheelDir.Y * WR * 0.6f, Gold, FMath::Max(2.f, 3.f * S));
+			Txt(WPC->WheelSel < 0 ? TEXT("поведи мышью - отпусти Q") : TEXT("отпусти Q - приказ"), W * 0.5f, H * 0.5f + WR + 46.f * S, Grey, Small, 1.1f * S, true);
+		}
+	}
 	// (v14.31) what [E] will act on is framed: four corners around it, breathing
 	if (AActor* Focus = bGadgetWins ? static_cast<AActor*>(Gadget) : static_cast<AActor*>(NearLoot))
 	{

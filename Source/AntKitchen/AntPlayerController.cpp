@@ -329,7 +329,8 @@ void AAntPlayerController::SetupInputComponent()
 	InputComponent->BindKey(EKeys::F5, IE_Pressed, this, &AAntPlayerController::TutToolN<5>);
 	InputComponent->BindKey(EKeys::F6, IE_Pressed, this, &AAntPlayerController::TutToolN<6>);
 	InputComponent->BindKey(EKeys::F7, IE_Pressed, this, &AAntPlayerController::TutToolN<7>);
-	InputComponent->BindKey(EKeys::Q, IE_Pressed, this, &AAntPlayerController::SquadHaul);
+	InputComponent->BindKey(EKeys::Q, IE_Pressed, this, &AAntPlayerController::SquadWheelDown);
+	InputComponent->BindKey(EKeys::Q, IE_Released, this, &AAntPlayerController::SquadWheelUp);
 	InputComponent->BindKey(EKeys::B, IE_Pressed, this, &AAntPlayerController::SquadHold);
 	InputComponent->BindKey(EKeys::Five, IE_Pressed, this, &AAntPlayerController::UseTool0);
 	InputComponent->BindKey(EKeys::Six, IE_Pressed, this, &AAntPlayerController::UseTool1);
@@ -425,6 +426,38 @@ void AAntPlayerController::SquadHaul()
 		return;
 	}
 	if (Cast<AAntCharacter>(GetPawn()) && AAntRaid::Get(GetWorld())) { ServerSquad(AntSquad::Haul, CrosshairPoint()); }
+}
+
+void AAntPlayerController::SquadWheelDown()
+{
+	if (!Cast<AAntCharacter>(GetPawn()) || !AAntRaid::Get(GetWorld())) { SquadHaul(); return; }   // (the Human's Q: throw)
+	bSquadWheel = true;
+	WheelDownAt = GetWorld()->GetRealTimeSeconds();
+	WheelDir = FVector2D::ZeroVector;
+	WheelSel = -1;
+	SetIgnoreLookInput(true);
+}
+
+void AAntPlayerController::SquadWheelUp()
+{
+	if (!bSquadWheel) { return; }
+	bSquadWheel = false;
+	ResetIgnoreLookInput();
+	AAntCharacter* Ant = Cast<AAntCharacter>(GetPawn());
+	if (!Ant || !AAntRaid::Get(GetWorld())) { return; }
+	const bool bTap = GetWorld()->GetRealTimeSeconds() - WheelDownAt < 0.25f;
+	if (bTap) { ServerSquad(AntSquad::Haul, CrosshairPoint()); return; }   // a tap: haul what I point at, as before
+	switch (WheelSel)
+	{
+	case 0: ServerSquad(AntSquad::Follow, Ant->GetActorLocation()); break;
+	case 1: ServerSquad(AntSquad::Haul, CrosshairPoint()); break;
+	case 2: ServerSquad(AntSquad::Attack, CrosshairPoint()); break;
+	case 3: Ant->WheelLink(); break;
+	case 4: ServerSquad(AntSquad::Hold, CrosshairPoint()); break;
+	case 5: ServerSquad(AntSquad::Free, Ant->GetActorLocation()); break;
+	default: break;   // let go in the middle: nothing
+	}
+	UE_LOG(LogTemp, Display, TEXT("ANTWHEEL order %d"), WheelSel);
 }
 
 void AAntPlayerController::SquadHold()

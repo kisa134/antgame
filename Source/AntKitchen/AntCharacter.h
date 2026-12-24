@@ -244,6 +244,8 @@ public:
 	/** (v14.31) How good a target for [E] a thing at Target, Dist away, is: lower wins. A player's look counts: what is under the
 	 *  crosshair beats what is merely nearer. A bot has no look, for it this is the distance. */
 	float AimScore(const FVector& Target, float Dist) const;
+	/** (v14.33) the squad wheel's "bridge": the same as [G]. */
+	void WheelLink() { LinkPressed(); }
 	FVector GetMuzzleLocation() const;
 	FVector GetGroundLocation() const;
 	FVector GetVisualUp() const { return VisNormal; }
