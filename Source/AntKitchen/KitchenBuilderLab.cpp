@@ -1,4 +1,5 @@
 ﻿#include "KitchenBuilder.h"
+#include "HAL/IConsoleManager.h"
 #include "LevelV3.h"
 #include "AntGameState.h"
 #include "AntLab.h"
@@ -15,6 +16,14 @@
 #include "Components/PostProcessComponent.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+
+// Shader Model 6 is on: Lumen and Virtual Shadow Maps work. On old cards (SM5) the flat keeps its old, evenly lit look.
+// The same when the graphics settings switch Lumen off (global illumination on low): without the bounce the new light would be too dark.
+static bool AntRealLight()
+{
+	static const IConsoleVariable* Gi = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.DiffuseIndirect.Allow"));
+	return GMaxRHIFeatureLevel >= ERHIFeatureLevel::SM6 && (!Gi || Gi->GetInt() != 0);
+}
 
 // KAN-37 «Лаборатория уровней»: the grey-box flat of the active lab variant (AntLab.h). Every box of the data becomes an engine
 // cube on this machine (server and clients alike, like the kitchen). Ants climb all of it (KAN-44). Under -AntLabNoClimb what the
@@ -86,7 +95,7 @@ void AKitchenBuilder::BuildLab()
 		if (B.Tag == TEXT("ceiling"))
 		{
 			C->ComponentTags.Add(TEXT("LabCeiling"));
-			C->SetCastShadow(V->Id == TEXT("B"));   // (lit from inside: the ceiling must not shade the rooms from the sky light; the loft: the sun comes in at its big window only)
+			C->SetCastShadow(V->Id == TEXT("B") || AntRealLight());   // (lit from inside: the ceiling must not shade the rooms from the sky light; the loft: the sun comes in at its big window only)
 			if (bNoCeiling) { C->SetVisibility(false); }
 		}
 		AntLabFinish::DressBox(B, C);   // KAN-45: the finish (the structure is hidden behind its panels; collision and tags stay as they are)
@@ -161,12 +170,12 @@ void AKitchenBuilder::BuildLab()
 		const float Radius = (float)R.Rect.GetSize().Size() * 0.9f + 1500.f;
 		float LampZ = V->Ceiling - 300.f;
 		if (V->Id == TEXT("B")) { LampZ = (R.Id == TEXT("bath") || R.Id == TEXT("hall")) ? 1.75f * V->M : 2.9f * V->M; }   // (the loft: under the mezzanine, or low enough to light the tall ceiling)
-		MainLamps.Add(Lamp(FVector(C.X, C.Y, V->Origin.Z + LampZ) - GetActorLocation(), 18.f, FLinearColor(1.f, 0.95f, 0.88f), Radius, false));
+		MainLamps.Add(Lamp(FVector(C.X, C.Y, V->Origin.Z + LampZ) - GetActorLocation(), 18.f, FLinearColor(1.f, 0.95f, 0.88f), Radius, AntRealLight()));
 		MainLampBase.Add(18.f);
 	}
 	if (V->Id == TEXT("B"))   // the mezzanine's own lamp
 	{
-		MainLamps.Add(Lamp(V->W(FVector(2.2f, 5.0f, 3.7f)) - GetActorLocation(), 14.f, FLinearColor(1.f, 0.93f, 0.84f), 9000.f, false));
+		MainLamps.Add(Lamp(V->W(FVector(2.2f, 5.0f, 3.7f)) - GetActorLocation(), 14.f, FLinearColor(1.f, 0.93f, 0.84f), 9000.f, AntRealLight()));
 		MainLampBase.Add(14.f);
 	}
 	if (GetNetMode() != NM_DedicatedServer)
@@ -228,7 +237,13 @@ void AKitchenBuilder::ApplyFlatLight()
 		{ 3.f, FLinearColor(1.f, 0.96f, 0.88f), FRotator(-55.f, 60.f, 0.f), 1.f, 0.55f, FLinearColor(1.f, 0.95f, 0.88f), 0.f },
 		{ 1.8f, FLinearColor(1.f, 0.62f, 0.35f), FRotator(-12.f, 35.f, 0.f), 0.45f, 1.f, FLinearColor(1.f, 0.8f, 0.58f), -0.5f },
 		{ 0.02f, FLinearColor(0.55f, 0.65f, 1.f), FRotator(-40.f, 120.f, 0.f), 0.04f, 0.75f, FLinearColor(1.f, 0.74f, 0.5f), -1.3f } };
-	const FFlatTod& A = Table[FMath::Clamp(TodIndex, 0, 2)];
+	// v15.1: with Shader Model 6 Lumen really bounces the light (every build before ran on SM5 without it), so the lamps stop being
+	// a flat fill: they cast shadows and burn lower, and the sun comes in low through the windows.
+	static const FFlatTod Real[3] = {
+		{ 9.f, FLinearColor(1.f, 0.9f, 0.74f), FRotator(-36.f, 62.f, 0.f), 1.1f, 0.2f, FLinearColor(1.f, 0.86f, 0.68f), 0.1f },
+		{ 5.f, FLinearColor(1.f, 0.5f, 0.24f), FRotator(-16.f, 52.f, 0.f), 0.4f, 0.6f, FLinearColor(1.f, 0.72f, 0.45f), -0.4f },
+		{ 0.15f, FLinearColor(0.5f, 0.63f, 1.f), FRotator(-38.f, 70.f, 0.f), 0.06f, 0.5f, FLinearColor(1.f, 0.66f, 0.38f), -1.1f } };
+	const FFlatTod& A = (AntRealLight() ? Real : Table)[FMath::Clamp(TodIndex, 0, 2)];
 	if (Fill)
 	{
 		Fill->SetRelativeRotation(A.Rot);
@@ -248,5 +263,13 @@ void AKitchenBuilder::ApplyFlatLight()
 	{
 		TodGrade->Settings.bOverride_AutoExposureBias = true;
 		TodGrade->Settings.AutoExposureBias = A.Bias;
+		if (AntRealLight())
+		{
+			FPostProcessSettings& G = TodGrade->Settings;
+			G.bOverride_AmbientOcclusionIntensity = true; G.AmbientOcclusionIntensity = 0.7f;
+			G.bOverride_ColorContrast = true; G.ColorContrast = FVector4(1.08f, 1.08f, 1.08f, 1.f);
+			G.bOverride_BloomIntensity = true; G.BloomIntensity = 0.5f;
+			G.bOverride_VignetteIntensity = true; G.VignetteIntensity = 0.35f;
+		}
 	}
 }
