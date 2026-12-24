@@ -151,6 +151,24 @@ FINISH = {
     ],
 }
 
+_BRICK = T('BrickPaint', 0.80, 0.42, 0.32)
+_BRICKW = T('BrickPaint', 1.0, 0.98, 0.94)
+_BRICKD = T('BrickPaint', 0.46, 0.44, 0.44)
+def _loft(wall, floor, **k):
+    """the loft: brick, one floor through the whole flat, dark steel joinery"""
+    return S(WALNUT_J, wall=wall, floor=floor, ceiling='CeilPaint', trim=T('TrimWhite', 0.10, 0.10, 0.11), sill='TrimWalnut', **k)
+_F1, _F2, _F3 = 'LamPlank', 'Parquet', T('LamPlank', 0.62, 0.50, 0.42)
+# v15.0, variant B: its own finish of the rooms (the rest of FINISH stays variant A's)
+FINISH_OF = {
+    'B': {
+        'kitchen': [_loft(_BRICKW, _F1, apron='TileSubway'), _loft(_BRICK, _F2, apron='TileSq10'), _loft(_BRICKD, _F3, apron='TileMosaic')],
+        'living': [_loft(_BRICK, _F1), _loft(_BRICKW, _F2), _loft(_BRICK, _F3)],
+        'bedroom': [_loft(_BRICK, _F1), _loft(_BRICKW, _F2), _loft(_BRICK, _F3)],
+        'hall': [_loft(T('WallPaint', 0.30, 0.38, 0.40), _F1), _loft(T('WallPaint', 0.80, 0.62, 0.30), _F2), _loft(T('WallPaint', 0.36, 0.42, 0.34), _F3)],
+        'mezz': [_loft(_BRICKW, T('LamPlank', 1.12, 1.0, 0.86)), _loft(_BRICK, 'Lam3Strip'), _loft(_BRICKW, _F1)],
+    },
+}
+
 # zones of a room's walls that wear another class: (class, min, max) in metres
 ZONES = {
     'A': {
@@ -160,6 +178,7 @@ ZONES = {
         'wc': [('dado', (1.8, 5.0, 0.0), (2.9, 7.0, 1.5))],
     },
 }
+ZONES['B'] = dict(kitchen=ZONES['A']['kitchen'])
 RAW_COVER = ('в вентблоке', 'в стояке')            # the shafts: bare concrete inside
 SKIRT_ROOMS = ('kitchen', 'living', 'bedroom', 'hall', 'corridor')
 SKIRT_T, SKIRT_H, ARCH_W = 0.016, 0.07, 0.066
@@ -178,6 +197,10 @@ DOORS = {
         dict(id='balL', axis='x', a=(6.0, 6.8), p=(-0.3, 0.0), h=2.1, frame='SM_Fin_FrameBalcony', leaf='SM_Fin_LeafBalcony', rooms=('loggia', 'living'), into=('living', 'loggia'), sill=False),
     ],
 }
+DOORS['B'] = [
+    dict(id='bath', axis='y', a=(4.2, 5.0), p=(2.6, 2.72), h=2.0, frame='SM_Fin_Frame80', leaf='SM_Fin_Leaf80', rooms=('bath', 'hall'), into=('bath', 'hall')),
+    dict(id='entry', axis='x', a=(3.08, 4.22), p=(6.9, 7.2), h=2.18, frame=None, leaf=None, rooms=('hall', ''), into=()),
+]
 LEAF_T = 0.04
 
 # ---------------------------------------------------------------------------------------------------------- geometry
@@ -255,6 +278,12 @@ def merge(panels):
     return [p for p in panels if p is not None]
 
 def panels_of(F, vid):
+    CEIL = getattr(F, 'ceil', L.CEIL)
+    decks = getattr(F, 'decks', [])      # (v15.0: a mezzanine: its floor and the walls over it are a room of the finish)
+    def on_deck(P):
+        for d in decks:
+            if P[2] > d['z'] and d['rect'][0] - 0.05 < P[0] < d['rect'][2] and d['rect'][1] - 0.05 < P[1] < d['rect'][3] + 0.05: return d['room']
+        return ''
     boxes = [b for b in F.boxes if 'r' not in b]
     cover = [(bmin(b), bmax(b), b) for b in boxes if b['kind'] in COVER]
     xs = [r['rect'][0] for r in F.rooms] + [r['rect'][2] for r in F.rooms]
@@ -286,7 +315,10 @@ def panels_of(F, vid):
                 # cut by the rooms and the shafts
                 cu = [r['rect'][0 if u == 0 else 1] for r in F.rooms] + [r['rect'][2 if u == 0 else 3] for r in F.rooms] if u < 2 else []
                 cu += [z[0][u] for z in raw] + [z[1][u] for z in raw]
+                cu += [c for d in decks for c in ((d['rect'][0], d['rect'][2]) if u == 0 else (d['rect'][1], d['rect'][3]))]
                 rects = split_at(rects, 0, cu)
+                if v == 2:
+                    rects = split_at(rects, 1, [d['z'] for d in decks])
                 if v < 2:
                     cv = [r['rect'][1] for r in F.rooms] + [r['rect'][3] for r in F.rooms] + [z[0][v] for z in raw] + [z[1][v] for z in raw]
                     rects = split_at(rects, 1, cv)
@@ -305,6 +337,9 @@ def panels_of(F, vid):
                         cls = 'raw' if is_raw else ('wall' if room else ('reveal' if inside and 0.0 <= P[2] <= CEIL else 'out'))
                     if cls == 'out' and a == 2:
                         continue
+                    dk = on_deck(P) if not is_raw else ''
+                    if dk and a == 2 and sg > 0 and any(abs(p - d['z']) < 1e-4 for d in decks): cls, room = 'floor', dk
+                    elif dk and cls == 'wall': room = dk
                     if cls in ('reveal', 'out', 'raw', 'gap'):
                         room = '*'
                     parts = [(r, cls)]
@@ -527,6 +562,8 @@ def door_trims(F, vid, doors):
 
 def fixed_trims(F, vid):
     """the bedroom window in its opening, the loggia's glazing on the parapet"""
+    if vid == 'B':
+        return [dict(m='SM_Fin_Window120', at=[7.3, 7.04, 0.85], yaw=0.0, s=[1.0, 1.0, 1.0], room='bedroom', solid=1)], [['sillN', 'bedroom', 'sill']]
     if vid != 'A':
         return [], []
     out = [
@@ -546,7 +583,8 @@ def build(vid):
     dt, notes = door_trims(F, vid, doors)
     ft, paint = fixed_trims(F, vid)
     trims += dt + ft
-    rooms = [r['id'] for r in F.rooms] + ['*']
+    rooms = [r['id'] for r in F.rooms] + [d['room'] for d in getattr(F, 'decks', [])] + ['*']
+    FINISH = dict(globals()['FINISH'], **FINISH_OF.get(vid, {}))
     # FINISH_ROOMS=kitchen,living: only these rooms are finished, the rest stand in bare plaster on a concrete floor without
     # joinery (the work went room by room; with no variable every room is finished)
     only = [s for s in os.environ.get('FINISH_ROOMS', '').split(',') if s]

@@ -841,10 +841,12 @@ void SAntUiMenu::PaintMain(FUiDraw& D) const
 	{
 		// KAN-40: the map of the next game, one click to change it (the co-op screen has the same choice as two buttons).
 		const TCHAR Lab = AntLab::Wanted();
-		MenuButton(DC, TEXT("m.map"), Lab ? FString(AntTut::Tx(TEXT("Карта: новая квартира «Двушка»"), TEXT("Map: the new flat"))) : FString(AntTut::Tx(TEXT("Карта: кухня"), TEXT("Map: the kitchen"))), BX, Slide(Y), []()
+		MenuButton(DC, TEXT("m.map"), Lab == TEXT('B') ? FString(AntTut::Tx(TEXT("Карта: «Лофт» (новая)"), TEXT("Map: the Loft (new)"))) : Lab ? FString(AntTut::Tx(TEXT("Карта: квартира «Двушка»"), TEXT("Map: the flat"))) : FString(AntTut::Tx(TEXT("Карта: кухня"), TEXT("Map: the kitchen"))), BX, Slide(Y), []()
 		{
 			const FString All = AntLab::Available();
-			AntLab::SetWanted(AntLab::Wanted() == 0 && All.Len() > 0 ? All[0] : (TCHAR)0);
+			int32 At = INDEX_NONE;   // kitchen -> A -> B -> kitchen
+			if (AntLab::Wanted() != 0) { All.FindChar(AntLab::Wanted(), At); }
+			AntLab::SetWanted(All.IsValidIndex(At + 1) ? All[At + 1] : (TCHAR)0);
 		}); Y += Step;
 	}
 	MenuButton(DC, TEXT("m.coop"), L(TEXT("main.coop")), BX, Slide(Y), [Self]() { AntTut::SetWanted(AntTut::Off); Self->Go(AntUiScreen::Coop); }); Y += Step;
@@ -935,11 +937,13 @@ void SAntUiMenu::PaintCoop(FUiDraw& D) const
 	{
 		const TCHAR Lab = AntLab::Wanted();
 		const FString All = AntLab::Available();
-		const float BW = (CW - 56.f - 12.f) * 0.5f, BY = Y0 + CH - 256.f;
+		const float BW = (CW - 56.f - 24.f) / 3.f, BY = Y0 + CH - 256.f;
 		DC.Text(AntTut::Tx(TEXT("Карта"), TEXT("Map")), X0 + 28.f, BY - 30.f, EFont::Body, 18.f, WithA(C::Sugar, 0.75f));
 		Button(DC, TEXT("c.map.kitchen"), AntTut::Tx(TEXT("Кухня"), TEXT("Kitchen")), X0 + 28.f, BY, BW, 64.f, []() { AntLab::SetWanted(0); }, Lab == 0, true);
-		Button(DC, TEXT("c.map.flat"), AntTut::Tx(TEXT("Новая квартира"), TEXT("New flat")), X0 + 28.f + BW + 12.f, BY, BW, 64.f,
-			[All]() { AntLab::SetWanted(All.Len() > 0 ? All[0] : (TCHAR)0); }, Lab != 0, All.Len() > 0);
+		Button(DC, TEXT("c.map.flat"), AntTut::Tx(TEXT("Двушка"), TEXT("Flat")), X0 + 28.f + BW + 12.f, BY, BW, 64.f,
+			[]() { AntLab::SetWanted(TEXT('A')); }, Lab == TEXT('A'), All.Contains(TEXT("A")));
+		Button(DC, TEXT("c.map.loft"), AntTut::Tx(TEXT("Лофт"), TEXT("Loft")), X0 + 28.f + (BW + 12.f) * 2.f, BY, BW, 64.f,
+			[]() { AntLab::SetWanted(TEXT('B')); }, Lab == TEXT('B'), All.Contains(TEXT("B")));
 	}
 	// 1: host over Steam.
 	Button(DC, TEXT("c.host"), L(TEXT("coop.host.btn")), X0 + 28.f, Y0 + CH - 96.f, CW - 56.f, 64.f, [S]() { if (S) { S->Host(); } }, true, bSteam, TEXT("Ready"));

@@ -447,6 +447,7 @@ _bake_orig = H._bake
 def _bake_aa(o, kind, im, samples, **kw):
     """on top of hero_lib.bake_set (metals' colour and 16-sample colour since 42f2c49): roughness and the masks with
     16 samples a texel too (the fine procedural roughness of the weaves and grains otherwise aliases)"""
+    if os.environ.get("HERO_FAST"): samples = {"AO": 16, "DIFFUSE": 6, "NORMAL": 2}.get(kind, 1); return _bake_orig(o, kind, im, 4 if kind == "ROUGHNESS" else samples, **kw)   # (a CPU bake)
     return _bake_orig(o, kind, im, max(samples, 16) if kind in ("ROUGHNESS", "EMIT") else samples, **kw)
 H._bake = _bake_aa
 

@@ -109,6 +109,19 @@ namespace
 		{ TEXT("k_shoes"),  Kid, TEXT("перебирает обувь в прихожей"),           3.65f, 5.80f, 180.f, 20.f, PBusy, HumanBusy::Rummage, 0.f,   0.f },
 		{ TEXT("k_draw"),   Kid, TEXT("рисует на полу в гостиной"),             6.30f, 1.00f,  90.f, 35.f, PSit,  6,                  0.f,   0.f },
 	};
+	// v15.0, variant B "the loft": the same evening; only the places that stand elsewhere there.
+	const FFlatStep GLoftSrc[] =
+	{
+		{ TEXT("h_bin"),    Dad, TEXT("достаёт мешок из ведра"),                2.30f, 0.80f,   0.f, 10.f, PBusy, HumanBusy::Rummage, 0.f,   0.f },
+		{ TEXT("h_window"), Dad, TEXT("стоит у большого окна"),                 6.40f, 0.55f, -90.f, 18.f, PBusy, HumanBusy::Window,  0.f,   0.f },
+		{ TEXT("h_bath"),   Dad, TEXT("умывается в ванной"),                    1.90f, 5.50f,   0.f, 30.f, PBusy, HumanBusy::Wash,    0.f,   0.f },
+		{ TEXT("h_wc"),     Dad, TEXT("сидит в туалете с телефоном"),           2.05f, 5.90f, -90.f, 40.f, PSit,  4,                  2.22f, 6.40f },
+		{ TEXT("h_hall"),   Dad, TEXT("роется в карманах пальто"),              3.40f, 5.60f, 180.f, 12.f, PBusy, HumanBusy::Rummage, 0.f,   0.f },
+		{ TEXT("g_water_l"), Gran, TEXT("поливает монстеру"),                   7.35f, 3.32f,   0.f, 20.f, PBusy, HumanBusy::Water,   0.f,   0.f },
+		{ TEXT("k_toybox"), Kid, TEXT("роется в ящике с игрушками"),            5.65f, 5.45f, -90.f, 25.f, PBusy, HumanBusy::Rummage, 0.f,   0.f },
+		{ TEXT("k_shoes"),  Kid, TEXT("перебирает обувь в прихожей"),           3.50f, 5.90f,   0.f, 20.f, PBusy, HumanBusy::Rummage, 0.f,   0.f },
+		{ TEXT("k_draw"),   Kid, TEXT("рисует на полу у окна"),                 6.80f, 0.60f,  90.f, 35.f, PSit,  6,                  0.f,   0.f },
+	};
 	// One order for every time of day (a flat has no time of day yet). Each room is visited within a tier-1 raid.
 	const TCHAR* const GFlatOrder[NumWho] =
 	{
@@ -124,14 +137,14 @@ namespace
 	bool FlatOn()
 	{
 		const FAntLabVariant* V = AntLab::Get();
-		return V && V->Id == TEXT("A");
+		return V && (V->Id == TEXT("A") || V->Id == TEXT("B"));
 	}
 
 	/** The steps of the level being played: the kitchen's table, or the flat's (built from its metres on first use). */
 	TConstArrayView<FStep> Table()
 	{
 		const FAntLabVariant* V = AntLab::Get();
-		if (!V || V->Id != TEXT("A"))
+		if (!FlatOn())
 		{
 			return MakeArrayView(GSteps);
 		}
@@ -139,8 +152,12 @@ namespace
 		{
 			GFlatFor = V;
 			GFlat.Reset();
-			for (const FFlatStep& S : GFlatSrc)
+			const bool bLoft = V->Id == TEXT("B");
+			for (const FFlatStep& Src : GFlatSrc)
 			{
+				const FFlatStep* Own = &Src;
+				if (bLoft) { for (const FFlatStep& L : GLoftSrc) { if (FCString::Strcmp(L.Key, Src.Key) == 0) { Own = &L; break; } } }
+				const FFlatStep& S = *Own;
 				const FVector P = V->W(FVector(S.X, S.Y, 0.f));
 				const bool bSeat = !FMath::IsNearlyZero(S.SeatX) || !FMath::IsNearlyZero(S.SeatY);
 				const FVector Seat = bSeat ? V->W(FVector(S.SeatX, S.SeatY, 0.f)) : FVector::ZeroVector;

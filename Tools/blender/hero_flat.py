@@ -1105,6 +1105,7 @@ ROOMS = {"bedroom": BEDROOM, "bath": BATH, "hall": HALL}
 # KAN-41 pass 2: what was still a grey box in the flat (more pieces of these rooms; the kitchen, the living room, the corridor
 # and the loggia as rooms "fkitchen", "fliving", "corridor", "loggia"). The file shares this one's names.
 exec(compile(open(os.path.join(HERE, "hero_flat_more.py"), encoding="utf-8").read(), os.path.join(HERE, "hero_flat_more.py"), "exec"))
+exec(compile(open(os.path.join(HERE, "hero_loft.py"), encoding="utf-8").read(), os.path.join(HERE, "hero_loft.py"), "exec"))     # v15.0: the loft
 
 # ================================================================================================ manifest, review, main
 def save_manifest(man):
@@ -1201,6 +1202,14 @@ def main():
             import traceback; traceback.print_exc(); print("HERO_FAILED", name, ex)
     for name in want:
         if name not in done: continue
+        if os.environ.get("HERO_FAST"):          # one picture, not the sheet of six
+            try:
+                for o in H.S().objects: o.hide_render = o is not done[name][0]
+                bf = set(H.S().objects); mn, mx = H.bounds([done[name][0]]); H.cycles(24); H.stage(wall_y=mx.y + 0.3); c = (mn + mx) * 0.5; d = max((mx - mn).length, 0.3)
+                H.camera((c.x - 0.75 * d, mn.y - 1.05 * d, c.z + 0.35 * d), tuple(c), 35, 11); H.render(os.path.join(REV, name + ".jpg"), 1000, 640, 24); done[name][0].hide_render = True; print("HERO_REVIEWED", name)
+                for o in [o for o in H.S().objects if o not in bf]: bpy.data.objects.remove(o)
+            except Exception as ex: print("REVIEW_FAILED", name, ex)
+            continue
         try:
             review(name, done, table[name]); print("HERO_REVIEWED", name)
         except Exception as ex:

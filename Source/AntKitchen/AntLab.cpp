@@ -509,7 +509,7 @@ FString VariantName(TCHAR Id)
 	if (GLab && GLab->Id.Len() > 0 && GLab->Id[0] == Id) { return GLab->Name; }
 	// (only the names; the menu shows them before anything is loaded)
 	if (Id == TEXT('A')) { return TEXT("Двушка"); }
-	if (Id == TEXT('B')) { return TEXT("Студия"); }
+	if (Id == TEXT('B')) { return TEXT("Лофт"); }
 	if (Id == TEXT('C')) { return TEXT("Проходные комнаты"); }
 	if (Id == TEXT('D')) { return TEXT("Евродвушка"); }
 	if (Id == TEXT('E')) { return TEXT("Дом в два этажа"); }
@@ -586,6 +586,10 @@ FVector HomeFor(const FVector& From)
 {
 	const FAntLabVariant* V = Get();
 	if (!V) { return FVector::ZeroVector; }
+	if (FMath::Abs(V->Nest2.Z - V->Nest.Z) > 500.f)   // (the loft: one door on the floor, one on the mezzanine: height counts)
+	{
+		return FVector::DistSquared(From, V->Nest2) < FVector::DistSquared(From, V->Nest) ? V->Nest2 : V->Nest;
+	}
 	return FVector::DistSquared2D(From, V->Nest2) < FVector::DistSquared2D(From, V->Nest) ? V->Nest2 : V->Nest;
 }
 

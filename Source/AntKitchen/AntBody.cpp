@@ -100,6 +100,34 @@ const FAntBodyArt& Art()
 	{
 		bTried = true;
 		const TCHAR* Dir = TEXT("/Game/Ant");
+		// v15.0: the ant modelled anew (Tools/blender/ant_v2.py): the same joints and frame, one atlas. -AntAntV1: the old one.
+		if (!FParse::Param(FCommandLine::Get(), TEXT("AntAntV1")))
+		{
+			auto Load = [Dir](const TCHAR* Piece) { return NpcRig::LoadMesh(Dir, *(FString(TEXT("SM_AntV2_")) + Piece)); };
+			A.Mat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Ant/V2/MI_AntV2.MI_AntV2"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+			auto Part = [&A, &Load](const TCHAR* Piece)
+			{
+				AntArt::FPart P;
+				P.Mesh = Load(Piece);
+				P.Material = A.Mat;
+				if (P.Mesh) { P.Bounds = P.Mesh->GetBoundingBox(); }
+				P.LongAxis = 0;
+				return P;
+			};
+			A.Head = Load(TEXT("Head")); A.Jaw = Load(TEXT("Jaw")); A.Thorax = Load(TEXT("Thorax")); A.Petiole = Load(TEXT("Petiole")); A.Gaster = Load(TEXT("Gaster"));
+			A.Tibia = Load(TEXT("Tibia")); A.Tarsus = Load(TEXT("Tarsus")); A.FlagA = Load(TEXT("FlagA")); A.FlagB = Load(TEXT("FlagB"));
+			A.Coxa = Part(TEXT("Coxa")); A.Femur = Part(TEXT("Femur")); A.Scape = Part(TEXT("Scape"));
+			A.Whole = Load(TEXT("Whole"));
+			A.bValid = A.Mat && A.Head && A.Jaw && A.Thorax && A.Petiole && A.Gaster && A.Tibia && A.Tarsus && A.FlagA && A.FlagB
+				&& A.Femur.IsValid() && A.Coxa.IsValid() && A.Scape.IsValid() && AntArt::Get(TEXT("SM_Ant_Body")).IsValid();
+			if (A.bValid)
+			{
+				A.Mat->AddToRoot();
+				UE_LOG(LogTemp, Display, TEXT("ANTBODY art v2 ready: the new ant (swarm body %s)"), A.Whole ? TEXT("too") : TEXT("missing"));
+				return A;
+			}
+			A = FAntBodyArt();
+		}
 		A.Head = NpcRig::LoadMesh(Dir, TEXT("SM_AntB_Head"));
 		A.Jaw = NpcRig::LoadMesh(Dir, TEXT("SM_AntB_Jaw"));
 		A.Thorax = NpcRig::LoadMesh(Dir, TEXT("SM_AntB_Thorax"));
@@ -117,6 +145,21 @@ const FAntBodyArt& Art()
 		UE_LOG(LogTemp, Display, TEXT("ANTBODY art %s"), A.bValid ? TEXT("ready: the jointed ant") : TEXT("MISSING: the old ant is used"));
 	}
 	return A;
+}
+
+UStaticMesh* SwarmMesh()
+{
+	const FAntBodyArt& A = Art();
+	return A.bValid && A.Whole ? A.Whole : AntArt::Get(TEXT("SM_Ant_Body")).Mesh;
+}
+
+void SwarmTextures(UMaterialInstanceDynamic* M, const UStaticMesh* Mesh)
+{
+	const FAntBodyArt& A = Art();
+	if (!M || !A.bValid || !A.Whole || Mesh != A.Whole) { return; }
+	UTexture* T = nullptr;
+	if (A.Mat->GetTextureParameterValue(TEXT("BaseColor"), T) && T) { M->SetTextureParameterValue(TEXT("BaseTex"), T); }
+	if (A.Mat->GetTextureParameterValue(TEXT("Normal"), T) && T) { M->SetTextureParameterValue(TEXT("NormalTex"), T); }
 }
 
 FVector HipLocal(int32 Leg)
@@ -212,7 +255,7 @@ void UAntBodyComponent::BuildPieces(USceneComponent* Parent)
 	for (int32 i = 0; i < AntMat::Count; ++i)
 	{
 		// One instance per ant and look (not per piece): the colony tint is its "Tint" parameter, set by AAntCharacter::OnRep_BodyColor.
-		UMaterialInterface* Base = AntArt::Get(MatFrom[i]).Material;
+		UMaterialInterface* Base = Art.Mat ? Art.Mat : AntArt::Get(MatFrom[i]).Material;
 		Mats[i] = Base ? UMaterialInstanceDynamic::Create(Base, GetTransientPackage()) : nullptr;
 		if (Mats[i])
 		{

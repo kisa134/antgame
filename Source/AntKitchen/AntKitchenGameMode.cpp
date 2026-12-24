@@ -892,7 +892,8 @@ void AAntKitchenGameMode::RestartPlayer(AController* NewPlayer)
 	const uint8 Team = PS ? PS->Team : 0;
 	if (AntLab::Get() && Team == 0)
 	{
-		RestartPlayerAtTransform(NewPlayer, FTransform(FRotator(0.f, FMath::FRandRange(-180.f, 180.f), 0.f), AntLab::SpawnPoint()));   // KAN-37: in front of the lab nest
+		const bool bLoft = AntLab::Get()->Id == TEXT("B");   // (v15.0: up on the mezzanine, facing the room and the big window)
+		RestartPlayerAtTransform(NewPlayer, FTransform(FRotator(0.f, bLoft ? FMath::FRandRange(-60.f, -35.f) : FMath::FRandRange(-180.f, 180.f), 0.f), AntLab::SpawnPoint()));   // KAN-37: in front of the lab nest
 		return;
 	}
 	const FVector Nest = AKitchenBuilder::NestLocation(Team);

@@ -83,6 +83,9 @@ struct FAntBodyArt
 	UStaticMesh* FlagB = nullptr;
 	/** The Meshy parts that are used as they are (copies: AntArt's own table may move when it grows). */
 	AntArt::FPart Coxa, Femur, Scape;
+	/** v15.0, the new ant: its one material (null: the Meshy parts' own) and its whole body in one mesh (the swarm). */
+	UMaterialInterface* Mat = nullptr;
+	UStaticMesh* Whole = nullptr;
 	bool bValid = false;
 };
 
@@ -109,6 +112,9 @@ namespace AntRig
 
 	ANTKITCHEN_API bool Enabled();
 	ANTKITCHEN_API const FAntBodyArt& Art();
+	/** The body the swarm and the trail workers wear, and its textures for M_SwarmAntArt. */
+	ANTKITCHEN_API UStaticMesh* SwarmMesh();
+	ANTKITCHEN_API void SwarmTextures(UMaterialInstanceDynamic* M, const UStaticMesh* Mesh);
 	ANTKITCHEN_API FVector HipLocal(int32 Leg);
 	ANTKITCHEN_API FVector HomeLocal(int32 Leg);
 	ANTKITCHEN_API FVector FeelerLocal(int32 Side);          // on the head piece

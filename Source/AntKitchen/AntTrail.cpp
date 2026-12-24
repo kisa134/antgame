@@ -1,4 +1,5 @@
 ﻿#include "AntTrail.h"
+#include "AntBody.h"
 #include "Map4Look.h"
 #include "AntAudio.h"
 #include "Misc/CommandLine.h"
@@ -116,6 +117,7 @@ UInstancedStaticMeshComponent* AAntTrailNet::MakeWorkerPart(const TCHAR* Name, c
 		M->SetScalarParameterValue(TEXT("LegMode"), LegMode);
 		M->SetVectorParameterValue(TEXT("Color"), Color);
 		M->SetVectorParameterValue(TEXT("Glow"), FLinearColor::Black);
+		AntRig::SwarmTextures(M, Mesh);
 		C->SetMaterial(0, M);
 		MIDs.Add(M);
 	}
@@ -135,7 +137,7 @@ void AAntTrailNet::BeginPlay()
 	}
 	// Workers: the swarm's look (the same GPU-walked ants, AntSwarm.cpp).
 	constexpr float K = 0.7f * AAntCharacter::AntShrink;
-	UStaticMesh* ArtMesh = AntArt::Get(TEXT("SM_Ant_Body")).Mesh;
+	UStaticMesh* ArtMesh = AntRig::SwarmMesh();
 	const bool bArtMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Swarm/M_SwarmAntArt.M_SwarmAntArt")) != nullptr;
 	if (ArtMesh && bArtMat)
 	{

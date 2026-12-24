@@ -242,7 +242,7 @@ def unwrap(o, angle=60.0, margin=0.004):
 # ------------------------------------------------------------------------------------------------ bake: procedural -> game textures
 def cycles(samples=64, gpu=True):
     sc = S(); sc.render.engine = "CYCLES"
-    if gpu:
+    if gpu and not os.environ.get("HERO_CPU"):      # (HERO_CPU=1: another program holds the video memory)
         pr = bpy.context.preferences.addons["cycles"].preferences
         try:
             pr.compute_device_type = "OPTIX"; pr.get_devices()

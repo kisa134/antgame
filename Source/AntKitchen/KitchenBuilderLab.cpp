@@ -86,7 +86,7 @@ void AKitchenBuilder::BuildLab()
 		if (B.Tag == TEXT("ceiling"))
 		{
 			C->ComponentTags.Add(TEXT("LabCeiling"));
-			C->SetCastShadow(false);   // (lit from inside: the ceiling must not shade the rooms from the sky light)
+			C->SetCastShadow(V->Id == TEXT("B"));   // (lit from inside: the ceiling must not shade the rooms from the sky light; the loft: the sun comes in at its big window only)
 			if (bNoCeiling) { C->SetVisibility(false); }
 		}
 		AntLabFinish::DressBox(B, C);   // KAN-45: the finish (the structure is hidden behind its panels; collision and tags stay as they are)

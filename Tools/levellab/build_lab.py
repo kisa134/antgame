@@ -78,7 +78,7 @@ def flat_art():
     global _FLAT
     if _FLAT is None:
         _FLAT = {}
-        for s in ('hero_living', 'hero_bedroom', 'hero_bath', 'hero_hall', 'hero_fkitchen', 'hero_fliving', 'hero_corridor', 'hero_loggia'):
+        for s in ('hero_living', 'hero_bedroom', 'hero_bath', 'hero_hall', 'hero_fkitchen', 'hero_fliving', 'hero_corridor', 'hero_loggia', 'hero_loft'):
             f = os.path.join(ROOT, 'SourceArt', 'Blender', s, s + '_manifest.json')
             if not os.path.isfile(f):
                 continue
@@ -1013,7 +1013,11 @@ def variant_A():
     F.cake = dict(at=[5.8, 1.8, 0.75], node='cake', where='на праздничном столе в гостиной')
     return F
 
-VARIANTS = {'A': variant_A}
+def variant_B():
+    import types, variant_loft
+    return variant_loft.make(types.SimpleNamespace(**globals()))      # v15.0 «Лофт»
+
+VARIANTS = {'A': variant_A, 'B': variant_B}
 
 # ---------------------------------------------------------------------------------------------------------- export
 
@@ -1021,10 +1025,10 @@ def export(F):
     xs = [r['rect'][0] for r in F.rooms] + [r['rect'][2] for r in F.rooms]
     ys = [r['rect'][1] for r in F.rooms] + [r['rect'][3] for r in F.rooms]
     return dict(id=F.vid, name=F.name, note=F.area_note, version=2, uu_per_m=UU, sprint_mps=round(SPRINT, 4),
-                origin_uu=[60000.0, 0.0, 0.0], bounds=[min(xs), min(ys), max(xs), max(ys)], ceiling=CEIL,
+                origin_uu=[60000.0, 0.0, 0.0], bounds=[min(xs), min(ys), max(xs), max(ys)], ceiling=getattr(F, 'ceil', CEIL),
                 rooms=F.rooms, boxes=F.boxes, zones=F.zones, hatches=F.hatches, cover=F.cover, nest=F.nest,
                 food=F.food, cake=F.cake, human=F.human, nodes=list(F.nodes.values()), edges=F.edges,
-                art=F.art, movers=F.movers, homes=F.homes, slots=F.slots, climb_art=F.climb_art, ghost_art=F.ghost_art, pets=F.pets, water=dict(basins=F.basins), media=getattr(F, 'media', []))
+                art=F.art, movers=F.movers, homes=F.homes, slots=F.slots, climb_art=F.climb_art, ghost_art=F.ghost_art, pets=F.pets, water=dict(basins=F.basins), media=getattr(F, 'media', []), **(dict(entries=F.entries) if hasattr(F, 'entries') else {}))
 
 # ---------------------------------------------------------------------------------------------------------- the check
 
@@ -1156,7 +1160,7 @@ def check(D):
         lines.append('   floor route: %s; high route: %s' % ('yes' if floor_ok else 'NO', 'yes' if high_ok else 'NO'))
         # every distinct way in: which first edge into the living room the fastest path uses, banning the others in turn
         ways = []
-        entries = [('дверь из коридора', ('cE', 'lDoor')), ('лоджия', ('gL', 'lBal')), ('кабель-канал', ('cabHole', 'cabL')), ('плинтус из спальни', ('lSkirt', 'bSkirt'))]
+        entries = D.get('entries') or [('дверь из коридора', ('cE', 'lDoor')), ('лоджия', ('gL', 'lBal')), ('кабель-канал', ('cabHole', 'cabL')), ('плинтус из спальни', ('lSkirt', 'bSkirt'))]
         for name, (a, b) in entries:
             DD = dict(D); DD['edges'] = [e for e in D['edges'] if not any(set((e['a'], e['b'])) == set(pr) for nm, pr in entries if nm != name)]
             dd, _ = dijkstra(DD, src, gates)

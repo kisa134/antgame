@@ -190,11 +190,12 @@ void AAntLifeWorld::BuildFlat()
 	}
 	if (Disp)
 	{
-		const float YW = 38.f * V->M, YH = YW * 9.f / 16.f;   // 25 m away, a 75 degree view
+		const bool bLoft = V->Id == TEXT("B");   // (a window up to the ceiling: a larger picture)
+		const float YW = (bLoft ? 84.f : 38.f) * V->M, YH = YW * 9.f / 16.f;   // 25 m away, a 75 degree view
 		for (int32 s = 0; s < 2; ++s)
 		{
 			const FVector N = s == 0 ? FVector(0.f, 1.f, 0.f) : FVector(0.f, -1.f, 0.f);
-			const FVector At = V->W(FVector(4.2f, s == 0 ? -26.4f : 31.9f, -0.2f));
+			const FVector At = V->W(FVector(4.2f, s == 0 ? -26.4f : 31.9f, bLoft ? 6.f : -0.2f));
 			if (UStaticMeshComponent* Q = Mesh(TEXT("SM_Life_Quad"), FTransform(MediaFacing(N, FVector::UpVector), At, FVector(-YW / 100.f, YH / 100.f, 1.f)), nullptr, false))
 			{
 				UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Disp, this);

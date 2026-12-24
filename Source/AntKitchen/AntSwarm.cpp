@@ -1,4 +1,5 @@
 ﻿#include "AntSwarm.h"
+#include "AntBody.h"
 #include "Map4Look.h"
 #include "AntRagdoll.h"
 #include "AntArmy.h"
@@ -84,6 +85,7 @@ UInstancedStaticMeshComponent* AAntSwarm::MakePart(const TCHAR* Name, const FVec
 		M->SetScalarParameterValue(TEXT("LegMode"), LegMode);
 		M->SetVectorParameterValue(TEXT("Color"), Color);
 		M->SetVectorParameterValue(TEXT("Glow"), Glow);
+		AntRig::SwarmTextures(M, Mesh);
 		C->SetMaterial(0, M);
 		MIDs.Add(M);
 	}
@@ -107,7 +109,7 @@ void AAntSwarm::BeginPlay()
 	// Workers: the same ant as the player (low-poly copy of the Meshy body), a bit smaller.
 	constexpr float K = 0.7f * AAntCharacter::AntShrink;
 	// The Nanite ant body: Nanite draws tens of thousands of tiny instances cheaply.
-	UStaticMesh* ArtMesh = AntArt::Get(TEXT("SM_Ant_Body")).Mesh;
+	UStaticMesh* ArtMesh = AntRig::SwarmMesh();
 	const bool bArtMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Swarm/M_SwarmAntArt.M_SwarmAntArt")) != nullptr;
 	if (ArtMesh && bArtMat)
 	{
