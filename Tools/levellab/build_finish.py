@@ -151,9 +151,9 @@ FINISH = {
     ],
 }
 
-_BRICK = T('BrickPaint', 0.80, 0.42, 0.32)
-_BRICKW = T('BrickPaint', 1.0, 0.98, 0.94)
-_BRICKD = T('BrickPaint', 0.46, 0.44, 0.44)
+_BRICK = T('BrickPaint', 0.50, 0.300, 0.255)
+_BRICKW = T('BrickPaint', 0.92, 0.91, 0.89)
+_BRICKD = T('BrickPaint', 0.36, 0.37, 0.39)
 def _loft(wall, floor, **k):
     """the loft: brick, one floor through the whole flat, dark steel joinery"""
     return S(WALNUT_J, wall=wall, floor=floor, ceiling='CeilPaint', trim=T('TrimWhite', 0.10, 0.10, 0.11), sill='TrimWalnut', **k)
@@ -161,11 +161,12 @@ _F1, _F2, _F3 = 'LamPlank', 'Parquet', T('LamPlank', 0.62, 0.50, 0.42)
 # v15.0, variant B: its own finish of the rooms (the rest of FINISH stays variant A's)
 FINISH_OF = {
     'B': {
-        'kitchen': [_loft(_BRICKW, _F1, apron='TileSubway'), _loft(_BRICK, _F2, apron='TileSq10'), _loft(_BRICKD, _F3, apron='TileMosaic')],
-        'living': [_loft(_BRICK, _F1), _loft(_BRICKW, _F2), _loft(_BRICK, _F3)],
-        'bedroom': [_loft(_BRICK, _F1), _loft(_BRICKW, _F2), _loft(_BRICK, _F3)],
-        'hall': [_loft(T('WallPaint', 0.30, 0.38, 0.40), _F1), _loft(T('WallPaint', 0.80, 0.62, 0.30), _F2), _loft(T('WallPaint', 0.36, 0.42, 0.34), _F3)],
-        'mezz': [_loft(_BRICKW, T('LamPlank', 1.12, 1.0, 0.86)), _loft(_BRICK, 'Lam3Strip'), _loft(_BRICKW, _F1)],
+        # (one tall room: brick and floor are the same in every set, or the game's draw per room paints one wall in two colours)
+        'kitchen': [_loft(_BRICK, _F1, apron='TileSubway'), _loft(_BRICK, _F1, apron='TileSq10'), _loft(_BRICK, _F1, apron='TileMosaic')],
+        'living': [_loft(_BRICK, _F1)] * 3,
+        'bedroom': [_loft(_BRICK, _F1)] * 3,
+        'hall': [_loft(T('WallPaint', 0.30, 0.38, 0.40), _F1), _loft(T('WallPaint', 0.80, 0.62, 0.30), _F1), _loft(T('WallPaint', 0.36, 0.42, 0.34), _F1)],
+        'mezz': [_loft(_BRICK, _F1)] * 3,
     },
 }
 
@@ -339,7 +340,7 @@ def panels_of(F, vid):
                         continue
                     dk = on_deck(P) if not is_raw else ''
                     if dk and a == 2 and sg > 0 and any(abs(p - d['z']) < 1e-4 for d in decks): cls, room = 'floor', dk
-                    elif dk and cls == 'wall': room = dk
+                    elif dk and a != 2 and cls in ('wall', 'reveal') and P[2] > decks[0]['z']: cls, room = 'wall', dk      # (over a partition too)
                     if cls in ('reveal', 'out', 'raw', 'gap'):
                         room = '*'
                     parts = [(r, cls)]

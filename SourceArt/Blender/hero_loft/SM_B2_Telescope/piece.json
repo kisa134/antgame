@@ -1,0 +1,82 @@
+{
+ "name": "SM_B2_Telescope",
+ "file": "SM_B2_Telescope.fbx",
+ "set": "hero_loft",
+ "break_class": "wood",
+ "textures": {
+  "C": "SM_B2_Telescope/tex/T_SM_B2_Telescope_C.png",
+  "N": "SM_B2_Telescope/tex/T_SM_B2_Telescope_N.png",
+  "R": "SM_B2_Telescope/tex/T_SM_B2_Telescope_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_B2_Telescope_Brk0",
+   "file": "SM_B2_Telescope_Brk0.fbx",
+   "triangles": 2296,
+   "bbox_min_m": [
+    -0.3258,
+    -0.194,
+    -0.0041
+   ],
+   "bbox_max_m": [
+    0.3258,
+    0.374,
+    0.985
+   ],
+   "materials": [
+    "Hero_SM_B2_Telescope",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_Telescope_Brk1",
+   "file": "SM_B2_Telescope_Brk1.fbx",
+   "triangles": 2596,
+   "bbox_min_m": [
+    -0.3384,
+    -0.4085,
+    0.8951
+   ],
+   "bbox_max_m": [
+    0.3258,
+    0.3859,
+    1.1101
+   ],
+   "materials": [
+    "Hero_SM_B2_Telescope",
+    "Break"
+   ]
+  }
+ ],
+ "note": "the loft: a brass telescope on the mezzanine",
+ "kept_slots": [],
+ "triangles": 4892,
+ "bbox_min_m": [
+  -0.3384,
+  -0.4085,
+  -0.0041
+ ],
+ "bbox_max_m": [
+  0.3258,
+  0.3859,
+  1.1101
+ ],
+ "materials": [
+  "Hero_SM_B2_Telescope"
+ ],
+ "lod_triangles": [
+  4892,
+  1712,
+  587
+ ],
+ "ucx": 2,
+ "room": "loft",
+ "ru": "Телескоп",
+ "size_uu": [
+  1262,
+  1509,
+  2117
+ ]
+}

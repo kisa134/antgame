@@ -1,0 +1,924 @@
+{
+ "note": "Hero art of the flat, loft (Tools/blender/hero_flat.py, KAN-41): LOD0 + UCX in <name>.fbx, _LOD1/_LOD2, _Brk<i> pieces; tex/T_<name>_{C,N,R}.png; 'attach' = where a part sits on its parent and how it moves (metres, the parent's frame, front -Y)",
+ "pieces": [
+  {
+   "name": "SM_B2_BigWindow",
+   "file": "SM_B2_BigWindow.fbx",
+   "set": "hero_loft",
+   "break_class": "metal",
+   "textures": {
+    "C": "SM_B2_BigWindow/tex/T_SM_B2_BigWindow_C.png",
+    "N": "SM_B2_BigWindow/tex/T_SM_B2_BigWindow_N.png",
+    "R": "SM_B2_BigWindow/tex/T_SM_B2_BigWindow_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_B2_BigWindow_Brk0",
+     "file": "SM_B2_BigWindow_Brk0.fbx",
+     "triangles": 432,
+     "bbox_min_m": [
+      -1.8,
+      -0.03,
+      0.0
+     ],
+     "bbox_max_m": [
+      1.8,
+      0.03,
+      3.4
+     ],
+     "materials": [
+      "Hero_SM_B2_BigWindow",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_BigWindow_Brk1",
+     "file": "SM_B2_BigWindow_Brk1.fbx",
+     "triangles": 608,
+     "bbox_min_m": [
+      -1.104,
+      -0.022,
+      0.05
+     ],
+     "bbox_max_m": [
+      1.104,
+      0.022,
+      3.35
+     ],
+     "materials": [
+      "Hero_SM_B2_BigWindow",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_BigWindow_Brk2",
+     "file": "SM_B2_BigWindow_Brk2.fbx",
+     "triangles": 456,
+     "bbox_min_m": [
+      -1.75,
+      -0.02,
+      0.827
+     ],
+     "bbox_max_m": [
+      1.75,
+      0.02,
+      2.573
+     ],
+     "materials": [
+      "Hero_SM_B2_BigWindow",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_BigWindow_Brk3",
+     "file": "SM_B2_BigWindow_Brk3.fbx",
+     "triangles": 636,
+     "bbox_min_m": [
+      -0.34,
+      -0.2753,
+      1.3794
+     ],
+     "bbox_max_m": [
+      0.34,
+      -0.0297,
+      2.4895
+     ],
+     "materials": [
+      "Hero_SM_B2_BigWindow",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_BigWindow_Brk4",
+     "file": "SM_B2_BigWindow_Brk4.fbx",
+     "triangles": 1052,
+     "bbox_min_m": [
+      -1.86,
+      -0.46,
+      -0.28
+     ],
+     "bbox_max_m": [
+      1.86,
+      -0.03,
+      -0.002
+     ],
+     "materials": [
+      "Hero_SM_B2_BigWindow",
+      "Break"
+     ]
+    }
+   ],
+   "note": "the loft: steel workshop window with an oak sill",
+   "kept_slots": [],
+   "triangles": 3184,
+   "bbox_min_m": [
+    -1.86,
+    -0.46,
+    -0.28
+   ],
+   "bbox_max_m": [
+    1.86,
+    0.03,
+    3.4
+   ],
+   "materials": [
+    "Hero_SM_B2_BigWindow"
+   ],
+   "lod_triangles": [
+    3184,
+    1114,
+    381
+   ],
+   "ucx": 12,
+   "room": "loft",
+   "ru": "Окно во всю стену",
+   "size_uu": [
+    7068,
+    931,
+    6992
+   ]
+  },
+  {
+   "name": "SM_B2_Bike",
+   "file": "SM_B2_Bike.fbx",
+   "set": "hero_loft",
+   "break_class": "metal",
+   "textures": {
+    "C": "SM_B2_Bike/tex/T_SM_B2_Bike_C.png",
+    "N": "SM_B2_Bike/tex/T_SM_B2_Bike_N.png",
+    "R": "SM_B2_Bike/tex/T_SM_B2_Bike_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_B2_Bike_Brk0",
+     "file": "SM_B2_Bike_Brk0.fbx",
+     "triangles": 772,
+     "bbox_min_m": [
+      -0.5264,
+      -0.14,
+      0.0048
+     ],
+     "bbox_max_m": [
+      0.3806,
+      0.1419,
+      0.804
+     ],
+     "materials": [
+      "Hero_SM_B2_Bike",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_Bike_Brk1",
+     "file": "SM_B2_Bike_Brk1.fbx",
+     "triangles": 5772,
+     "bbox_min_m": [
+      -0.8769,
+      -0.0625,
+      -0.0
+     ],
+     "bbox_max_m": [
+      -0.1753,
+      0.0625,
+      0.6919
+     ],
+     "materials": [
+      "Hero_SM_B2_Bike",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_Bike_Brk2",
+     "file": "SM_B2_Bike_Brk2.fbx",
+     "triangles": 6180,
+     "bbox_min_m": [
+      0.1752,
+      -0.0625,
+      -0.0
+     ],
+     "bbox_max_m": [
+      0.855,
+      0.0625,
+      0.692
+     ],
+     "materials": [
+      "Hero_SM_B2_Bike",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_Bike_Brk3",
+     "file": "SM_B2_Bike_Brk3.fbx",
+     "triangles": 2680,
+     "bbox_min_m": [
+      -0.806,
+      -0.2215,
+      0.3339
+     ],
+     "bbox_max_m": [
+      0.4575,
+      0.2215,
+      1.035
+     ],
+     "materials": [
+      "Hero_SM_B2_Bike",
+      "Break"
+     ]
+    }
+   ],
+   "note": "the loft: a city bicycle",
+   "kept_slots": [],
+   "triangles": 15404,
+   "bbox_min_m": [
+    -0.8769,
+    -0.2215,
+    -0.0
+   ],
+   "bbox_max_m": [
+    0.855,
+    0.2215,
+    1.035
+   ],
+   "materials": [
+    "Hero_SM_B2_Bike"
+   ],
+   "lod_triangles": [
+    15404,
+    5391,
+    1848
+   ],
+   "ucx": 4,
+   "room": "loft",
+   "ru": "Велосипед",
+   "size_uu": [
+    3291,
+    842,
+    1966
+   ]
+  },
+  {
+   "name": "SM_B2_LightString",
+   "file": "SM_B2_LightString.fbx",
+   "set": "hero_loft",
+   "break_class": "plastic",
+   "textures": {
+    "C": "SM_B2_LightString/tex/T_SM_B2_LightString_C.png",
+    "N": "SM_B2_LightString/tex/T_SM_B2_LightString_N.png",
+    "R": "SM_B2_LightString/tex/T_SM_B2_LightString_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_B2_LightString_Brk0",
+     "file": "SM_B2_LightString_Brk0.fbx",
+     "triangles": 932,
+     "bbox_min_m": [
+      -1.77,
+      -1.57,
+      2.9359
+     ],
+     "bbox_max_m": [
+      1.77,
+      1.76,
+      3.792
+     ],
+     "materials": [
+      "Hero_SM_B2_LightString",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_LightString_Brk1",
+     "file": "SM_B2_LightString_Brk1.fbx",
+     "triangles": 2590,
+     "bbox_min_m": [
+      -1.6219,
+      -1.4393,
+      2.8134
+     ],
+     "bbox_max_m": [
+      -0.1281,
+      -0.1107,
+      3.3648
+     ],
+     "materials": [
+      "Hero_SM_B2_LightString",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_LightString_Brk2",
+     "file": "SM_B2_LightString_Brk2.fbx",
+     "triangles": 2590,
+     "bbox_min_m": [
+      0.1281,
+      0.128,
+      2.8482
+     ],
+     "bbox_max_m": [
+      1.6219,
+      1.612,
+      3.6533
+     ],
+     "materials": [
+      "Hero_SM_B2_LightString",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_LightString_Brk3",
+     "file": "SM_B2_LightString_Brk3.fbx",
+     "triangles": 2082,
+     "bbox_min_m": [
+      -0.039,
+      -0.1781,
+      0.7596
+     ],
+     "bbox_max_m": [
+      0.1399,
+      0.0302,
+      2.9502
+     ],
+     "materials": [
+      "Hero_SM_B2_LightString",
+      "Break"
+     ]
+    }
+   ],
+   "note": "the loft: festoon cable over the table: the ants' cableway",
+   "kept_slots": [
+    "Bulb"
+   ],
+   "triangles": 8194,
+   "bbox_min_m": [
+    -1.77,
+    -1.57,
+    0.7596
+   ],
+   "bbox_max_m": [
+    1.77,
+    1.76,
+    3.792
+   ],
+   "materials": [
+    "Hero_SM_B2_LightString",
+    "Bulb"
+   ],
+   "lod_triangles": [
+    8194,
+    2866,
+    983
+   ],
+   "ucx": 1,
+   "room": "loft",
+   "ru": "Трос с лампочками",
+   "size_uu": [
+    6726,
+    6327,
+    5762
+   ]
+  },
+  {
+   "name": "SM_B2_MezzRail",
+   "file": "SM_B2_MezzRail.fbx",
+   "set": "hero_loft",
+   "break_class": "metal",
+   "textures": {
+    "C": "SM_B2_MezzRail/tex/T_SM_B2_MezzRail_C.png",
+    "N": "SM_B2_MezzRail/tex/T_SM_B2_MezzRail_N.png",
+    "R": "SM_B2_MezzRail/tex/T_SM_B2_MezzRail_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_B2_MezzRail_Brk0",
+     "file": "SM_B2_MezzRail_Brk0.fbx",
+     "triangles": 848,
+     "bbox_min_m": [
+      -3.6,
+      -3.8,
+      2.38
+     ],
+     "bbox_max_m": [
+      0.038,
+      0.045,
+      2.554
+     ],
+     "materials": [
+      "Hero_SM_B2_MezzRail",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_MezzRail_Brk1",
+     "file": "SM_B2_MezzRail_Brk1.fbx",
+     "triangles": 320,
+     "bbox_min_m": [
+      -0.16,
+      -0.16,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.02,
+      0.02,
+      2.4
+     ],
+     "materials": [
+      "Hero_SM_B2_MezzRail",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_MezzRail_Brk2",
+     "file": "SM_B2_MezzRail_Brk2.fbx",
+     "triangles": 1856,
+     "bbox_min_m": [
+      -3.602,
+      -2.945,
+      2.55
+     ],
+     "bbox_max_m": [
+      0.02,
+      0.01,
+      3.42
+     ],
+     "materials": [
+      "Hero_SM_B2_MezzRail",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_MezzRail_Brk3",
+     "file": "SM_B2_MezzRail_Brk3.fbx",
+     "triangles": 188,
+     "bbox_min_m": [
+      -3.6,
+      -0.042,
+      3.42
+     ],
+     "bbox_max_m": [
+      0.018,
+      0.018,
+      3.45
+     ],
+     "materials": [
+      "Hero_SM_B2_MezzRail",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_MezzRail_Brk4",
+     "file": "SM_B2_MezzRail_Brk4.fbx",
+     "triangles": 188,
+     "bbox_min_m": [
+      -0.042,
+      -2.93,
+      3.42
+     ],
+     "bbox_max_m": [
+      0.018,
+      -0.042,
+      3.45
+     ],
+     "materials": [
+      "Hero_SM_B2_MezzRail",
+      "Break"
+     ]
+    }
+   ],
+   "note": "the loft: steel edge of the mezzanine, column, cable railing",
+   "kept_slots": [],
+   "triangles": 3400,
+   "bbox_min_m": [
+    -3.602,
+    -3.8,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.038,
+    0.045,
+    3.45
+   ],
+   "materials": [
+    "Hero_SM_B2_MezzRail"
+   ],
+   "lod_triangles": [
+    3400,
+    1190,
+    407
+   ],
+   "ucx": 17,
+   "room": "loft",
+   "ru": "Перила антресоли",
+   "size_uu": [
+    6916,
+    7305,
+    6555
+   ]
+  },
+  {
+   "name": "SM_B2_Monstera",
+   "file": "SM_B2_Monstera.fbx",
+   "set": "hero_loft",
+   "break_class": "ceramic",
+   "textures": {
+    "C": "SM_B2_Monstera/tex/T_SM_B2_Monstera_C.png",
+    "N": "SM_B2_Monstera/tex/T_SM_B2_Monstera_N.png",
+    "R": "SM_B2_Monstera/tex/T_SM_B2_Monstera_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_B2_Monstera_Brk0",
+     "file": "SM_B2_Monstera_Brk0.fbx",
+     "triangles": 1704,
+     "bbox_min_m": [
+      -0.222,
+      -0.222,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.222,
+      0.222,
+      0.342
+     ],
+     "materials": [
+      "Hero_SM_B2_Monstera",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_Monstera_Brk1",
+     "file": "SM_B2_Monstera_Brk1.fbx",
+     "triangles": 4020,
+     "bbox_min_m": [
+      -0.0597,
+      -0.0554,
+      0.2894
+     ],
+     "bbox_max_m": [
+      0.1059,
+      0.0597,
+      2.1517
+     ],
+     "materials": [
+      "Hero_SM_B2_Monstera",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_Monstera_Brk2",
+     "file": "SM_B2_Monstera_Brk2.fbx",
+     "triangles": 9300,
+     "bbox_min_m": [
+      -0.8209,
+      -0.846,
+      0.4063
+     ],
+     "bbox_max_m": [
+      0.4508,
+      0.5116,
+      2.2552
+     ],
+     "materials": [
+      "Hero_SM_B2_Monstera",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_Monstera_Brk3",
+     "file": "SM_B2_Monstera_Brk3.fbx",
+     "triangles": 7440,
+     "bbox_min_m": [
+      -0.6708,
+      0.0057,
+      0.5066
+     ],
+     "bbox_max_m": [
+      0.4652,
+      0.7616,
+      1.9462
+     ],
+     "materials": [
+      "Hero_SM_B2_Monstera",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_Monstera_Brk4",
+     "file": "SM_B2_Monstera_Brk4.fbx",
+     "triangles": 7440,
+     "bbox_min_m": [
+      -0.9482,
+      -0.7825,
+      0.6564
+     ],
+     "bbox_max_m": [
+      0.2843,
+      0.4745,
+      2.088
+     ],
+     "materials": [
+      "Hero_SM_B2_Monstera",
+      "Break"
+     ]
+    }
+   ],
+   "note": "the loft: a two metre monstera",
+   "kept_slots": [],
+   "triangles": 29904,
+   "bbox_min_m": [
+    -0.9482,
+    -0.846,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.4652,
+    0.7616,
+    2.2552
+   ],
+   "materials": [
+    "Hero_SM_B2_Monstera"
+   ],
+   "lod_triangles": [
+    29904,
+    10466,
+    3587
+   ],
+   "ucx": 2,
+   "room": "loft",
+   "ru": "Монстера",
+   "size_uu": [
+    2685,
+    3054,
+    4285
+   ]
+  },
+  {
+   "name": "SM_B2_Stairs",
+   "file": "SM_B2_Stairs.fbx",
+   "set": "hero_loft",
+   "break_class": "wood",
+   "textures": {
+    "C": "SM_B2_Stairs/tex/T_SM_B2_Stairs_C.png",
+    "N": "SM_B2_Stairs/tex/T_SM_B2_Stairs_N.png",
+    "R": "SM_B2_Stairs/tex/T_SM_B2_Stairs_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_B2_Stairs_Brk0",
+     "file": "SM_B2_Stairs_Brk0.fbx",
+     "triangles": 1384,
+     "bbox_min_m": [
+      -0.349,
+      -2.6,
+      0.0
+     ],
+     "bbox_max_m": [
+      0.349,
+      0.06,
+      2.55
+     ],
+     "materials": [
+      "Hero_SM_B2_Stairs",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_Stairs_Brk1",
+     "file": "SM_B2_Stairs_Brk1.fbx",
+     "triangles": 696,
+     "bbox_min_m": [
+      -0.335,
+      -2.45,
+      0.1725
+     ],
+     "bbox_max_m": [
+      0.335,
+      0.0,
+      2.3397
+     ],
+     "materials": [
+      "Hero_SM_B2_Stairs",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_Stairs_Brk2",
+     "file": "SM_B2_Stairs_Brk2.fbx",
+     "triangles": 464,
+     "bbox_min_m": [
+      -0.335,
+      -1.57,
+      0.385
+     ],
+     "bbox_max_m": [
+      0.335,
+      -0.22,
+      1.4897
+     ],
+     "materials": [
+      "Hero_SM_B2_Stairs",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_Stairs_Brk3",
+     "file": "SM_B2_Stairs_Brk3.fbx",
+     "triangles": 464,
+     "bbox_min_m": [
+      -0.335,
+      -1.79,
+      0.5975
+     ],
+     "bbox_max_m": [
+      0.335,
+      -0.44,
+      1.7022
+     ],
+     "materials": [
+      "Hero_SM_B2_Stairs",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_Stairs_Brk4",
+     "file": "SM_B2_Stairs_Brk4.fbx",
+     "triangles": 464,
+     "bbox_min_m": [
+      -0.335,
+      -2.01,
+      0.81
+     ],
+     "bbox_max_m": [
+      0.335,
+      -0.66,
+      1.9147
+     ],
+     "materials": [
+      "Hero_SM_B2_Stairs",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_Stairs_Brk5",
+     "file": "SM_B2_Stairs_Brk5.fbx",
+     "triangles": 464,
+     "bbox_min_m": [
+      -0.335,
+      -2.23,
+      1.0225
+     ],
+     "bbox_max_m": [
+      0.335,
+      -0.88,
+      2.1272
+     ],
+     "materials": [
+      "Hero_SM_B2_Stairs",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_Stairs_Brk6",
+     "file": "SM_B2_Stairs_Brk6.fbx",
+     "triangles": 708,
+     "bbox_min_m": [
+      0.343,
+      -2.4864,
+      0.2398
+     ],
+     "bbox_max_m": [
+      0.377,
+      -0.003,
+      3.383
+     ],
+     "materials": [
+      "Hero_SM_B2_Stairs",
+      "Break"
+     ]
+    }
+   ],
+   "note": "the loft: oak treads on steel stringers",
+   "kept_slots": [],
+   "triangles": 4644,
+   "bbox_min_m": [
+    -0.349,
+    -2.6,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.377,
+    0.06,
+    3.383
+   ],
+   "materials": [
+    "Hero_SM_B2_Stairs"
+   ],
+   "lod_triangles": [
+    4644,
+    1624,
+    556
+   ],
+   "ucx": 11,
+   "room": "loft",
+   "ru": "Лестница на антресоль",
+   "size_uu": [
+    1379,
+    5054,
+    6428
+   ]
+  },
+  {
+   "name": "SM_B2_Telescope",
+   "file": "SM_B2_Telescope.fbx",
+   "set": "hero_loft",
+   "break_class": "wood",
+   "textures": {
+    "C": "SM_B2_Telescope/tex/T_SM_B2_Telescope_C.png",
+    "N": "SM_B2_Telescope/tex/T_SM_B2_Telescope_N.png",
+    "R": "SM_B2_Telescope/tex/T_SM_B2_Telescope_R.png"
+   },
+   "collision_lod": 0,
+   "movers": [],
+   "breaks": [
+    {
+     "name": "SM_B2_Telescope_Brk0",
+     "file": "SM_B2_Telescope_Brk0.fbx",
+     "triangles": 2296,
+     "bbox_min_m": [
+      -0.3258,
+      -0.194,
+      -0.0041
+     ],
+     "bbox_max_m": [
+      0.3258,
+      0.374,
+      0.985
+     ],
+     "materials": [
+      "Hero_SM_B2_Telescope",
+      "Break"
+     ]
+    },
+    {
+     "name": "SM_B2_Telescope_Brk1",
+     "file": "SM_B2_Telescope_Brk1.fbx",
+     "triangles": 2596,
+     "bbox_min_m": [
+      -0.3384,
+      -0.4085,
+      0.8951
+     ],
+     "bbox_max_m": [
+      0.3258,
+      0.3859,
+      1.1101
+     ],
+     "materials": [
+      "Hero_SM_B2_Telescope",
+      "Break"
+     ]
+    }
+   ],
+   "note": "the loft: a brass telescope on the mezzanine",
+   "kept_slots": [],
+   "triangles": 4892,
+   "bbox_min_m": [
+    -0.3384,
+    -0.4085,
+    -0.0041
+   ],
+   "bbox_max_m": [
+    0.3258,
+    0.3859,
+    1.1101
+   ],
+   "materials": [
+    "Hero_SM_B2_Telescope"
+   ],
+   "lod_triangles": [
+    4892,
+    1712,
+    587
+   ],
+   "ucx": 2,
+   "room": "loft",
+   "ru": "Телескоп",
+   "size_uu": [
+    1262,
+    1509,
+    2117
+   ]
+  }
+ ]
+}

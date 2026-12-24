@@ -159,8 +159,15 @@ void AKitchenBuilder::BuildLab()
 	{
 		const FVector2D C = R.Rect.GetCenter();
 		const float Radius = (float)R.Rect.GetSize().Size() * 0.9f + 1500.f;
-		MainLamps.Add(Lamp(FVector(C.X, C.Y, V->Origin.Z + V->Ceiling - 300.f) - GetActorLocation(), 18.f, FLinearColor(1.f, 0.95f, 0.88f), Radius, false));
+		float LampZ = V->Ceiling - 300.f;
+		if (V->Id == TEXT("B")) { LampZ = (R.Id == TEXT("bath") || R.Id == TEXT("hall")) ? 1.75f * V->M : 2.9f * V->M; }   // (the loft: under the mezzanine, or low enough to light the tall ceiling)
+		MainLamps.Add(Lamp(FVector(C.X, C.Y, V->Origin.Z + LampZ) - GetActorLocation(), 18.f, FLinearColor(1.f, 0.95f, 0.88f), Radius, false));
 		MainLampBase.Add(18.f);
+	}
+	if (V->Id == TEXT("B"))   // the mezzanine's own lamp
+	{
+		MainLamps.Add(Lamp(V->W(FVector(2.2f, 5.0f, 3.7f)) - GetActorLocation(), 14.f, FLinearColor(1.f, 0.93f, 0.84f), 9000.f, false));
+		MainLampBase.Add(14.f);
 	}
 	if (GetNetMode() != NM_DedicatedServer)
 	{

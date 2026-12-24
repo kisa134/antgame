@@ -1,0 +1,139 @@
+{
+ "name": "SM_B2_BigWindow",
+ "file": "SM_B2_BigWindow.fbx",
+ "set": "hero_loft",
+ "break_class": "metal",
+ "textures": {
+  "C": "SM_B2_BigWindow/tex/T_SM_B2_BigWindow_C.png",
+  "N": "SM_B2_BigWindow/tex/T_SM_B2_BigWindow_N.png",
+  "R": "SM_B2_BigWindow/tex/T_SM_B2_BigWindow_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_B2_BigWindow_Brk0",
+   "file": "SM_B2_BigWindow_Brk0.fbx",
+   "triangles": 432,
+   "bbox_min_m": [
+    -1.8,
+    -0.03,
+    0.0
+   ],
+   "bbox_max_m": [
+    1.8,
+    0.03,
+    3.4
+   ],
+   "materials": [
+    "Hero_SM_B2_BigWindow",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_BigWindow_Brk1",
+   "file": "SM_B2_BigWindow_Brk1.fbx",
+   "triangles": 608,
+   "bbox_min_m": [
+    -1.104,
+    -0.022,
+    0.05
+   ],
+   "bbox_max_m": [
+    1.104,
+    0.022,
+    3.35
+   ],
+   "materials": [
+    "Hero_SM_B2_BigWindow",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_BigWindow_Brk2",
+   "file": "SM_B2_BigWindow_Brk2.fbx",
+   "triangles": 456,
+   "bbox_min_m": [
+    -1.75,
+    -0.02,
+    0.827
+   ],
+   "bbox_max_m": [
+    1.75,
+    0.02,
+    2.573
+   ],
+   "materials": [
+    "Hero_SM_B2_BigWindow",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_BigWindow_Brk3",
+   "file": "SM_B2_BigWindow_Brk3.fbx",
+   "triangles": 636,
+   "bbox_min_m": [
+    -0.34,
+    -0.2753,
+    1.3794
+   ],
+   "bbox_max_m": [
+    0.34,
+    -0.0297,
+    2.4895
+   ],
+   "materials": [
+    "Hero_SM_B2_BigWindow",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_BigWindow_Brk4",
+   "file": "SM_B2_BigWindow_Brk4.fbx",
+   "triangles": 1052,
+   "bbox_min_m": [
+    -1.86,
+    -0.46,
+    -0.28
+   ],
+   "bbox_max_m": [
+    1.86,
+    -0.03,
+    -0.002
+   ],
+   "materials": [
+    "Hero_SM_B2_BigWindow",
+    "Break"
+   ]
+  }
+ ],
+ "note": "the loft: steel workshop window with an oak sill",
+ "kept_slots": [],
+ "triangles": 3184,
+ "bbox_min_m": [
+  -1.86,
+  -0.46,
+  -0.28
+ ],
+ "bbox_max_m": [
+  1.86,
+  0.03,
+  3.4
+ ],
+ "materials": [
+  "Hero_SM_B2_BigWindow"
+ ],
+ "lod_triangles": [
+  3184,
+  1114,
+  381
+ ],
+ "ucx": 12,
+ "room": "loft",
+ "ru": "Окно во всю стену",
+ "size_uu": [
+  7068,
+  931,
+  6992
+ ]
+}

@@ -1,0 +1,139 @@
+{
+ "name": "SM_B2_MezzRail",
+ "file": "SM_B2_MezzRail.fbx",
+ "set": "hero_loft",
+ "break_class": "metal",
+ "textures": {
+  "C": "SM_B2_MezzRail/tex/T_SM_B2_MezzRail_C.png",
+  "N": "SM_B2_MezzRail/tex/T_SM_B2_MezzRail_N.png",
+  "R": "SM_B2_MezzRail/tex/T_SM_B2_MezzRail_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_B2_MezzRail_Brk0",
+   "file": "SM_B2_MezzRail_Brk0.fbx",
+   "triangles": 848,
+   "bbox_min_m": [
+    -3.6,
+    -3.8,
+    2.38
+   ],
+   "bbox_max_m": [
+    0.038,
+    0.045,
+    2.554
+   ],
+   "materials": [
+    "Hero_SM_B2_MezzRail",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_MezzRail_Brk1",
+   "file": "SM_B2_MezzRail_Brk1.fbx",
+   "triangles": 320,
+   "bbox_min_m": [
+    -0.16,
+    -0.16,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.02,
+    0.02,
+    2.4
+   ],
+   "materials": [
+    "Hero_SM_B2_MezzRail",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_MezzRail_Brk2",
+   "file": "SM_B2_MezzRail_Brk2.fbx",
+   "triangles": 1856,
+   "bbox_min_m": [
+    -3.602,
+    -2.945,
+    2.55
+   ],
+   "bbox_max_m": [
+    0.02,
+    0.01,
+    3.42
+   ],
+   "materials": [
+    "Hero_SM_B2_MezzRail",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_MezzRail_Brk3",
+   "file": "SM_B2_MezzRail_Brk3.fbx",
+   "triangles": 188,
+   "bbox_min_m": [
+    -3.6,
+    -0.042,
+    3.42
+   ],
+   "bbox_max_m": [
+    0.018,
+    0.018,
+    3.45
+   ],
+   "materials": [
+    "Hero_SM_B2_MezzRail",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_MezzRail_Brk4",
+   "file": "SM_B2_MezzRail_Brk4.fbx",
+   "triangles": 188,
+   "bbox_min_m": [
+    -0.042,
+    -2.93,
+    3.42
+   ],
+   "bbox_max_m": [
+    0.018,
+    -0.042,
+    3.45
+   ],
+   "materials": [
+    "Hero_SM_B2_MezzRail",
+    "Break"
+   ]
+  }
+ ],
+ "note": "the loft: steel edge of the mezzanine, column, cable railing",
+ "kept_slots": [],
+ "triangles": 3400,
+ "bbox_min_m": [
+  -3.602,
+  -3.8,
+  0.0
+ ],
+ "bbox_max_m": [
+  0.038,
+  0.045,
+  3.45
+ ],
+ "materials": [
+  "Hero_SM_B2_MezzRail"
+ ],
+ "lod_triangles": [
+  3400,
+  1190,
+  407
+ ],
+ "ucx": 17,
+ "room": "loft",
+ "ru": "Перила антресоли",
+ "size_uu": [
+  6916,
+  7305,
+  6555
+ ]
+}

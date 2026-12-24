@@ -1,0 +1,177 @@
+{
+ "name": "SM_B2_Stairs",
+ "file": "SM_B2_Stairs.fbx",
+ "set": "hero_loft",
+ "break_class": "wood",
+ "textures": {
+  "C": "SM_B2_Stairs/tex/T_SM_B2_Stairs_C.png",
+  "N": "SM_B2_Stairs/tex/T_SM_B2_Stairs_N.png",
+  "R": "SM_B2_Stairs/tex/T_SM_B2_Stairs_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_B2_Stairs_Brk0",
+   "file": "SM_B2_Stairs_Brk0.fbx",
+   "triangles": 1384,
+   "bbox_min_m": [
+    -0.349,
+    -2.6,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.349,
+    0.06,
+    2.55
+   ],
+   "materials": [
+    "Hero_SM_B2_Stairs",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_Stairs_Brk1",
+   "file": "SM_B2_Stairs_Brk1.fbx",
+   "triangles": 696,
+   "bbox_min_m": [
+    -0.335,
+    -2.45,
+    0.1725
+   ],
+   "bbox_max_m": [
+    0.335,
+    0.0,
+    2.3397
+   ],
+   "materials": [
+    "Hero_SM_B2_Stairs",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_Stairs_Brk2",
+   "file": "SM_B2_Stairs_Brk2.fbx",
+   "triangles": 464,
+   "bbox_min_m": [
+    -0.335,
+    -1.57,
+    0.385
+   ],
+   "bbox_max_m": [
+    0.335,
+    -0.22,
+    1.4897
+   ],
+   "materials": [
+    "Hero_SM_B2_Stairs",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_Stairs_Brk3",
+   "file": "SM_B2_Stairs_Brk3.fbx",
+   "triangles": 464,
+   "bbox_min_m": [
+    -0.335,
+    -1.79,
+    0.5975
+   ],
+   "bbox_max_m": [
+    0.335,
+    -0.44,
+    1.7022
+   ],
+   "materials": [
+    "Hero_SM_B2_Stairs",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_Stairs_Brk4",
+   "file": "SM_B2_Stairs_Brk4.fbx",
+   "triangles": 464,
+   "bbox_min_m": [
+    -0.335,
+    -2.01,
+    0.81
+   ],
+   "bbox_max_m": [
+    0.335,
+    -0.66,
+    1.9147
+   ],
+   "materials": [
+    "Hero_SM_B2_Stairs",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_Stairs_Brk5",
+   "file": "SM_B2_Stairs_Brk5.fbx",
+   "triangles": 464,
+   "bbox_min_m": [
+    -0.335,
+    -2.23,
+    1.0225
+   ],
+   "bbox_max_m": [
+    0.335,
+    -0.88,
+    2.1272
+   ],
+   "materials": [
+    "Hero_SM_B2_Stairs",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_Stairs_Brk6",
+   "file": "SM_B2_Stairs_Brk6.fbx",
+   "triangles": 708,
+   "bbox_min_m": [
+    0.343,
+    -2.4864,
+    0.2398
+   ],
+   "bbox_max_m": [
+    0.377,
+    -0.003,
+    3.383
+   ],
+   "materials": [
+    "Hero_SM_B2_Stairs",
+    "Break"
+   ]
+  }
+ ],
+ "note": "the loft: oak treads on steel stringers",
+ "kept_slots": [],
+ "triangles": 4644,
+ "bbox_min_m": [
+  -0.349,
+  -2.6,
+  0.0
+ ],
+ "bbox_max_m": [
+  0.377,
+  0.06,
+  3.383
+ ],
+ "materials": [
+  "Hero_SM_B2_Stairs"
+ ],
+ "lod_triangles": [
+  4644,
+  1624,
+  556
+ ],
+ "ucx": 11,
+ "room": "loft",
+ "ru": "Лестница на антресоль",
+ "size_uu": [
+  1379,
+  5054,
+  6428
+ ]
+}

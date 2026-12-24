@@ -1,0 +1,123 @@
+{
+ "name": "SM_B2_LightString",
+ "file": "SM_B2_LightString.fbx",
+ "set": "hero_loft",
+ "break_class": "plastic",
+ "textures": {
+  "C": "SM_B2_LightString/tex/T_SM_B2_LightString_C.png",
+  "N": "SM_B2_LightString/tex/T_SM_B2_LightString_N.png",
+  "R": "SM_B2_LightString/tex/T_SM_B2_LightString_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_B2_LightString_Brk0",
+   "file": "SM_B2_LightString_Brk0.fbx",
+   "triangles": 932,
+   "bbox_min_m": [
+    -1.77,
+    -1.57,
+    2.9359
+   ],
+   "bbox_max_m": [
+    1.77,
+    1.76,
+    3.792
+   ],
+   "materials": [
+    "Hero_SM_B2_LightString",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_LightString_Brk1",
+   "file": "SM_B2_LightString_Brk1.fbx",
+   "triangles": 2590,
+   "bbox_min_m": [
+    -1.6219,
+    -1.4393,
+    2.8134
+   ],
+   "bbox_max_m": [
+    -0.1281,
+    -0.1107,
+    3.3648
+   ],
+   "materials": [
+    "Hero_SM_B2_LightString",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_LightString_Brk2",
+   "file": "SM_B2_LightString_Brk2.fbx",
+   "triangles": 2590,
+   "bbox_min_m": [
+    0.1281,
+    0.128,
+    2.8482
+   ],
+   "bbox_max_m": [
+    1.6219,
+    1.612,
+    3.6533
+   ],
+   "materials": [
+    "Hero_SM_B2_LightString",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_LightString_Brk3",
+   "file": "SM_B2_LightString_Brk3.fbx",
+   "triangles": 2082,
+   "bbox_min_m": [
+    -0.039,
+    -0.1781,
+    0.7596
+   ],
+   "bbox_max_m": [
+    0.1399,
+    0.0302,
+    2.9502
+   ],
+   "materials": [
+    "Hero_SM_B2_LightString",
+    "Break"
+   ]
+  }
+ ],
+ "note": "the loft: festoon cable over the table: the ants' cableway",
+ "kept_slots": [
+  "Bulb"
+ ],
+ "triangles": 8194,
+ "bbox_min_m": [
+  -1.77,
+  -1.57,
+  0.7596
+ ],
+ "bbox_max_m": [
+  1.77,
+  1.76,
+  3.792
+ ],
+ "materials": [
+  "Hero_SM_B2_LightString",
+  "Bulb"
+ ],
+ "lod_triangles": [
+  8194,
+  2866,
+  983
+ ],
+ "ucx": 1,
+ "room": "loft",
+ "ru": "Трос с лампочками",
+ "size_uu": [
+  6726,
+  6327,
+  5762
+ ]
+}

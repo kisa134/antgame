@@ -1,0 +1,120 @@
+{
+ "name": "SM_B2_Bike",
+ "file": "SM_B2_Bike.fbx",
+ "set": "hero_loft",
+ "break_class": "metal",
+ "textures": {
+  "C": "SM_B2_Bike/tex/T_SM_B2_Bike_C.png",
+  "N": "SM_B2_Bike/tex/T_SM_B2_Bike_N.png",
+  "R": "SM_B2_Bike/tex/T_SM_B2_Bike_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_B2_Bike_Brk0",
+   "file": "SM_B2_Bike_Brk0.fbx",
+   "triangles": 772,
+   "bbox_min_m": [
+    -0.5264,
+    -0.14,
+    0.0048
+   ],
+   "bbox_max_m": [
+    0.3806,
+    0.1419,
+    0.804
+   ],
+   "materials": [
+    "Hero_SM_B2_Bike",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_Bike_Brk1",
+   "file": "SM_B2_Bike_Brk1.fbx",
+   "triangles": 5772,
+   "bbox_min_m": [
+    -0.8769,
+    -0.0625,
+    -0.0
+   ],
+   "bbox_max_m": [
+    -0.1753,
+    0.0625,
+    0.6919
+   ],
+   "materials": [
+    "Hero_SM_B2_Bike",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_Bike_Brk2",
+   "file": "SM_B2_Bike_Brk2.fbx",
+   "triangles": 6180,
+   "bbox_min_m": [
+    0.1752,
+    -0.0625,
+    -0.0
+   ],
+   "bbox_max_m": [
+    0.855,
+    0.0625,
+    0.692
+   ],
+   "materials": [
+    "Hero_SM_B2_Bike",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_Bike_Brk3",
+   "file": "SM_B2_Bike_Brk3.fbx",
+   "triangles": 2680,
+   "bbox_min_m": [
+    -0.806,
+    -0.2215,
+    0.3339
+   ],
+   "bbox_max_m": [
+    0.4575,
+    0.2215,
+    1.035
+   ],
+   "materials": [
+    "Hero_SM_B2_Bike",
+    "Break"
+   ]
+  }
+ ],
+ "note": "the loft: a city bicycle",
+ "kept_slots": [],
+ "triangles": 15404,
+ "bbox_min_m": [
+  -0.8769,
+  -0.2215,
+  -0.0
+ ],
+ "bbox_max_m": [
+  0.855,
+  0.2215,
+  1.035
+ ],
+ "materials": [
+  "Hero_SM_B2_Bike"
+ ],
+ "lod_triangles": [
+  15404,
+  5391,
+  1848
+ ],
+ "ucx": 4,
+ "room": "loft",
+ "ru": "Велосипед",
+ "size_uu": [
+  3291,
+  842,
+  1966
+ ]
+}

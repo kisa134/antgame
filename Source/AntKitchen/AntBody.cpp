@@ -105,7 +105,7 @@ const FAntBodyArt& Art()
 		{
 			auto Load = [Dir](const TCHAR* Piece) { return NpcRig::LoadMesh(Dir, *(FString(TEXT("SM_AntV2_")) + Piece)); };
 			A.Mat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Ant/V2/MI_AntV2.MI_AntV2"), nullptr, LOAD_NoWarn | LOAD_Quiet);
-			auto Part = [&A, &Load](const TCHAR* Piece)
+			auto Part = [&Load](const TCHAR* Piece)
 			{
 				AntArt::FPart P;
 				P.Mesh = Load(Piece);

@@ -1,0 +1,139 @@
+{
+ "name": "SM_B2_Monstera",
+ "file": "SM_B2_Monstera.fbx",
+ "set": "hero_loft",
+ "break_class": "ceramic",
+ "textures": {
+  "C": "SM_B2_Monstera/tex/T_SM_B2_Monstera_C.png",
+  "N": "SM_B2_Monstera/tex/T_SM_B2_Monstera_N.png",
+  "R": "SM_B2_Monstera/tex/T_SM_B2_Monstera_R.png"
+ },
+ "collision_lod": 0,
+ "movers": [],
+ "breaks": [
+  {
+   "name": "SM_B2_Monstera_Brk0",
+   "file": "SM_B2_Monstera_Brk0.fbx",
+   "triangles": 1704,
+   "bbox_min_m": [
+    -0.222,
+    -0.222,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.222,
+    0.222,
+    0.342
+   ],
+   "materials": [
+    "Hero_SM_B2_Monstera",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_Monstera_Brk1",
+   "file": "SM_B2_Monstera_Brk1.fbx",
+   "triangles": 4020,
+   "bbox_min_m": [
+    -0.0597,
+    -0.0554,
+    0.2894
+   ],
+   "bbox_max_m": [
+    0.1059,
+    0.0597,
+    2.1517
+   ],
+   "materials": [
+    "Hero_SM_B2_Monstera",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_Monstera_Brk2",
+   "file": "SM_B2_Monstera_Brk2.fbx",
+   "triangles": 9300,
+   "bbox_min_m": [
+    -0.8209,
+    -0.846,
+    0.4063
+   ],
+   "bbox_max_m": [
+    0.4508,
+    0.5116,
+    2.2552
+   ],
+   "materials": [
+    "Hero_SM_B2_Monstera",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_Monstera_Brk3",
+   "file": "SM_B2_Monstera_Brk3.fbx",
+   "triangles": 7440,
+   "bbox_min_m": [
+    -0.6708,
+    0.0057,
+    0.5066
+   ],
+   "bbox_max_m": [
+    0.4652,
+    0.7616,
+    1.9462
+   ],
+   "materials": [
+    "Hero_SM_B2_Monstera",
+    "Break"
+   ]
+  },
+  {
+   "name": "SM_B2_Monstera_Brk4",
+   "file": "SM_B2_Monstera_Brk4.fbx",
+   "triangles": 7440,
+   "bbox_min_m": [
+    -0.9482,
+    -0.7825,
+    0.6564
+   ],
+   "bbox_max_m": [
+    0.2843,
+    0.4745,
+    2.088
+   ],
+   "materials": [
+    "Hero_SM_B2_Monstera",
+    "Break"
+   ]
+  }
+ ],
+ "note": "the loft: a two metre monstera",
+ "kept_slots": [],
+ "triangles": 29904,
+ "bbox_min_m": [
+  -0.9482,
+  -0.846,
+  0.0
+ ],
+ "bbox_max_m": [
+  0.4652,
+  0.7616,
+  2.2552
+ ],
+ "materials": [
+  "Hero_SM_B2_Monstera"
+ ],
+ "lod_triangles": [
+  29904,
+  10466,
+  3587
+ ],
+ "ucx": 2,
+ "room": "loft",
+ "ru": "Монстера",
+ "size_uu": [
+  2685,
+  3054,
+  4285
+ ]
+}
