@@ -100,8 +100,8 @@ const FAntBodyArt& Art()
 	{
 		bTried = true;
 		const TCHAR* Dir = TEXT("/Game/Ant");
-		// v15.0: the ant modelled anew (Tools/blender/ant_v2.py): the same joints and frame, one atlas. -AntAntV1: the old one.
-		if (!FParse::Param(FCommandLine::Get(), TEXT("AntAntV1")))
+		// v15.2: the owner's own ant is back (he liked it better). The one modelled for v15.0 (Tools/blender/ant_v2.py) stays under -AntAntV2.
+		if (FParse::Param(FCommandLine::Get(), TEXT("AntAntV2")))
 		{
 			auto Load = [Dir](const TCHAR* Piece) { return NpcRig::LoadMesh(Dir, *(FString(TEXT("SM_AntV2_")) + Piece)); };
 			A.Mat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Ant/V2/MI_AntV2.MI_AntV2"), nullptr, LOAD_NoWarn | LOAD_Quiet);

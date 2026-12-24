@@ -183,8 +183,12 @@ float PushNeed(const TCHAR* Id)
 
 const TCHAR* VarId(int32 V) { return V >= 0 && V < (int32)UE_ARRAY_COUNT(GV3VarArtIds) ? GV3VarArtIds[V] : TEXT(""); }
 
+// v15.2: no tablecloths (the owner: the simulated ones looked broken). The cups that rode it stand on the bare table. -AntTablecloth: back.
+static bool TableclothOn() { static const bool b = FParse::Param(FCommandLine::Get(), TEXT("AntTablecloth")); return b; }
+
 bool IsVarActive(int32 V)
 {
+	if (!TableclothOn() && FCString::Strncmp(VarId(V), TEXT("v3_cloth"), 8) == 0) { return false; }
 	// map v4: the tablecloth is on the kitchen table in every Плато layout (pulling it is a headline trick). "Малыш завтракал"
 	// (B) had none: it gets the plain one of "Ужин накрыт" (A), without the teapot and cups. (C has its own row, D the long one.)
 	static const int32 PlatoD = []() { for (int32 d = 0; d < (int32)UE_ARRAY_COUNT(GV3DistrictIds); ++d) { if (FCString::Strcmp(GV3DistrictIds[d], TEXT("plato")) == 0) { return d; } } return -1; }();
@@ -224,7 +228,7 @@ bool IsFixtureObject(const TCHAR* Obj)
 	{
 		if (F.Inst < 0 && (S == F.Obj || S.StartsWith(FString(F.Obj) + TEXT("_")))) { return true; }
 	}
-	return S.StartsWith(TEXT("v3_cup")) && FixturesOn();   // the cups ride the tablecloth
+	return S.StartsWith(TEXT("v3_cup")) && FixturesOn() && TableclothOn();   // the cups ride the tablecloth
 }
 
 bool IsVariantRow(int32 Inst)

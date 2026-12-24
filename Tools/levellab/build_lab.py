@@ -499,7 +499,7 @@ def variant_A():
     DOOR = 2.0
     # ---- rooms (inner rectangles)
     F.room('kitchen', 'Кухня', (0.0, 0.0, 3.0, 3.6), 'плита с духовкой', 'жар и холод: конфорки и батарея жгут, подоконник у окна дует холодом', '#cfc6b4')
-    F.room('living', 'Гостиная', (3.12, 0.0, 8.42, 3.6), 'праздничный стол с тортом', 'ткань и провода: шторы, скатерть, гирлянда, кабель ТВ, плед', '#c9c2b8')
+    F.room('living', 'Гостиная', (3.12, 0.0, 8.42, 3.6), 'праздничный стол с тортом', 'ткань и провода: шторы, гирлянда, кабель ТВ, плед', '#c9c2b8')
     F.room('loggia', 'Лоджия', (0.0, -1.4, 8.42, -0.3), 'сушилка с простынёй', 'ветер и погода: холодно, у форточки лужа (ветер пока только в данных)', '#b8bcb6')
     F.room('corridor', 'Коридор', (0.6, 3.72, 4.48, 5.0), 'кабель-канал под потолком', 'узкое место: Человек здесь перекрывает всё', '#c4bfb3')
     F.room('bedroom', 'Спальня', (4.6, 3.72, 8.42, 6.9), 'кровать с одеялом', 'мягкое и игрушки детей: одеяло, кубики, мишка', '#c7c0c9')
@@ -577,7 +577,6 @@ def variant_A():
     F.box('kTable', (1.4, 1.0, 0.72), (2.4, 1.8, 0.75), 'top', TOP, art='ktable')
     for (lx, ly) in ((1.43, 1.03), (2.33, 1.03), (1.43, 1.73), (2.33, 1.73)):
         F.box('kLeg', (lx, ly, 0.0), (lx + 0.04, ly + 0.04, 0.72), 'furn', FURN, art='ktable')
-    F.box('kCloth', (1.6, 0.98, 0.0), (2.2, 1.0, 0.75), 'climb', CLIMB, climb=True, art='kcloth')      # the oilcloth hangs down to the floor on one side
     for cy in (0.55, 1.85):
         F.box('kChair', (1.62, cy, 0.42), (2.02, cy + 0.4, 0.45), 'furn', FURN2, art='kchair0' if cy < 1.0 else 'kchair1')
         for (lx, ly) in ((1.63, cy + 0.01), (1.98, cy + 0.01), (1.63, cy + 0.36), (1.98, cy + 0.36)):
@@ -603,7 +602,6 @@ def variant_A():
     F.box('fTable', (5.0, 1.2, 0.72), (6.6, 2.4, 0.75), 'top', TOP, art='ftable')                     # the birthday table
     for (lx, ly) in ((5.03, 1.23), (6.53, 1.23), (5.03, 2.33), (6.53, 2.33)):
         F.box('fLeg', (lx, ly, 0.0), (lx + 0.04, ly + 0.04, 0.72), 'furn', FURN, art='ftable')
-    F.box('fCloth', (5.0, 1.18, 0.0), (6.6, 1.2, 0.75), 'climb', CLIMB, climb=True, art='fcloth')      # the festive tablecloth, down to the floor
     F.box('lSill', (4.5, 0.0, 0.85), (5.6, 0.25, 0.88), 'top', TOP, art='lsill')
     F.box('lCurt', (4.20, 0.13, 0.0), (4.50, 0.155, 2.45), 'climb', CLIMB, climb=True, tag='proxy', art='lcurt')     # (as the kitchen's: beside the window)
     F.box('lRod', (4.1, 0.125, 2.433), (7.0, 0.159, 2.467), 'climb', CLIMB, climb=True, art='lrod')
@@ -786,7 +784,6 @@ def variant_A():
     G('towel', [163], *RANGE)                                          # the tea towel on the oven's handle, down to the floor (the kitchen's own row)
     Hm('kcord', 'SM_FK_KettleCord', (0.62, 2.22), yaw=270, by='origin')
     Hm('hoodcord', 'SM_FK_HoodCord', (2.05, 3.6), yaw=180, by='origin')
-    Hm('kcloth', 'SM_FK_Oilcloth', (1.9, 1.0), yaw=180, by='origin')
     Hm('ksinktop', 'SM_FK_SinkWorktop', (1.14, 3.6), yaw=180, by='origin')
     def curtain(g, x, x0, x1, ztop):
         """a curtain panel (cloth) at x on the south wall, its pole from x0 to x1 with two brackets and six rings; ztop: the pole's axis"""
@@ -798,7 +795,6 @@ def variant_A():
             F.place(g + 'rod', 'SM_V3_CurtainRing', (x - 0.11 + 0.044 * k, 0.142, ztop))
     curtain('k', 0.66, 0.422, 2.778, 2.415)
     curtain('l', 4.35, 4.10, 7.00, 2.45)
-    Hm('fcloth', 'SM_FL_Tablecloth', (5.8, 1.8), yaw=0, by='origin')
     Hm('garland1', 'SM_FL_GarlandA', (6.2, 2.39), yaw=0, by='origin')
     Hm('garland2', 'SM_FL_GarlandB', (5.8, 1.21), yaw=0, by='origin')
     # the throw over the front of the sofa's seat down to the floor: the kitchen's own row, with the sofa's mapping along its
@@ -816,7 +812,7 @@ def variant_A():
     Hm('gsack', 'SM_G_Sack', (6.95, -0.95), yaw=0, by='origin')
     Hm('thrk', 'SM_G_Threshold', (2.4, -0.15), yaw=0, by='origin')
     Hm('thrl', 'SM_G_Threshold', (6.4, -0.15), yaw=0, by='origin')
-    F.climb_art += ['towel', 'kcord', 'hoodcord', 'kcloth', 'krod', 'lrod', 'fcloth', 'garland1', 'garland2', 'blanket', 'tvcable', 'cabl', 'cabc',
+    F.climb_art += ['towel', 'kcord', 'hoodcord', 'krod', 'lrod', 'garland1', 'garland2', 'blanket', 'tvcable', 'cabl', 'cabc',
                     'cabrouter', 'gbox1', 'gbox2', 'gbox3', 'grack', 'gsack', 'thrk', 'thrl']
     F.ghost_art += ['kcurt', 'lcurt', 'gsheet']   # cloth, paper, the hoses behind the washer, the rack's slats
     flat_media(F)   # KAN-46: pictures and small screens (the frames, the phone, the remote are rows of the art table)
@@ -876,7 +872,7 @@ def variant_A():
     N('kChaseTop', (0.72, 3.52, 2.3), 'Короб, верх', hole=True)
     N('kCableF', (0.7, 2.22, 0), 'Шнур чайника')
     N('kWorkW', (0.3, 2.0, 0.85), 'Столешница у окна')
-    N('kTableF', (1.9, 0.9, 0), 'Под клеёнкой')
+    N('kTableF', (1.45, 0.92, 0), 'у ножки кухонного стола')
     N('kTable', (1.9, 1.4, 0.75), 'Обеденный стол')
     N('kCurtF', (0.9, 0.35, 0), 'Штора на кухне')
     N('kSill', (1.3, 0.15, 0.88), 'Подоконник кухни')
@@ -904,7 +900,7 @@ def variant_A():
     N('lMid', (4.6, 2.0, 0), 'Гостиная, середина')
     N('lTvF', (3.7, 1.77, 0), 'Кабель ТВ')
     N('lTv', (3.4, 1.8, 0.5), 'Тумба ТВ')
-    N('lClothF', (5.8, 1.05, 0), 'Под скатертью')
+    N('lClothF', (5.05, 1.10, 0), 'у ножки стола')
     N('cake', (5.8, 1.8, 0.75), 'Праздничный стол')
     N('lShelfTop', (5.8, 3.42, 2.0), 'Верх стеллажа')
     N('lCurtF', (4.6, 0.4, 0), 'Штора в гостиной')
