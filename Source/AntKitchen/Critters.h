@@ -62,6 +62,8 @@ public:
 	void Struggle(AAntCharacter* Ant);
 	/** Server: something frightening happened over there (a crash, the vacuum, water). The cat bolts for a high place, the dog barks at it. */
 	void Scare(const FVector& From, const TCHAR* Why);
+	/** (v14.34) Server: punted or batted: it is sent sliding that way, paws out, and bolts. */
+	void Punt(const FVector& Vel);
 	/** Server: go and do the zoomies (the dog) for that long. */
 	void Zoomies(float Seconds);
 	/** Where the nose is right now (world). */

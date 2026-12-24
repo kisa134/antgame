@@ -666,6 +666,7 @@ void AHumanCharacter::TrySwat(const FVector& InPoint, int32 Force)
 		SwingDir = SDir;
 		ON_SCOPE_EXIT { SwingPower = 1.f; SwingDir = FVector::ZeroVector; };
 		AntSfx::Everyone(this, AntSfx::Swat, Point, FMath::FRandRange(0.9f, 1.05f));
+		HitHousehold(Point, SwatR, SDir, Power);   // (v14.34) a player's blow spares nobody
 		if (AAntSwarm* Swarm = AAntSwarm::Get(GetWorld()))
 		{
 			Swarm->KillInSphere(Point, SwatR);
@@ -1108,6 +1109,12 @@ float AHumanCharacter::TakeDamage(float DamageAmount, FDamageEvent const& Damage
 	if (Actual <= 0.f)
 	{
 		return 0.f;
+	}
+	// (v14.34) every bite shows on the body: it flinches away from it
+	if (DamageCauser && GetWorld()->GetTimeSeconds() > NextBiteJolt)
+	{
+		NextBiteJolt = GetWorld()->GetTimeSeconds() + 0.5f;
+		Jolt((GetActorLocation() - DamageCauser->GetActorLocation()).GetSafeNormal2D(), 0.3f, 0);
 	}
 	if (Fig != HumanFig::Dad)
 	{

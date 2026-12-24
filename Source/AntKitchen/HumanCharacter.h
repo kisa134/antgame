@@ -70,6 +70,7 @@ public:
 	UPROPERTY(Replicated) bool bCharging = false;
 	/** Server world time until which he reels back from something he ran into (no walking). */
 	UPROPERTY(Replicated) float StaggerUntil = -100.f;
+	float NextBiteJolt = 0.f;   // (v14.34) server: a bite flinches the body at most twice a second
 	/** Admin: x the weight of his body (inertia, what he shoves) and x the force of his blows. */
 	UPROPERTY(Replicated) float BodyMassK = 1.f;
 	UPROPERTY(Replicated) float StrengthK = 1.f;
@@ -92,6 +93,8 @@ public:
 	bool Topple(const FVector& Dir, const TCHAR* Why);
 	/** Server: a hit on the body (every machine sees it): Dir world, Strength 0..1+, Kind 0 a bump, 1 a recoil, 2 a stagger, 3 a hand jerked (Side in Kind 3/4). */
 	void Jolt(const FVector& Dir, float Strength, uint8 Kind);
+	/** (v14.34) Server: a player Human's blow lands on the family (they reel and go down) and the pets (they are sent sliding). */
+	int32 HitHousehold(const FVector& P, float Radius, const FVector& Dir, float S);
 	/** Where the kick lands (in front of him, shin high). */
 	FVector KickPoint() const;
 	/** The aimed stomp: Point clamped to where a foot gets (and which foot). The HUD marks it. */

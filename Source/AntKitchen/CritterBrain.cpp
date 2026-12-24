@@ -762,6 +762,13 @@ AAntCharacter* ACritter::FindPrey(float Range, bool bAnyRoom, float* OutDist) co
 	return Best;
 }
 
+void ACritter::Punt(const FVector& Vel)
+{
+	SlideVel = Vel;
+	Scare(GetActorLocation() - Vel.GetSafeNormal() * 600.f, TEXT("пнули"));
+	UE_LOG(LogTemp, Display, TEXT("ANTCRITTER %s punted, %.0f uu/s"), *DisplayName(), Vel.Size());
+}
+
 void ACritter::Scare(const FVector& From, const TCHAR* Why)
 {
 	if (!HasAuthority() || !bNewBody || !bSpotsReady || bDevPuppet)

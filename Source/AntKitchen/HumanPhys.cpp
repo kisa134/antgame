@@ -368,6 +368,30 @@ void AHumanCharacter::TryKick()
 	GetWorldTimerManager().SetTimer(H, FTimerDelegate::CreateWeakLambda(this, [this]() { DoKickImpact(); }), HumanAct::KickHit, false);
 }
 
+int32 AHumanCharacter::HitHousehold(const FVector& P, float Radius, const FVector& Dir, float S)
+{
+	if (!HasAuthority() || !IsPlayerControlled()) { return 0; }   // (his AI swats at ants beside grandma all day: only a player means it)
+	UWorld* W = GetWorld();
+	int32 N = 0;
+	const FVector D2 = Dir.GetSafeNormal2D().IsNearlyZero() ? GetActorForwardVector() : Dir.GetSafeNormal2D();
+	for (TActorIterator<AHumanCharacter> It(W); It; ++It)
+	{
+		AHumanCharacter* H = *It;
+		if (!H || H == this || H->IsKnockedOut() || FVector::Dist2D(H->GetActorLocation(), P) > Radius + 500.f) { continue; }
+		H->Jolt(D2, FMath::Clamp(1.2f * S, 0.8f, 2.5f), 2);
+		H->Topple(D2, TEXT("ударили"));
+		++N;
+	}
+	for (TActorIterator<ACritter> It(W); It; ++It)
+	{
+		if (FVector::Dist2D(It->GetActorLocation(), P) > Radius + It->BodyLength() * 0.5f) { continue; }
+		It->Punt(D2 * 9000.f * FMath::Clamp(S, 0.6f, 2.f));
+		++N;
+	}
+	if (N > 0) { UE_LOG(LogTemp, Display, TEXT("ANTHEAVY a blow at %s landed on %d of the household (x%.2f)"), *P.ToCompactString(), N, S); }
+	return N;
+}
+
 void AHumanCharacter::DoKickImpact()
 {
 	if (Act.Kind != HumanAct::Kick || IsDown() || bKnockedOut)
@@ -405,6 +429,7 @@ void AHumanCharacter::DoKickImpact()
 			++Ants;
 		}
 	}
+	HitHousehold(P, 650.f, Fwd, S);
 	// A punt into something that does not give: the foot stops dead and the body lurches back.
 	FHitResult Hit;
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(HumanKick), false, this);
