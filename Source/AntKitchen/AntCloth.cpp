@@ -558,6 +558,31 @@ void AAntCloth::BuildFromSource()
 	HideSource(Kind != AntClothKind::Plaid && Kind != AntClothKind::Fort);
 	// Settle the drape once (every machine does the same).
 	HfBudget = 100000;
+	if (bTable)
+	{
+		// (v14.37) The cloth rests on what the traces find: the table's COLLISION top. Where that is lower than the top as drawn (the
+		// flat's festive table: 16 uu), the cloth sank into the wood and the rim showed through it in ragged patches. The model of the
+		// cloth was made lying on the drawn top, so its box says how high that is: the cloth keeps that far above the collision.
+		float LowTop = 1.e9f;
+		const FVector TC = B.GetCenter(), TE = B.GetExtent();
+		FCollisionQueryParams TQ(SCENE_QUERY_STAT(AntClothTop), false, this);
+		for (int32 k = 0; k < 5; ++k)
+		{
+			const FVector2D O = k == 0 ? FVector2D(0.f, 0.f) : FVector2D((k & 1) ? 0.3f : -0.3f, (k & 2) ? 0.3f : -0.3f);
+			const FVector Px(TC.X + TE.X * O.X, TC.Y + TE.Y * O.Y, 0.f);
+			FHitResult TH;
+			if (GetWorld()->LineTraceSingleByChannel(TH, FVector(Px.X, Px.Y, B.Max.Z + 60.f), FVector(Px.X, Px.Y, B.Max.Z - 250.f), ECC_Visibility, TQ))
+			{
+				LowTop = FMath::Min(LowTop, (float)TH.ImpactPoint.Z);
+			}
+		}
+		if (LowTop < 1.e8f)
+		{
+			const float Was = Thickness;
+			Thickness = FMath::Clamp((float)B.Max.Z - LowTop + 1.f, Thickness, 30.f);
+			UE_LOG(LogTemp, Display, TEXT("ANTCLOTH table top: collision %.0f, the cloth model's top %.0f: it rests %.0f above (was %.0f)"), LowTop, (float)B.Max.Z, Thickness, Was);
+		}
+	}
 	PreRelax(bTable ? 150 : bHang ? 90 : 0);
 	Rest = X;
 	Prev = X;
