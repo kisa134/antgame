@@ -1,4 +1,5 @@
 #include "AntLabFinish.h"
+#include "PhysicsEngine/BodySetup.h"
 #include "AntLab.h"
 #include "AntState.h"
 #include "Map4Look.h"
@@ -593,7 +594,14 @@ void Build(AActor* Owner, USceneComponent* Root, bool bNoCeiling)
 		C->SetRelativeScale3D(T.Scale);
 		// A frame's (door, arch, balcony, loggia, window) simple collision is one hull over the whole opening: it shut the doorway.
 		// The wall boxes round the opening are what the game touches there; a threshold is a bar on the floor nobody should trip on.
-		const bool bSolid = T.bSolid && !T.Mesh.Contains(TEXT("Frame")) && !T.Mesh.Contains(TEXT("Window")) && !T.Mesh.Contains(TEXT("Threshold"));
+		// (v14.35) ...so since v14.24 they had no collision at all and the ants walked through door jambs ("transparent" frames). Now such a
+		// piece collides by its own triangles: the opening stays open, the jambs, the sashes and the threshold are there to touch and climb.
+		const bool bExact = T.bSolid && (T.Mesh.Contains(TEXT("Frame")) || T.Mesh.Contains(TEXT("Window")) || T.Mesh.Contains(TEXT("Threshold")));
+		if (bExact)
+		{
+			if (UBodySetup* BS = Mesh->GetBodySetup()) { BS->CollisionTraceFlag = CTF_UseComplexAsSimple; }
+		}
+		const bool bSolid = T.bSolid;
 		if (bSolid) { C->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName); }
 		else { C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->SetGenerateOverlapEvents(false); }
 		C->SetCanEverAffectNavigation(false);
