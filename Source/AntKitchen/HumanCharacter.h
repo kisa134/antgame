@@ -1,7 +1,8 @@
-﻿#pragma once
+#pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "Components/PrimitiveComponent.h"
 #include "Engine/NetSerialization.h"
 #include "HumanBody.h"
 #include "HumanCharacter.generated.h"
@@ -58,7 +59,7 @@ public:
 
 	void SetRage(uint8 NewRage);
 	float GetSprayRange() const { return SprayRange * (1.f + 0.25f * Rage); }
-	float GetWalkSpeed() const { return (bStunned || IsDown()) ? 1.f : bKnockedOut ? (Fig == HumanFig::Kid ? 1000.f : 260.f) : HumanBody::Style(Fig).WalkSpeed * (1.f + 0.12f * Rage) * (HasBackAche() ? 0.5f : 1.f) * (1.f + (SprintMax - 1.f) * SprintRamp); }
+	float GetWalkSpeed() const { return (bStunned || IsDown()) ? 1.f : bKnockedOut ? (Fig == HumanFig::Kid ? 1000.f : 260.f) : HumanBody::Style(Fig).WalkSpeed * ((Fig == HumanFig::Dad && IsPlayerControlled()) ? 1.25f : 1.f) * (1.f + 0.12f * Rage) * (HasBackAche() ? 0.5f : 1.f) * (1.f + (SprintMax - 1.f) * SprintRamp); }
 
 	// ---- The heavy body (HumanPhys.cpp): mass and inertia, momentum that shoves the flat about, the semi-ragdoll, the player's keys ----
 	/** kg: what his momentum is made of (x BodyMassK, the admin's "масса тела"). */
@@ -93,6 +94,38 @@ public:
 	void ThrowHeld(const FVector& Dir);
 	/** Server: he goes down (ran into something at a run): the slip's fall, without a puddle. Dir: where he was going. */
 	bool Topple(const FVector& Dir, const TCHAR* Why);
+	// ---- The live body and the hands (HumanRag.cpp) ----
+	/** Server: he goes loose: gravity, collisions, momentum. How: see HumanAct::Rag. Down at least MinSeconds. */
+	bool StartRag(const FVector& Vel, float MinSeconds, uint8 How, const TCHAR* Why);
+	UPROPERTY(Replicated) FVector_NetQuantize RagVel;
+	UPROPERTY(Replicated) FVector_NetQuantize10 RagPos;
+	/** bits 0-1: the hand reaches (left, right), 2-3: it holds something. */
+	UPROPERTY(Replicated) uint8 HandBits = 0;
+	UPROPERTY(Replicated) FVector_NetQuantize HandGoalL;
+	UPROPERTY(Replicated) FVector_NetQuantize HandGoalR;
+	UPROPERTY(Replicated) FVector_NetQuantize10 GripAtL;
+	UPROPERTY(Replicated) FVector_NetQuantize10 GripAtR;
+	/** What the right hand is for: 0 bare, 1 the newspaper or the weapon, 2 the spray. */
+	UPROPERTY(Replicated) uint8 Tool = 1;
+	UPROPERTY(Replicated) bool bManDead = false;
+	struct FGrip
+	{
+		enum EType : uint8 { None, Phys, Wreck, Fixed, Ant, Person };
+		TWeakObjectPtr<AActor> A;
+		TWeakObjectPtr<UPrimitiveComponent> C;
+		FVector Local = FVector::ZeroVector, At = FVector::ZeroVector;
+		uint8 Type = None;
+		int32 Inst = -1;
+		float Since = 0.f, NextTug = 0.f;
+	};
+	FGrip Grips[2];
+	void TryPunch(int32 Side, const FVector& Point);
+	void ReleaseGrip(int32 Side, const FVector& Fling);
+	bool IsGripping() const { return Grips[0].Type != FGrip::None || Grips[1].Type != FGrip::None; }
+	void Hop();
+	FVector HandNow(int32 Side) const;
+	virtual void Landed(const FHitResult& Hit) override;
+	float RagMin = 0.f;
 	/** Server: a hit on the body (every machine sees it): Dir world, Strength 0..1+, Kind 0 a bump, 1 a recoil, 2 a stagger, 3 a hand jerked (Side in Kind 3/4). */
 	void Jolt(const FVector& Dir, float Strength, uint8 Kind);
 	/** (v14.34) Server: a player Human's blow lands on the family (they reel and go down) and the pets (they are sent sliding). */
@@ -299,6 +332,47 @@ protected:
 	/** The owner's machine moves a player Human (client-authoritative movement): the reel back is applied there. */
 	UFUNCTION(Client, Reliable) void ClientStagger(FVector_NetQuantize10 Vel, float Seconds);
 	UFUNCTION(NetMulticast, Unreliable) void MulticastJolt(FVector_NetQuantizeNormal Dir, float Strength, uint8 Kind);
+
+	// ---- the live body (HumanRag.cpp)
+	void RagLayer(float Dt);
+	void EndRag();
+	void RagGetUp();
+	FVector RagStandSpot(const FVector& From) const;
+	void RagImpact(int32 P, const FHitResult& Hit, const FVector& Vel, const FVector& N, float Vn);
+	void HeadBang(float Vn, const FVector& N);
+	void TickHands(float Dt);
+	bool TryGrip(int32 Side, const FVector& Goal);
+	float GripKg(const AActor* A) const;
+	void ApplyHands(uint8 Bits, const FVector& L, const FVector& R, const FVector& In);
+	void HandPressed(int32 Side);
+	void HandReleased(int32 Side);
+	void OnLeftPressed() { HandPressed(0); }
+	void OnLeftReleased() { HandReleased(0); }
+	void OnRightPressed() { HandPressed(1); }
+	void OnRightReleased() { HandReleased(1); }
+	void OnToolNext();
+	void OnToolPrev();
+	void OnDivePressed();
+	void OnStompAimed();
+	UFUNCTION(Server, Unreliable) void ServerHands(uint8 Bits, FVector_NetQuantize L, FVector_NetQuantize R, FVector_NetQuantizeNormal In);
+	UFUNCTION(Server, Reliable) void ServerPunch(uint8 Side, FVector_NetQuantize Point);
+	UFUNCTION(Server, Reliable) void ServerSetTool(uint8 New);
+	UFUNCTION(Server, Reliable) void ServerDive(FVector_NetQuantizeNormal In);
+	UFUNCTION(NetMulticast, Unreliable) void MulticastPunch(uint8 Side, FVector_NetQuantize To);
+	UFUNCTION(NetMulticast, Unreliable) void MulticastSlam(FVector_NetQuantize At, float K);
+	FVector RagFrom = FVector::ZeroVector;
+	FVector RagInput = FVector::ZeroVector;
+	bool bRagPass = false, bRagWish = false;
+	float PunchAt[2] = { -10.f, -10.f };
+	FVector PunchTo[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	float NextPunch[2] = { 0.f, 0.f }, NextGripTry[2] = { 0.f, 0.f };
+	float HandDownAt[2] = { -1.f, -1.f };
+	float NextHandSend = 0.f;
+	float FaceCamUntil = 0.f;
+	uint8 SentBits = 0;
+	float DevHandUntil = -1.f;
+	uint8 DevHandBits = 0;
+	FVector DevHandGoal[2] = { FVector::ZeroVector, FVector::ZeroVector };
 
 	// ---- the heavy body, every tick (HumanPhys.cpp)
 	void TickHeavyBody(float Dt);

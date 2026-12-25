@@ -205,6 +205,7 @@ void AHumanAIController::Tick(float DeltaSeconds)
 		TickRoutine(H, DeltaSeconds);   // out with the rubbish: nothing else until he is back
 		return;
 	}
+	if (H->IsDown() && H->Act.Kind == HumanAct::Rag) { H->SetSpraying(false); DesiredRotation = H->GetActorRotation(); return; }   // loose on the floor (HumanRag.cpp)
 	if (bQuiet)
 	{
 		// The quiet start of the raid: he is not after the ants yet, he just lives his evening.

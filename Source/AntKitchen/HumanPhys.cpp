@@ -1,4 +1,4 @@
-﻿#include "HumanCharacter.h"
+#include "HumanCharacter.h"
 #include "HumanBody.h"
 #include "AntWeapon.h"
 #include "AntWreck.h"
@@ -110,11 +110,14 @@ void AHumanCharacter::OnJumpReleased()
 	{
 		return;   // the hold already made it a jump-stomp
 	}
+	if (Act.Kind == HumanAct::Rag) { OnDivePressed(); return; }   // down: up he gets
+	Hop();
+}
+
+void AHumanCharacter::OnStompAimed()
+{
 	FVector P, D;
-	if (AimPoint(P, D))
-	{
-		ServerStompAt(P);
-	}
+	if (AimPoint(P, D)) { ServerStompAt(P); }
 }
 
 void AHumanCharacter::OnKickPressed() { ServerKick(); }
@@ -453,6 +456,14 @@ void AHumanCharacter::ThrowHeld(const FVector& InDir)
 		return;
 	}
 	const FVector Dir = (InDir.GetSafeNormal() + FVector(0.f, 0.f, 0.12f)).GetSafeNormal();
+	if (IsGripping())
+	{
+		// what the hands hold (HumanRag.cpp) goes flying
+		ReleaseGrip(0, Dir); ReleaseGrip(1, Dir);
+		NextGripTry[0] = NextGripTry[1] = GetWorld()->GetTimeSeconds() + 0.7f;
+		AntAudio::Everyone(this, EAntSfx::BatWhoosh, GetActorLocation() + FVector(0.f, 0.f, 900.f), 1.1f);
+		return;
+	}
 	if (Held)
 	{
 		// Food: the left arm throws it (GrabOrThrow) and it is watched in flight: what it hits takes the blow.
@@ -504,6 +515,11 @@ bool AHumanCharacter::Topple(const FVector& Dir, const TCHAR* Why)
 {
 	UWorld* W = GetWorld();
 	const float Now = W->GetTimeSeconds();
+	if (HasAuthority() && Fig != HumanFig::Kid && !IsDown() && StartRag(Dir.GetSafeNormal2D() * FMath::Max(1000.f, (float)GetVelocity().Size2D()) + FVector(0.f, 0.f, 500.f), IsPlayerControlled() ? 0.6f : 2.f, 0, Why))
+	{
+		AntWeapons::Drop(this, TEXT("упал"));
+		return true;
+	}
 	if (!HasAuthority() || !bNewBody || Fig != HumanFig::Dad || bKnockedOut || bStunned || IsDown() || Act.Kind == HumanAct::Sit)
 	{
 		return false;
@@ -903,7 +919,13 @@ void AHumanCharacter::BodyContacts(float Dt)
 		AntAudio::Everyone(this, EAntSfx::HumanGrumble, GetActorLocation() + FVector(0.f, 0.f, 2800.f), 1.f);
 		AntAudio::Excite(this, 0.35f + 0.3f * K, BlockAt);
 		UE_LOG(LogTemp, Display, TEXT("ANTHEAVY stagger: ran into something solid at %.0f uu/s (k %.2f) at %s"), MSb, K, *BlockAt.ToCompactString());
-		if (bRough && MSb > 1150.f && FMath::FRand() < 0.3f + 0.5f * K)
+		if (bRough && IsPlayerControlled() && MSb > 1350.f)
+		{
+			// at full tilt into a wall: he bounces off it, loose
+			StaggerUntil = -100.f;
+			StartRag(-Dirb * MSb * 0.55f + FVector(0.f, 0.f, 900.f), 0.5f, 2, TEXT("влетел в стену"));
+		}
+		else if (bRough && MSb > 1150.f && FMath::FRand() < 0.3f + 0.5f * K)
 		{
 			FTimerHandle H;
 			const FVector D = Dirb;
@@ -967,18 +989,26 @@ void AHumanCharacter::TickHeavyBody(float Dt)
 	{
 		if (bPlayer)
 		{
+			if (HasAuthority() && (Act.Kind == HumanAct::Sit || Act.Kind == HumanAct::Busy)) { EndBusy(); }   // taken over in his armchair: up he gets
 			// A 90 kg giant: slow to get going, slow to stop (no stopping on a dime), a change of direction carries the old one for a moment.
 			const float MK = FMath::Sqrt(FMath::Max(0.25f, BodyMassK));
-			CM->MaxAcceleration = 1150.f / MK;
-			CM->BrakingDecelerationWalking = 820.f / MK;
-			CM->GroundFriction = 2.6f / MK;
+			// (v15.4: livelier off the mark, and he slides: turns and stops cost distance)
+			CM->MaxAcceleration = 2500.f / MK;
+			CM->BrakingDecelerationWalking = 950.f / MK;
+			CM->GroundFriction = 2.3f / MK;
+			CM->GravityScale = 7.f;
+			CM->AirControl = 0.35f;
 			CM->bUseSeparateBrakingFriction = true;
 			CM->BrakingFriction = 0.4f;
 			// The body turns after the camera, not with it: the heavier and the faster, the slower.
 			bUseControllerRotationYaw = false;
-			CM->bOrientRotationToMovement = false;
-			CM->bUseControllerDesiredRotation = !IsDown() && !IsStaggered() && Act.Kind != HumanAct::Sit;
-			CM->RotationRate = FRotator(0.f, FMath::Lerp(320.f, 150.f, SprintRamp) / MK, 0.f);
+			// He runs where he runs; hands, blows and aiming turn him to the camera.
+			const bool bFree = !IsDown() && !IsStaggered() && Act.Kind != HumanAct::Sit;
+			if ((HandBits & 15) || bCharging || bSpraying || IsBodyBusy() || Now - FMath::Max(PunchAt[0], PunchAt[1]) < 0.8f) { FaceCamUntil = Now + 0.7f; }
+			const bool bFaceCam = Now < FaceCamUntil || GetLastMovementInputVector().IsNearlyZero();
+			CM->bOrientRotationToMovement = bFree && !bFaceCam;
+			CM->bUseControllerDesiredRotation = bFree && bFaceCam;
+			CM->RotationRate = FRotator(0.f, FMath::Lerp(430.f, 220.f, SprintRamp) / MK, 0.f);
 		}
 		else if (!bUseControllerRotationYaw)
 		{
@@ -988,6 +1018,9 @@ void AHumanCharacter::TickHeavyBody(float Dt)
 			CM->GroundFriction = 8.f;
 			CM->bUseSeparateBrakingFriction = false;
 			CM->bUseControllerDesiredRotation = false;
+			CM->bOrientRotationToMovement = false;
+			CM->GravityScale = 1.f;
+			Tool = 1;
 			bUseControllerRotationYaw = true;
 		}
 	}
@@ -1066,6 +1099,9 @@ void AHumanCharacter::TickKeyScript()
 		else if (S.Op == TEXT("fire")) { OnFirePressed(); KeyFireUpAt = Now + Num(1, 0.1f); }
 		else if (S.Op == TEXT("jump")) { OnJumpPressed(); KeyJumpUpAt = Now + Num(1, 0.1f); }
 		else if (S.Op == TEXT("kick")) { OnKickPressed(); }
+		else if (S.Op == TEXT("dive")) { OnDivePressed(); }
+		else if (S.Op == TEXT("tool")) { ServerSetTool((uint8)Num(1, 0.f)); }
+		else if (S.Op == TEXT("lhand") || S.Op == TEXT("rhand")) { const int32 Sd = S.Op == TEXT("rhand") ? 1 : 0; if (Num(1, 1.f) > 0.5f) { HandPressed(Sd); } else { HandReleased(Sd); } }
 		else if (S.Op == TEXT("throw")) { OnThrowPressed(); }
 		else if (S.Op == TEXT("grab")) { OnGrabPressed(); }
 		else if (S.Op == TEXT("aim") && Controller) { Controller->SetControlRotation(FRotator(Num(2, -12.f), Num(1, 0.f), 0.f)); }
@@ -1095,6 +1131,10 @@ void AHumanCharacter::TickCamera(float Dt)
 	const FVector Bob(0.f, FMath::Sin(CamBob * 0.5f) * 30.f * WalkK, -FMath::Abs(FMath::Sin(CamBob)) * 40.f * WalkK);
 	const FVector Lurch(-Rig.POff.X * 0.5f, -Rig.POff.Y * 0.5f, -FMath::Abs(Rig.PLean) * 4.f);
 	SpringArm->SocketOffset = FMath::VInterpTo(SpringArm->SocketOffset, BaseSocket + Bob + Lurch, Dt, 12.f);
+	// loose: the camera comes down to him
+	const float ArmZ = (Act.Kind == HumanAct::Rag && Rig.Rag.bInit) ? FMath::Clamp((float)Rig.Rag.X[FHumanRag::Pel].Z - (float)GetActorLocation().Z + 700.f, -900.f, 1600.f) : 1400.f;
+	const FVector ArmAt = SpringArm->GetRelativeLocation();
+	SpringArm->SetRelativeLocation(FVector(ArmAt.X, ArmAt.Y, FMath::FInterpTo((float)ArmAt.Z, ArmZ, Dt, 5.f)));
 	const float FovT = BaseFov + 10.f * SprintRamp * FMath::Min(1.f, Speed / 1000.f);
 	Camera->SetFieldOfView(FMath::FInterpTo(Camera->FieldOfView, FovT, Dt, 3.f));
 	Camera->SetRelativeRotation(FRotator(0.f, 0.f, Rig.PSide * 0.35f + FMath::Sin(CamBob * 0.5f) * 0.7f * WalkK));
@@ -1219,6 +1259,20 @@ bool AHumanCharacter::HeavyDevCommand(AAntKitchenGameMode* GM, const TArray<FStr
 		H->SwatReadyTime = 0.f;
 		H->ThrowHeld(D);
 	}
+	else if (Op == TEXT("rag")) { H->StartRag(H->GetActorRotation().RotateVector(FVector(Num(2, 1500.f), Num(3), Num(4, 900.f))), Num(5, 1.f), (uint8)Num(6, 0.f), TEXT("dev")); }
+	else if (Op == TEXT("ko")) { H->KnockOut(nullptr); }
+	else if (Op == TEXT("dive")) { H->ServerDive(Fwd); }
+	else if (Op == TEXT("hop")) { H->Hop(); }
+	else if (Op == TEXT("tool")) { H->ServerSetTool((uint8)Num(2)); }
+	else if (Op == TEXT("punch")) { H->TryPunch((int32)Num(2), H->GetActorLocation() + H->GetActorRotation().RotateVector(FVector(Num(3, 1500.f), Num(4), Num(5, 700.f)))); }
+	else if (Op == TEXT("hand"))
+	{
+		// heavy hand bits seconds x y z: the hands reach to that point of his own frame (ahead, right, up from the floor)
+		H->DevHandBits = (uint8)Num(2, 1.f);
+		H->DevHandUntil = Now + Num(3, 2.f);
+		H->DevHandGoal[0] = H->DevHandGoal[1] = H->GetActorLocation() + H->GetActorRotation().RotateVector(FVector(Num(4, 1300.f), Num(5), Num(6, 1500.f) - H->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()));
+	}
+	else if (Op == TEXT("fling")) { H->ThrowHeld((Fwd + FVector(0.f, 0.f, 0.25f)).GetSafeNormal()); }
 	else if (Op == TEXT("topple")) { H->Topple(Fwd, TEXT("dev")); }
 	else if (Op == TEXT("mass")) { H->BodyMassK = FMath::Clamp(Num(2, 1.f), 0.25f, 5.f); }
 	else if (Op == TEXT("strength")) { H->StrengthK = FMath::Clamp(Num(2, 1.f), 0.25f, 10.f); }

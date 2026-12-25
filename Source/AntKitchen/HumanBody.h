@@ -53,6 +53,8 @@ namespace HumanAct
 		Busy,     // level v3, a chore of the routine (NpcRoutine.h): standing at it, the hands busy. Arg: HumanBusy, Target: what at
 		Kick,     // the right foot drawn back and punted forward through Target (HumanPhys.cpp)
 		JumpStomp,// both feet: a crouch, a heavy hop, a two-footed landing with a shockwave at Target
+		Rag,      // loose: gravity and collisions have him (HumanRag.cpp). Arg: 0 tripped, 1 slipped, 2 a dive, 3 gave way
+		RagUp,    // the muscles come back: he gets up
 	};
 	constexpr float KickHit = 0.36f;
 	constexpr float KickDur = 0.85f;
@@ -80,9 +82,27 @@ using FHumanSegDef = FNpcSegDef;
 /** One foot of the walk: planted in the world, or swinging to where it will be planted next. */
 using FHumanFoot = FNpcFoot;
 
+/** The live body (HumanRag.cpp): points of the figure under physics, world space, local to each machine. */
+struct FHumanRag
+{
+	enum EPoint : uint8 { Pel, HipL, HipR, Chs, Nck, Hed, ShL, ShR, ElL, ElR, WrL, WrR, KnL, KnR, AnL, AnR, ToL, ToR, N };
+	FVector X[N], V[N], T[N], Rest[N];    // where, how fast, where the pose wanted it last frame, the standing figure
+	float HitAt[N] = {};
+	bool bInit = false;
+	bool bDown = false;
+	float Seen = -1000.f;                 // the Act.Start of the fall this machine has begun
+	float Floor = 0.f;
+	float StillFor = 0.f, TouchAt = -10.f, SlamAt = -10.f;
+	FVector CapVel = FVector::ZeroVector, Acc = FVector::ZeroVector;
+	int32 PinPoint = -1;                  // somebody holds him by this point
+	FVector PinAt = FVector::ZeroVector;
+	float PinUntil = -1.f;
+};
+
 /** Everything the pose remembers between frames (local to each machine, never replicated). */
 struct FHumanRig
 {
+	FHumanRag Rag;
 	FHumanFoot Feet[2];
 	bool bDriven[2] = { false, false };   // the foot is moved by an action (stomp, hop), not by the walk
 	float GaitPhase = 0.f;

@@ -1161,7 +1161,7 @@ void SAntAdminPanel::Rebuild()
 		for (int32 i = 0; i <= 3; ++i) { Btn(FString::Printf(TEXT("Ярость %d"), i), R(FString::Printf(TEXT("rage %d"), i)), i == 3 ? Danger : FLinearColor(0.85f, 0.85f, 0.85f)); }
 		Btn(TEXT("Вселиться в Человека / выйти"), R(TEXT("hplay")), Blue);
 		Btn(TEXT("Погром"), R(TEXT("rampage")), Danger);
-		Section(TEXT("Человек: тяжёлое тело (ЛКМ удар, Пробел топот, Ctrl пинок, Q бросок, Shift бег)"));
+		Section(TEXT("Человек: тяжёлое тело (ЛКМ/ПКМ руки, Пробел прыжок, X нырок, C топот, Ctrl пинок, Q бросок)"));
 		Btn(TEXT("Играть за Человека"), R(TEXT("heavy play")), Blue);
 		BtnL([]() { return AntVersus::InfinitePatience() ? FString(TEXT("Бесконечное терпение: ВКЛ")) : FString(TEXT("Бесконечное терпение: выкл")); }, R(TEXT("heavy patience")), On);
 		Btn(TEXT("Сила x1"), R(TEXT("heavy strength 1")));

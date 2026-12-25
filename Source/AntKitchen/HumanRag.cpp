@@ -1,0 +1,1010 @@
+// The live body (v15.4): the Human (and grandma) as a heavy, floppy, physical figure, and his two hands.
+//  - 19 points joined by links are simulated on every machine. On his feet muscles pull them to the animated pose (HumanBody.cpp), so the
+//    body lags, sways and overshoots with its own weight; knocked down the muscles let go: gravity, collisions, momentum - a ragdoll.
+//    Getting up is the muscles coming back. The 19 segments (what ants crawl on) follow the points, the MetaHuman follows the segments.
+//  - Hands: LMB the left, RMB the right. A click: a punch. Held: the hand goes where he looks and closes on whatever it meets; the thing
+//    hangs on the hand by physics: light things fly about, heavy ones drag him.
+// Server-authoritative: the server decides when he falls and gets up, what is gripped and what a blow does. -AntNoRag: the old body.
+#include "HumanCharacter.h"
+#include "HumanBody.h"
+#include "AntWeapon.h"
+#include "AntWreck.h"
+#include "AntVersus.h"
+#include "AntFx.h"
+#include "AntAudio.h"
+#include "AntFilm.h"
+#include "AntTypes.h"
+#include "AntCharacter.h"
+#include "AntSwarm.h"
+#include "AntKitchenGameMode.h"
+#include "AntPlayerController.h"
+#include "KitchenLoot.h"
+#include "KitchenFixture.h"
+#include "KitchenInteractables.h"
+#include "Critters.h"
+#include "Camera/CameraComponent.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/BoxComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/DamageType.h"
+#include "EngineUtils.h"
+#include "Engine/World.h"
+#include "Engine/OverlapResult.h"
+#include "TimerManager.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+
+using namespace NpcRig;
+
+namespace
+{
+	constexpr float RagGravity = 7600.f;
+	constexpr float RagUpDur = 0.95f;
+	using RP = FHumanRag;
+
+	struct FLink { uint8 A, B; };
+	const FLink GLinks[] =
+	{
+		{ RP::Pel, RP::HipL }, { RP::Pel, RP::HipR }, { RP::HipL, RP::HipR },
+		{ RP::Chs, RP::Nck }, { RP::Chs, RP::ShL }, { RP::Chs, RP::ShR }, { RP::Nck, RP::ShL }, { RP::Nck, RP::ShR }, { RP::ShL, RP::ShR },
+		{ RP::Pel, RP::Chs }, { RP::Nck, RP::Hed },
+		{ RP::ShL, RP::ElL }, { RP::ElL, RP::WrL }, { RP::ShR, RP::ElR }, { RP::ElR, RP::WrR },
+		{ RP::HipL, RP::KnL }, { RP::KnL, RP::AnL }, { RP::AnL, RP::ToL }, { RP::HipR, RP::KnR }, { RP::KnR, RP::AnR }, { RP::AnR, RP::ToR },
+	};
+	/** Limits of the loose body, times the standing distance. */
+	struct FRange { uint8 A, B; float Min, Max; };
+	const FRange GRanges[] =
+	{
+		{ RP::HipL, RP::Chs, 0.82f, 1.13f }, { RP::HipR, RP::Chs, 0.82f, 1.13f }, { RP::Pel, RP::Nck, 0.80f, 1.02f },
+		{ RP::HipL, RP::ShL, 0.70f, 1.16f }, { RP::HipR, RP::ShR, 0.70f, 1.16f }, { RP::HipL, RP::ShR, 0.72f, 1.14f }, { RP::HipR, RP::ShL, 0.72f, 1.14f },
+		{ RP::Hed, RP::ShL, 0.70f, 1.25f }, { RP::Hed, RP::ShR, 0.70f, 1.25f }, { RP::Hed, RP::Chs, 0.80f, 1.03f },
+		{ RP::ShL, RP::WrL, 0.32f, 1.f }, { RP::ShR, RP::WrR, 0.32f, 1.f }, { RP::HipL, RP::AnL, 0.40f, 1.f }, { RP::HipR, RP::AnR, 0.40f, 1.f },
+		{ RP::KnL, RP::ToL, 0.78f, 1.08f }, { RP::KnR, RP::ToR, 0.78f, 1.08f },
+		{ RP::KnL, RP::KnR, 0.55f, 5.f }, { RP::AnL, RP::AnR, 0.45f, 9.f }, { RP::KnL, RP::Chs, 0.42f, 9.f }, { RP::KnR, RP::Chs, 0.42f, 9.f },
+	};
+	const float GRad[RP::N] = { 240.f, 0.f, 0.f, 270.f, 0.f, 225.f, 140.f, 140.f, 85.f, 85.f, 90.f, 90.f, 125.f, 125.f, 95.f, 95.f, 70.f, 70.f };
+	const float GInv[RP::N] = { 0.5f, 0.7f, 0.7f, 0.5f, 0.8f, 1.f, 0.8f, 0.8f, 1.6f, 1.6f, 2.f, 2.f, 1.2f, 1.2f, 1.5f, 1.5f, 2.f, 2.f };
+	const float GKg[RP::N] = { 40.f, 5.f, 5.f, 40.f, 5.f, 12.f, 9.f, 9.f, 7.f, 7.f, 7.f, 7.f, 14.f, 14.f, 11.f, 11.f, 6.f, 6.f };
+	/** The muscles of the standing body: how fast each point follows the pose (rad/s), its damping, how much his acceleration throws it. */
+	struct FMuscle { float W, Z, Throw; };
+	const FMuscle GMus[RP::N] =
+	{
+		{ 26.f, 0.8f, 0.8f }, { 26.f, 0.8f, 0.8f }, { 26.f, 0.8f, 0.8f }, { 13.f, 0.38f, 3.2f }, { 12.f, 0.38f, 3.8f }, { 10.f, 0.32f, 4.5f },
+		{ 13.f, 0.38f, 3.2f }, { 13.f, 0.38f, 3.2f }, { 9.5f, 0.30f, 5.f }, { 9.5f, 0.30f, 5.f }, { 8.f, 0.27f, 6.5f }, { 8.f, 0.27f, 6.5f },
+		{ 24.f, 0.7f, 0.6f }, { 24.f, 0.7f, 0.6f }, { 60.f, 1.f, 0.f }, { 60.f, 1.f, 0.f }, { 60.f, 1.f, 0.f }, { 60.f, 1.f, 0.f },
+	};
+
+	FQuat Frame(const FVector& Y, const FVector& Z) { return FRotationMatrix::MakeFromZY(Z, Y).ToQuat(); }
+	/** Turns D0 (after Base) onto D1 by the shortest way, on top of Base: no twist of its own. */
+	FQuat Swing(const FQuat& Base, const FVector& D0, const FVector& D1)
+	{
+		return (FQuat::FindBetweenVectors(Base.RotateVector(D0), D1) * Base).GetNormalized();
+	}
+	bool RagOff() { static const bool b = FParse::Param(FCommandLine::Get(), TEXT("AntNoRag")); return b; }
+	UPrimitiveComponent* BodyOf(AActor* A) { return A ? Cast<UPrimitiveComponent>(A->GetRootComponent()) : nullptr; }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Going down, getting up (server)
+// ---------------------------------------------------------------------------------------------
+
+bool AHumanCharacter::StartRag(const FVector& Vel, float MinSeconds, uint8 How, const TCHAR* Why)
+{
+	if (!HasAuthority() || RagOff() || !bNewBody || Fig == HumanFig::Kid || bAway)
+	{
+		return false;
+	}
+	const float Now = GetWorld()->GetTimeSeconds();
+	RagMin = FMath::Max(RagMin, Now + MinSeconds);
+	if (Act.Kind == HumanAct::Rag)
+	{
+		for (int32 p = 0; p < RP::N; ++p) { Rig.Rag.V[p] += Vel * 0.6f; }   // knocked about while he is down
+		return true;
+	}
+	RagVel = Vel;
+	bSpraying = false; bStompPending = false; bCharging = false; bTowel = false;
+	FallImpactAt = -1.f;
+	ReleaseGrip(0, FVector::ZeroVector); ReleaseGrip(1, FVector::ZeroVector);
+	if (Held)
+	{
+		AKitchenLoot* L = Held;
+		Held = nullptr;
+		if (IsValid(L) && L->bHeld) { L->Throw(Vel * 0.6f + FVector(0.f, 0.f, 1500.f)); }
+	}
+	if (Act.Kind == HumanAct::Sit) { SitFrom = FVector::ZeroVector; }
+	StartAct(HumanAct::Rag, How, GetActorLocation());
+	AntAudio::Everyone(this, EAntSfx::HumanGrumble, GetActorLocation() + FVector(0.f, 0.f, 1200.f), 1.1f);
+	UE_LOG(LogTemp, Display, TEXT("ANTRAG %s goes down at %s: %s, vel %s"), Fig == HumanFig::Dad ? TEXT("dad") : TEXT("gran"), *GetActorLocation().ToCompactString(), Why, *Vel.ToCompactString());
+	return true;
+}
+
+FVector AHumanCharacter::RagStandSpot(const FVector& From) const
+{
+	const UCapsuleComponent* Cap = GetCapsuleComponent();
+	const float R = Cap->GetScaledCapsuleRadius(), H = Cap->GetScaledCapsuleHalfHeight();
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(HumanRagUp), false, this);
+	for (const auto& Ig : Cap->GetMoveIgnoreComponents()) { Q.AddIgnoredComponent(Ig); }
+	const float Z = (float)GetActorLocation().Z;
+	for (float D = 0.f; D <= 3200.f; D += 260.f)
+	{
+		const int32 N = D < 1.f ? 1 : 12;
+		for (int32 i = 0; i < N; ++i)
+		{
+			const float A = 2.f * PI * i / N;
+			const FVector P(From.X + FMath::Cos(A) * D, From.Y + FMath::Sin(A) * D, Z);
+			if (GetWorld()->OverlapBlockingTestByChannel(P + FVector(0.f, 0.f, 230.f), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(R * 0.9f, H - 230.f), Q)) { continue; }
+			// not through a wall: from where he lies to there nothing big stands at hip height
+			if (D > 1.f && GetWorld()->LineTraceTestByChannel(FVector(From.X, From.Y, Z), P, ECC_Pawn, Q)) { continue; }
+			return P;
+		}
+	}
+	return RagFrom;
+}
+
+void AHumanCharacter::RagGetUp()
+{
+	const FVector P = RagStandSpot(Rig.Rag.X[RP::Pel]);
+	SetActorLocation(P, false, nullptr, ETeleportType::TeleportPhysics);
+	bRagPass = true;
+	StartAct(HumanAct::RagUp, 0, P);
+	bRagPass = false;
+	NextFallTime = GetWorld()->GetTimeSeconds() + (IsPlayerControlled() ? 0.5f : 12.f);
+	UE_LOG(LogTemp, Display, TEXT("ANTRAG gets up at %s"), *P.ToCompactString());
+}
+
+// ---------------------------------------------------------------------------------------------
+// The simulation (every machine, from the end of PoseBody)
+// ---------------------------------------------------------------------------------------------
+
+void AHumanCharacter::RagLayer(float Dt)
+{
+	if (RagOff() || !bNewBody || Fig == HumanFig::Kid || Dt < 1.e-4f)
+	{
+		return;
+	}
+	using namespace HumanSeg;
+	UWorld* W = GetWorld();
+	FHumanRig& R = Rig;
+	FHumanRag& G = R.Rag;
+	UCharacterMovementComponent* CM = GetCharacterMovement();
+	UCapsuleComponent* Cap = GetCapsuleComponent();
+	const bool bAuth = HasAuthority();
+	const bool bRag = Act.Kind == HumanAct::Rag && ActTime() >= 0.f;
+	const bool bUp = Act.Kind == HumanAct::RagUp && ActTime() >= 0.f && ActTime() < RagUpDur;
+	const bool bPlayer = IsPlayerControlled() || (GetPlayerState() != nullptr && Fig == HumanFig::Dad);
+	const bool bLive = bRag || bUp || (Fig == HumanFig::Dad && (bPlayer || Rage >= 2 || bDevPuppet || DevInputUntil > W->GetTimeSeconds() || HandBits != 0));
+	if (!bLive)
+	{
+		G.bInit = false;
+		if (G.bDown) { EndRag(); }
+		return;
+	}
+	const FTransform Body = BodyFrame();
+	const float FK = FigScale;
+	const TConstArrayView<FHumanSegDef> Defs = HumanBody::Segs(Fig);
+
+	// ---- the pose the animation wants, world
+	FVector S0[HumanSeg::Count];
+	FQuat Q0[HumanSeg::Count];
+	for (int32 i = 0; i < HumanSeg::Count; ++i)
+	{
+		S0[i] = Body.TransformPosition(R.SegPos[i]);
+		Q0[i] = Body.GetRotation() * R.SegRot[i];
+	}
+	FVector T0[RP::N];
+	T0[RP::Pel] = S0[Pelvis]; T0[RP::HipL] = S0[ThighL]; T0[RP::HipR] = S0[ThighR]; T0[RP::Chs] = S0[Chest]; T0[RP::Nck] = S0[Neck];
+	T0[RP::Hed] = S0[Head] + Q0[Head].RotateVector(FVector(0.f, 0.f, 330.f * FK));
+	T0[RP::ShL] = S0[UpperArmL]; T0[RP::ShR] = S0[UpperArmR]; T0[RP::ElL] = S0[ForearmL]; T0[RP::ElR] = S0[ForearmR]; T0[RP::WrL] = S0[HandL]; T0[RP::WrR] = S0[HandR];
+	T0[RP::KnL] = S0[ShinL]; T0[RP::KnR] = S0[ShinR]; T0[RP::AnL] = S0[FootL]; T0[RP::AnR] = S0[FootR];
+	const FVector ToeL(255.f * FK, 0.f, -90.f * FK);
+	T0[RP::ToL] = S0[FootL] + Q0[FootL].RotateVector(ToeL); T0[RP::ToR] = S0[FootR] + Q0[FootR].RotateVector(ToeL);
+
+	const bool bJump = G.bInit && FVector::DistSquared(T0[RP::Pel], G.T[RP::Pel]) > FMath::Square(1500.f) && !bRag && !bUp;
+	if (!G.bInit || bJump)
+	{
+		FVector Rs[RP::N];
+		auto J = [&](int32 Seg) { return Defs[Seg].Joint * FK; };
+		Rs[RP::Pel] = J(Pelvis); Rs[RP::HipL] = J(ThighL); Rs[RP::HipR] = J(ThighR); Rs[RP::Chs] = J(Chest); Rs[RP::Nck] = J(Neck); Rs[RP::Hed] = J(Head) + FVector(0.f, 0.f, 330.f * FK);
+		Rs[RP::ShL] = J(UpperArmL); Rs[RP::ShR] = J(UpperArmR); Rs[RP::ElL] = J(ForearmL); Rs[RP::ElR] = J(ForearmR); Rs[RP::WrL] = J(HandL); Rs[RP::WrR] = J(HandR);
+		Rs[RP::KnL] = J(ShinL); Rs[RP::KnR] = J(ShinR); Rs[RP::AnL] = J(FootL); Rs[RP::AnR] = J(FootR); Rs[RP::ToL] = J(FootL) + ToeL; Rs[RP::ToR] = J(FootR) + ToeL;
+		for (int32 p = 0; p < RP::N; ++p) { G.Rest[p] = Rs[p]; G.X[p] = T0[p]; G.T[p] = T0[p]; G.V[p] = GetVelocity(); }
+		G.bInit = true;
+		G.CapVel = GetVelocity();
+		G.Acc = FVector::ZeroVector;
+	}
+
+	// ---- the moment he goes down, on this machine
+	if (bRag && G.Seen != Act.Start)
+	{
+		G.Seen = Act.Start;
+		G.bDown = true;
+		G.StillFor = 0.f;
+		RagFrom = GetActorLocation();
+		G.Floor = FeetZ();
+		const FVector RV = FVector(RagVel);
+		for (int32 p = 0; p < RP::N; ++p)
+		{
+			const bool bLow = p == RP::AnL || p == RP::AnR || p == RP::ToL || p == RP::ToR || p == RP::KnL || p == RP::KnR;
+			const bool bHigh = p == RP::Hed || p == RP::Nck || p == RP::Chs || p == RP::ShL || p == RP::ShR;
+			// 0 tripped: the top goes on, the feet stay; 1 slipped: the feet shoot out; 2 a dive: all of him; 3 he just gives way
+			const float K = Act.Arg == 0 ? (bLow ? 0.35f : bHigh ? 1.25f : 0.9f) : Act.Arg == 1 ? (bLow ? 2.1f : bHigh ? 0.1f : 0.8f) : 1.f;
+			G.V[p] = G.V[p].GetClampedToMaxSize(2500.f) * 0.5f + RV * K + (Act.Arg == 1 && bLow ? FVector(0.f, 0.f, 1700.f) : FVector::ZeroVector);
+			if (Act.Arg == 2)
+			{
+				// a dive: he lays himself out flat, arms first
+				const FVector DF = RV.GetSafeNormal2D();
+				const bool bHand = p == RP::ElL || p == RP::ElR || p == RP::WrL || p == RP::WrR;
+				G.V[p] += bLow ? FVector(0.f, 0.f, 1500.f) - DF * 350.f : bHigh ? DF * 900.f - FVector(0.f, 0.f, 500.f) : bHand ? DF * 2600.f + FVector(0.f, 0.f, 500.f) : FVector::ZeroVector;
+			}
+		}
+		Cap->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		CM->StopMovementImmediately();
+		if (bAuth || IsLocallyControlled()) { CM->DisableMovement(); }
+	}
+	if (!bRag && !bUp && G.bDown) { EndRag(); }
+
+	// ---- the muscles: 1 on his feet, 0 loose, coming back while he gets up
+	const float M = bRag ? 0.f : bUp ? FMath::Pow(FMath::Clamp(ActTime() / (RagUpDur * 0.85f), 0.f, 1.f), 3.f) : 1.f;
+	const bool bLoose = M < 0.999f;
+
+	// ---- the hands: where each one is wanted
+	FVector T[RP::N];
+	for (int32 p = 0; p < RP::N; ++p) { T[p] = T0[p]; }
+	bool bPin[2] = { false, false };
+	bool bArm[2] = { false, false };
+	const float LU = (float)FVector::Dist(G.Rest[RP::ShL], G.Rest[RP::ElL]), LF = (float)FVector::Dist(G.Rest[RP::ElL], G.Rest[RP::WrL]);
+	const FVector Fwd = Body.GetUnitAxis(EAxis::X), Right = Body.GetUnitAxis(EAxis::Y);
+	const float Now = W->GetTimeSeconds();
+	FVector Lean = FVector::ZeroVector;
+	float Down = 0.f;
+	for (int32 s = 0; s < 2; ++s)
+	{
+		const bool bReach = (HandBits >> s) & 1, bGrip = (HandBits >> (s + 2)) & 1;
+		const float PT = Now - PunchAt[s];
+		const bool bPunch = PT >= 0.f && PT < 0.30f;
+		if ((!bReach && !bGrip && !bPunch) || bRag) { continue; }
+		const FVector Sh = T0[RP::ShL + s];
+		const FVector Goal = bPunch ? PunchTo[s] : bGrip ? FVector(s == 0 ? GripAtL : GripAtR) : FVector(s == 0 ? HandGoalL : HandGoalR);
+		if (Goal.IsZero()) { continue; }
+		const FVector D = Goal - Sh;
+		const float Far = (float)D.Size(), Reach = (LU + LF) * 0.97f;
+		// too far for the arm alone: the shoulders go after it; low: he bends and squats
+		const float Over = FMath::Clamp(Far - Reach * 0.85f, 0.f, 900.f * FK) * (bPunch ? 0.5f : 0.75f);
+		Lean += D.GetSafeNormal() * Over;
+		Down = FMath::Max(Down, FMath::Clamp((float)(Sh.Z - Goal.Z) - Reach * 0.9f, 0.f, 800.f * FK));
+		bArm[s] = true;
+		bPin[s] = bGrip;
+	}
+	if (!Lean.IsNearlyZero() || Down > 1.f)
+	{
+		Lean = Lean.GetClampedToMaxSize(1000.f * FK);
+		const FVector HipOff = Lean * FVector(0.22f, 0.22f, 0.f) - FVector(0.f, 0.f, Down * 0.75f);
+		// the back bends at the hips: the trunk turns about the pelvis towards what he reaches for
+		const FVector Up0 = T[RP::Chs] - T[RP::Pel];
+		const FQuat Bow = FQuat::FindBetweenVectors(Up0, Up0 + Lean * FVector(0.75f, 0.75f, 0.35f) + Fwd * Down * 0.55f);
+		const FVector Pel0 = T[RP::Pel];
+		for (int32 p : { (int32)RP::Pel, (int32)RP::HipL, (int32)RP::HipR }) { T[p] += HipOff; }
+		for (int32 p : { (int32)RP::Chs, (int32)RP::Nck, (int32)RP::Hed, (int32)RP::ShL, (int32)RP::ShR, (int32)RP::ElL, (int32)RP::ElR, (int32)RP::WrL, (int32)RP::WrR })
+		{
+			T[p] = Pel0 + HipOff + Bow.RotateVector(T[p] - Pel0);
+		}
+		const float LT = (float)FVector::Dist(G.Rest[RP::HipL], G.Rest[RP::KnL]), LS = (float)FVector::Dist(G.Rest[RP::KnL], G.Rest[RP::AnL]);
+		for (int32 s = 0; s < 2; ++s)
+		{
+			FVector An = T[RP::AnL + s], Pole;
+			T[RP::KnL + s] = TwoBone(T[RP::HipL + s], An, LT, LS, Fwd + Right * (s == 0 ? -0.2f : 0.2f), Fwd, Pole);
+		}
+	}
+	for (int32 s = 0; s < 2; ++s)
+	{
+		if (!bArm[s]) { continue; }
+		const float PT = Now - PunchAt[s];
+		const bool bPunch = PT >= 0.f && PT < 0.30f;
+		FVector Goal = bPunch ? PunchTo[s] : bPin[s] ? FVector(s == 0 ? GripAtL : GripAtR) : FVector(s == 0 ? HandGoalL : HandGoalR);
+		if (bPunch && PT < 0.06f) { Goal = T[RP::ShL + s] - Fwd * 260.f * FK - FVector(0.f, 0.f, 150.f * FK); }   // a short wind-up
+		FVector Pole;
+		T[RP::ElL + s] = TwoBone(T[RP::ShL + s], Goal, LU, LF, FVector(0.f, 0.f, -0.8f) + Right * (s == 0 ? -0.6f : 0.6f) - Fwd * 0.2f, -FVector::UpVector, Pole);
+		T[RP::WrL + s] = Goal;
+	}
+
+	// ---- the push of his own acceleration
+	const FVector CapV = bRag ? FVector::ZeroVector : GetVelocity();
+	const FVector AccRaw = ((CapV - G.CapVel) / Dt).GetClampedToMaxSize(7000.f);
+	G.CapVel = CapV;
+	G.Acc = FMath::Lerp(G.Acc, AccRaw, FMath::Min(1.f, Dt * 12.f));
+	const bool bStrike = !bRag && !bUp && IsBodyBusy();   // a stomp, a swing, a kick: the limbs go exactly where they must
+	const float Flop = (bPlayer ? 1.f : 0.6f) * (bStrike ? 0.35f : 1.f);
+
+	float Rest[UE_ARRAY_COUNT(GLinks)];
+	for (int32 i = 0; i < (int32)UE_ARRAY_COUNT(GLinks); ++i)
+	{
+		const float Std = (float)FVector::Dist(G.Rest[GLinks[i].A], G.Rest[GLinks[i].B]);
+		Rest[i] = FMath::Lerp(Std, (float)FVector::Dist(T0[GLinks[i].A], T0[GLinks[i].B]), M);
+	}
+	float Inv[RP::N];
+	for (int32 p = 0; p < RP::N; ++p)
+	{
+		const bool bFoot = p >= RP::AnL;
+		Inv[p] = (bFoot && !bLoose) ? 0.f : GInv[p];
+	}
+	for (int32 s = 0; s < 2; ++s) { if (bPin[s] && !bLoose) { Inv[RP::WrL + s] = 0.f; } }
+
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(HumanRagSim), false, this);
+	FCollisionResponseParams Resp;
+	Resp.CollisionResponse.SetResponse(ECC_Pawn, ECR_Ignore);
+	const bool bCollide = bLoose && M < 0.35f;
+	if (bCollide)
+	{
+		for (const auto& Ig : Cap->GetMoveIgnoreComponents()) { Q.AddIgnoredComponent(Ig); }
+	}
+	// He squirms: the player's keys push the loose body about (more with something under it).
+	const FVector Squirm = bRag && !bManDead ? FVector(RagInput).GetClampedToMaxSize(1.f) * (Now - G.TouchAt < 0.12f ? 6200.f : 1700.f) : FVector::ZeroVector;
+
+	const float DtC = FMath::Min(Dt, 0.05f);
+	const int32 Sub = FMath::Clamp(FMath::CeilToInt(DtC * 120.f), 1, 6);
+	const float h = DtC / Sub;
+	const FVector TPrevPel = G.T[RP::Pel];
+	FVector TV[RP::N];
+	for (int32 p = 0; p < RP::N; ++p) { TV[p] = ((T[p] - G.T[p]) / Dt).GetClampedToMaxSize(7000.f); }
+	for (int32 k = 0; k < Sub; ++k)
+	{
+		const float Back = Dt * (1.f - (k + 1.f) / Sub);
+		FVector P0[RP::N];
+		for (int32 p = 0; p < RP::N; ++p)
+		{
+			P0[p] = G.X[p];
+			const FVector Tk = T[p] - TV[p] * Back;
+			if (Inv[p] == 0.f) { G.X[p] = Tk; G.V[p] = TV[p]; continue; }
+			FVector A = FVector::ZeroVector;
+			if (bLoose) { A.Z -= RagGravity * (1.f - M); }
+			if (M > 0.f)
+			{
+				FMuscle Mu = GMus[p];
+				const int32 Side = (p == RP::ElL || p == RP::WrL) ? 0 : (p == RP::ElR || p == RP::WrR) ? 1 : -1;
+				if (Side >= 0 && bArm[Side])
+				{
+					const bool bPunch = Now - PunchAt[Side] < 0.30f;
+					Mu.W = bPunch ? 38.f : 17.f; Mu.Z = 0.7f; Mu.Throw = 1.f;
+				}
+				else
+				{
+					Mu.W = FMath::Lerp(32.f, Mu.W, Flop); Mu.Z = FMath::Lerp(1.f, Mu.Z, Flop); Mu.Throw *= Flop;
+				}
+				A += ((Tk - G.X[p]) * Mu.W * Mu.W + (TV[p] - G.V[p]) * 2.f * Mu.Z * Mu.W) * M - G.Acc * Mu.Throw * M;
+			}
+			if (p == RP::Pel || p == RP::Chs || p == RP::HipL || p == RP::HipR || p == RP::ShL || p == RP::ShR) { A += Squirm; }
+			G.V[p] += A * h;
+			if (bLoose) { G.V[p] *= 1.f - 0.35f * h; G.V[p] = G.V[p].GetClampedToMaxSize(bUp ? 5200.f : 9000.f); }
+			G.X[p] += G.V[p] * h;
+		}
+		// somebody's hand has him by a point of his body
+		if (G.PinPoint >= 0 && Now < G.PinUntil) { G.X[G.PinPoint] += (G.PinAt - G.X[G.PinPoint]) * 0.45f; }
+		for (int32 It = 0; It < 9; ++It)
+		{
+			for (int32 i = 0; i < (int32)UE_ARRAY_COUNT(GLinks); ++i)
+			{
+				const int32 A = GLinks[i].A, B = GLinks[i].B;
+				const float Wt = Inv[A] + Inv[B];
+				if (Wt <= 0.f) { continue; }
+				const FVector D = G.X[B] - G.X[A];
+				const float L = FMath::Max(1.f, (float)D.Size());
+				const FVector C = D * ((L - Rest[i]) / L / Wt);
+				G.X[A] += C * Inv[A]; G.X[B] -= C * Inv[B];
+			}
+			if (!bLoose) { continue; }
+			for (const FRange& Rg : GRanges)
+			{
+				const float Std = (float)FVector::Dist(G.Rest[Rg.A], G.Rest[Rg.B]);
+				const FVector D = G.X[Rg.B] - G.X[Rg.A];
+				const float L = FMath::Max(1.f, (float)D.Size());
+				const float Want = FMath::Clamp(L, Std * Rg.Min, Std * Rg.Max);
+				if (FMath::IsNearlyEqual(L, Want, 0.5f)) { continue; }
+				const FVector C = D * ((L - Want) / L / (Inv[Rg.A] + Inv[Rg.B]) * 0.6f);
+				G.X[Rg.A] += C * Inv[Rg.A]; G.X[Rg.B] -= C * Inv[Rg.B];
+			}
+			// knees fold forward, elbows back
+			const FVector Hy = (G.X[RP::HipR] - G.X[RP::HipL]).GetSafeNormal(), Up = (G.X[RP::Chs] - G.X[RP::Pel]).GetSafeNormal();
+			const FVector Fr = FVector::CrossProduct(Hy, Up).GetSafeNormal();
+			for (int32 s = 0; s < 2; ++s)
+			{
+				const float Kd = (float)FVector::DotProduct(G.X[RP::KnL + s] - (G.X[RP::HipL + s] + G.X[RP::AnL + s]) * 0.5f, Fr);
+				if (Kd < 0.f) { G.X[RP::KnL + s] -= Fr * Kd * 0.4f; G.X[RP::AnL + s] += Fr * Kd * 0.3f; }
+				const float Ed = (float)FVector::DotProduct(G.X[RP::ElL + s] - (G.X[RP::ShL + s] + G.X[RP::WrL + s]) * 0.5f, Fr);
+				if (Ed > 0.f) { G.X[RP::ElL + s] -= Fr * Ed * 0.3f; G.X[RP::WrL + s] += Fr * Ed * 0.2f; }
+			}
+		}
+		for (int32 p = 0; p < RP::N; ++p)
+		{
+			if (Inv[p] == 0.f) { continue; }
+			G.V[p] = (G.X[p] - P0[p]) / h;
+			if (!bCollide || GRad[p] <= 0.f) { continue; }
+			const float Ra = GRad[p] * FK;
+			FHitResult Hit;
+			const FVector To = G.X[p];
+			if ((To - P0[p]).SizeSquared() > 1.f && W->SweepSingleByChannel(Hit, P0[p], To, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeSphere(Ra), Q, Resp))
+			{
+				UPrimitiveComponent* C = Hit.GetComponent();
+				AActor* HA = Hit.GetActor();
+				if (C && (C->ComponentHasTag(TEXT("AntsOnly")) || Cast<AKitchenLoot>(HA) || Cast<AKitchenProp>(HA)))
+				{
+					// small stuff is swept aside, not landed on
+					Q.AddIgnoredComponent(C);
+					if (bAuth)
+					{
+						if (AKitchenLoot* L = Cast<AKitchenLoot>(HA)) { L->Kick(G.V[p] * 0.7f + FVector(0.f, 0.f, 300.f), Hit.ImpactPoint); }
+						else if (AKitchenProp* Pr = Cast<AKitchenProp>(HA)) { Pr->Jolt(G.V[p] * 0.7f + FVector(0.f, 0.f, 300.f), this); }
+					}
+				}
+				else
+				{
+					const FVector N = Hit.bStartPenetrating ? (Hit.Normal.IsNearlyZero() ? FVector::UpVector : FVector(Hit.Normal)) : FVector(Hit.ImpactNormal);
+					G.X[p] = Hit.bStartPenetrating ? P0[p] + N * FMath::Min(Hit.PenetrationDepth + 2.f, 60.f) : FVector(Hit.Location) + N * 1.5f;
+					const float Vn = -(float)FVector::DotProduct(G.V[p], N);
+					if (Vn > 0.f)
+					{
+						const FVector Before = G.V[p];
+						const FVector Tan = G.V[p] + N * Vn;
+						G.V[p] = Tan * (1.f - FMath::Min(0.5f, 9.f * h)) + N * Vn * (Vn > 900.f ? 0.24f : 0.f);
+						G.TouchAt = Now;
+						if (Vn > 700.f) { RagImpact(p, Hit, Before, N, Vn); }
+					}
+				}
+			}
+			if (G.X[p].Z < G.Floor + Ra * 0.75f)
+			{
+				// never through the floor
+				G.X[p].Z = G.Floor + Ra * 0.75f;
+				if (G.V[p].Z < 0.f) { G.V[p].Z *= -0.15f; G.V[p].X *= 0.94f; G.V[p].Y *= 0.94f; }
+				G.TouchAt = Now;
+			}
+			if (G.X[p].ContainsNaN() || G.V[p].ContainsNaN()) { G.bInit = false; return; }
+		}
+	}
+	for (int32 p = 0; p < RP::N; ++p) { G.T[p] = T[p]; if (!bLoose && Inv[p] > 0.f) { G.V[p] = G.V[p].GetClampedToMaxSize(12000.f); } }
+
+	// ---- the capsule goes with him; the clients keep to the server's pelvis
+	if (bRag)
+	{
+		if (bAuth) { RagPos = G.X[RP::Pel]; }
+		else if (!FVector(RagPos).IsZero())
+		{
+			const FVector E = FVector(RagPos) - G.X[RP::Pel];
+			if (E.Size() > 160.f) { for (int32 p = 0; p < RP::N; ++p) { G.X[p] += E * FMath::Min(1.f, Dt * (E.Size() > 1500.f ? 14.f : 4.f)); } }
+		}
+		if (bAuth || IsLocallyControlled())
+		{
+			SetActorLocation(FVector(G.X[RP::Pel].X, G.X[RP::Pel].Y, GetActorLocation().Z), false, nullptr, ETeleportType::TeleportPhysics);
+		}
+		R.Feet[0].bInit = R.Feet[1].bInit = false;
+		if (bAuth)
+		{
+			const bool bStill = G.V[RP::Pel].Size() < 450.f && G.V[RP::Chs].Size() < 550.f;
+			G.StillFor = bStill ? G.StillFor + Dt : 0.f;
+			const float Ta = ActTime();
+			const bool bWish = IsPlayerControlled() ? (G.StillFor > 0.12f && Ta > 0.75f && (!FVector(RagInput).IsNearlyZero() || bRagWish || Ta > 3.5f)) : G.StillFor > 0.5f;
+			if (!bManDead && Now >= RagMin && (bWish || Ta > 8.f + (RagMin - Act.Start))) { bRagWish = false; RagGetUp(); }
+		}
+	}
+
+	// ---- the segments follow the points
+	const FTransform B2 = BodyFrame();
+	auto D0 = [&](int32 A, int32 B) { return (T0[B] - T0[A]).GetSafeNormal(); };
+	auto D1 = [&](int32 A, int32 B) { return (G.X[B] - G.X[A]).GetSafeNormal(); };
+	const FQuat dPel = Frame(D1(RP::HipL, RP::HipR), D1(RP::Pel, RP::Chs)) * Frame(D0(RP::HipL, RP::HipR), D0(RP::Pel, RP::Chs)).Inverse();
+	const FQuat dChs = Frame(D1(RP::ShL, RP::ShR), D1(RP::Chs, RP::Nck)) * Frame(D0(RP::ShL, RP::ShR), D0(RP::Chs, RP::Nck)).Inverse();
+	const FQuat dHed = Swing(dChs, D0(RP::Nck, RP::Hed), D1(RP::Nck, RP::Hed));
+	auto Put = [&](int32 Seg, const FVector& P, const FQuat& dQ)
+	{
+		if (P.ContainsNaN() || dQ.ContainsNaN()) { return; }
+		R.SegPos[Seg] = B2.InverseTransformPosition(P);
+		R.SegRot[Seg] = (B2.GetRotation().Inverse() * dQ * Q0[Seg]).GetNormalized();
+		Segs[Seg]->SetRelativeLocationAndRotation(R.SegPos[Seg], R.SegRot[Seg]);
+	};
+	Put(Pelvis, G.X[RP::Pel], dPel);
+	Put(Belly, G.X[RP::Pel] + dPel.RotateVector(S0[Belly] - S0[Pelvis]), FQuat::Slerp(dPel, dChs, 0.5f));
+	Put(Chest, G.X[RP::Chs], dChs);
+	Put(Neck, G.X[RP::Nck], FQuat::Slerp(dChs, dHed, 0.6f));
+	Put(Head, G.X[RP::Nck] + dHed.RotateVector(S0[Head] - S0[Neck]), dHed);
+	for (int32 s = 0; s < 2; ++s)
+	{
+		const int32 Ua = s == 0 ? UpperArmL : UpperArmR, Th = s == 0 ? ThighL : ThighR;
+		const FQuat dU = Swing(dChs, D0(RP::ShL + s, RP::ElL + s), D1(RP::ShL + s, RP::ElL + s));
+		const FQuat dF = Swing(dU, D0(RP::ElL + s, RP::WrL + s), D1(RP::ElL + s, RP::WrL + s));
+		Put(Ua, G.X[RP::ShL + s], dU);
+		Put(Ua + 1, G.X[RP::ElL + s], dF);
+		Put(Ua + 2, G.X[RP::WrL + s], dF);
+		Put(Ua + 3, G.X[RP::WrL + s] + dF.RotateVector(S0[Ua + 3] - S0[Ua + 2]), dF);
+		const FQuat dT = Swing(dPel, D0(RP::HipL + s, RP::KnL + s), D1(RP::HipL + s, RP::KnL + s));
+		const FQuat dS = Swing(dT, D0(RP::KnL + s, RP::AnL + s), D1(RP::KnL + s, RP::AnL + s));
+		Put(Th, G.X[RP::HipL + s], dT);
+		Put(Th + 1, G.X[RP::KnL + s], dS);
+		Put(Th + 2, G.X[RP::AnL + s], Swing(dS, D0(RP::AnL + s, RP::ToL + s), D1(RP::AnL + s, RP::ToL + s)));
+	}
+}
+
+void AHumanCharacter::EndRag()
+{
+	Rig.Rag.bDown = false;
+	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	if (HasAuthority() || IsLocallyControlled()) { GetCharacterMovement()->SetMovementMode(MOVE_Walking); }
+}
+
+void AHumanCharacter::RagImpact(int32 P, const FHitResult& Hit, const FVector& Vel, const FVector& N, float Vn)
+{
+	FHumanRag& G = Rig.Rag;
+	const float Now = GetWorld()->GetTimeSeconds();
+	if (!HasAuthority() || Now - G.HitAt[P] < 0.14f)
+	{
+		return;
+	}
+	G.HitAt[P] = Now;
+	UWorld* W = GetWorld();
+	const FVector At = Hit.ImpactPoint;
+	const float S = FMath::Sqrt(FMath::Max(0.25f, BodyMassK)) * FigScale;
+	const float Kg = GKg[P] * S;
+	UPrimitiveComponent* C = Hit.GetComponent();
+	AActor* A = Hit.GetActor();
+	// what he crashed into takes it
+	if (N.Z < 0.85f || At.Z > G.Floor + 200.f)
+	{
+		const FVector J = Vel.GetSafeNormal() * Kg * Vn / AntWreck::UuPerM * 1.6f;
+		const float Dmg = FMath::Max(0.f, (Vn - 900.f) / 700.f) * Kg * 0.8f;
+		if (AAntWreckBody* Bd = Cast<AAntWreckBody>(A)) { Bd->TakeHit(At, J, Dmg, this); }
+		else if (AKitchenFixture* Fx = Cast<AKitchenFixture>(A)) { if (Fx->State == AKitchenFixture::Fixed && Vn > 900.f) { Fx->Fall(Vel.GetSafeNormal2D(), nullptr, TEXT("туша")); } }
+		else if (C)
+		{
+			const int32 Inst = AntWreck::PieceOfComponent(W, C);
+			if (Inst >= 0)
+			{
+				AAntWreckBody* Bd2 = AntWreck::HitPiece(W, Inst, At, J, Dmg, this);
+				const AntWreck::FPiece* Pc = AntWreck::PieceOf(W, Inst);
+				if (Bd2 && Pc && !Pc->bFixed && Pc->Mass < 60.f && Vn > 1100.f && !Bd2->bAwake) { Bd2->Wake(J, At); }
+			}
+		}
+	}
+	if (P == RP::Hed && Vn > 2300.f)
+	{
+		HeadBang(Vn, N);
+	}
+	AntAudio::Everyone(this, EAntSfx::SoftThud, At, FMath::Clamp(Vn / 2600.f * (Kg > 30.f ? 1.3f : 0.7f), 0.25f, 1.7f));
+	// The trunk comes down: whoever is under it, the floor jumps.
+	if ((P == RP::Pel || P == RP::Chs) && Vn > 1300.f && Now - G.SlamAt > 0.45f)
+	{
+		G.SlamAt = Now;
+		const float K = FMath::Clamp(Vn / 3600.f, 0.3f, 1.4f) * S;
+		if (AAntSwarm* Swarm = AAntSwarm::Get(W)) { Swarm->KillInSphere(At, 420.f * FigScale); }
+		int32 Dead = 0;
+		for (TActorIterator<AAntCharacter> It(W); It; ++It)
+		{
+			AAntCharacter* Ant = *It;
+			if (!Ant || Ant->bDead || Ant->IsInNest() || InCover(W, Ant->GetActorLocation())) { continue; }
+			const FVector To = Ant->GetActorLocation() - At;
+			const float D = (float)To.Size();
+			if (Ant->GetRiddenHuman() == this)
+			{
+				if (FMath::FRand() < 0.35f * K) { Ant->ApplyLaunch((FVector(0.f, 0.f, 800.f) + FMath::VRand() * 500.f) * AntKit::SpeedK); }
+				continue;
+			}
+			if (D < 440.f * FigScale) { UGameplayStatics::ApplyDamage(Ant, 400.f, GetController(), this, UDamageType::StaticClass()); ++Dead; }
+			else if (D < 1700.f && !Ant->IsAttached())
+			{
+				const float F = 1.f - D / 1700.f;
+				Ant->ApplyLaunch((To.GetSafeNormal2D() * (400.f + 900.f * F) + FVector(0.f, 0.f, 420.f + 500.f * F)) * AntKit::SpeedK * FMath::Min(1.f, K));
+			}
+		}
+		Shockwave(FVector(At.X, At.Y, G.Floor), 2600.f * K, 1.2f * K, TEXT("упал"));
+		for (TActorIterator<ACritter> It(W); It; ++It) { if (FVector::Dist2D(It->GetActorLocation(), At) < 5000.f) { It->Scare(At, TEXT("грохот")); } }
+		AntSfx::Everyone(this, AntSfx::Stomp, At, FMath::Lerp(0.8f, 0.6f, FMath::Min(1.f, K)));
+		MulticastSlam(At, K);
+		if (AAntKitchenGameMode* GM = W->GetAuthGameMode<AAntKitchenGameMode>()) { GM->MakeNoise(At, FMath::Min(1.f, K), AntNoise::Crash, this, nullptr); }
+		UE_LOG(LogTemp, Display, TEXT("ANTRAG slam at %s vn %.0f k %.2f: %d ants under him"), *At.ToCompactString(), Vn, K, Dead);
+	}
+}
+
+void AHumanCharacter::MulticastSlam_Implementation(FVector_NetQuantize At, float K)
+{
+	if (GetNetMode() == NM_DedicatedServer) { return; }
+	AntFx::StompDust(this, FVector(At) + FVector(0.f, 0.f, 6.f));
+	AntFx::LandDust(this, FVector(At) + FVector(0.f, 0.f, 6.f), FVector::UpVector, 900.f * K);
+	AntFilm::Shake(this, At, 0.9f * FMath::Min(1.f, K), 7000.f);
+	if (const APlayerController* PC = GetWorld()->GetFirstPlayerController())
+	{
+		if (AAntCharacter* Me = Cast<AAntCharacter>(PC->GetPawn())) { Me->AddTrauma(FMath::Clamp(1.f - (float)FVector::Dist(Me->GetActorLocation(), At) / 5000.f, 0.f, 1.f) * FMath::Min(1.f, K)); }
+	}
+}
+
+void AHumanCharacter::Landed(const FHitResult& Hit)
+{
+	const float Vz = -(float)GetCharacterMovement()->Velocity.Z;
+	Super::Landed(Hit);
+	if (!HasAuthority() || Fig != HumanFig::Dad || Vz < 1500.f || IsDown()) { return; }
+	const FVector P(GetActorLocation().X, GetActorLocation().Y, FeetZ());
+	if (AAntSwarm* Swarm = AAntSwarm::Get(GetWorld())) { Swarm->KillInSphere(P, 380.f); }
+	for (TActorIterator<AAntCharacter> It(GetWorld()); It; ++It)
+	{
+		AAntCharacter* Ant = *It;
+		if (!Ant || Ant->bDead || Ant->IsInNest() || Ant->GetRiddenHuman() == this || InCover(GetWorld(), Ant->GetActorLocation())) { continue; }
+		if (FVector::Dist(Ant->GetActorLocation(), P) < 400.f) { UGameplayStatics::ApplyDamage(Ant, 250.f, GetController(), this, UDamageType::StaticClass()); }
+	}
+	Shockwave(P, 1800.f, 0.7f, TEXT("прыжок"));
+	Jolt(FVector::DownVector, 0.5f, 0);
+	AntSfx::Everyone(this, AntSfx::Stomp, P, 0.85f);
+	MulticastSlam(P, 0.5f);
+}
+
+// ---------------------------------------------------------------------------------------------
+// The hands (server): gripping, hauling, flinging, punching
+// ---------------------------------------------------------------------------------------------
+
+FVector AHumanCharacter::HandNow(int32 Side) const
+{
+	return Rig.Rag.bInit ? Rig.Rag.X[RP::WrL + Side] : GetPalmLocation(Side);
+}
+
+bool AHumanCharacter::TryGrip(int32 Side, const FVector& Goal)
+{
+	UWorld* W = GetWorld();
+	const FVector P = HandNow(Side);
+	const FVector Look = FVector::Dist(P, Goal) < 520.f ? Goal : P;
+	TArray<FOverlapResult> Hits;
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(HumanGrip), false, this);
+	FCollisionObjectQueryParams OQ;
+	OQ.AddObjectTypesToQuery(ECC_WorldStatic); OQ.AddObjectTypesToQuery(ECC_WorldDynamic); OQ.AddObjectTypesToQuery(ECC_PhysicsBody); OQ.AddObjectTypesToQuery(ECC_Pawn);
+	W->OverlapMultiByObjectType(Hits, Look, FQuat::Identity, OQ, FCollisionShape::MakeSphere(230.f), Q);
+	float Best = 1.e9f;
+	FGrip B;
+	for (const FOverlapResult& O : Hits)
+	{
+		UPrimitiveComponent* C = O.GetComponent();
+		AActor* A = O.GetActor();
+		if (!C || !A || A == this || C->ComponentHasTag(TEXT("AntsOnly")) || A == Grips[1 - Side].A.Get()) { continue; }
+		FVector Pt;
+		if (C->GetClosestPointOnCollision(Look, Pt) <= 0.f) { Pt = C->Bounds.GetBox().GetClosestPointTo(Look); if (FVector::Dist(Pt, Look) < 1.f) { Pt = Look; } }
+		float D = (float)FVector::Dist(Pt, Look);
+		uint8 Type = 0;
+		int32 Inst = -1;
+		if (AAntCharacter* Ant = Cast<AAntCharacter>(A)) { if (Ant->bDead || Ant->IsInNest() || Ant->IsAttached()) { continue; } Type = FGrip::Ant; D -= 60.f; }
+		else if (AHumanCharacter* H = Cast<AHumanCharacter>(A)) { if (H->Fig == HumanFig::Kid) { continue; } Type = FGrip::Person; }
+		else if (Cast<APawn>(A)) { continue; }
+		else if (AKitchenLoot* L = Cast<AKitchenLoot>(A)) { if (L->bHeld || L->bIsGear) { continue; } Type = FGrip::Phys; D -= 40.f; }
+		else if (Cast<AKitchenProp>(A)) { Type = FGrip::Phys; D -= 40.f; }
+		else if (AAntWreckBody* Bd = Cast<AAntWreckBody>(A)) { if (Bd->IsBroken()) { continue; } Type = FGrip::Wreck; D -= 20.f; }
+		else
+		{
+			Inst = AntWreck::PieceOfComponent(W, C);
+			const AntWreck::FPiece* Pc = Inst >= 0 ? AntWreck::PieceOf(W, Inst) : nullptr;
+			if (Pc && !Pc->bFixed) { Type = FGrip::Wreck; }
+			else { if (C->GetCollisionResponseToChannel(ECC_Pawn) != ECR_Block || Look.Z < FeetZ() + 260.f) { continue; } Type = FGrip::Fixed; D += 160.f; }
+		}
+		if (D < Best) { Best = D; B.A = A; B.C = C; B.Type = Type; B.Inst = Inst; B.At = Pt; }
+	}
+	if (Best > 1.e8f) { return false; }
+	FGrip& G = Grips[Side];
+	if (B.Type == FGrip::Wreck)
+	{
+		AAntWreckBody* Bd = Cast<AAntWreckBody>(B.A.Get());
+		if (!Bd) { Bd = AntWreck::HitPiece(W, B.Inst, B.At, FVector::UpVector * 0.01f, 0.f, this); }
+		if (!Bd) { return false; }
+		if (!Bd->bAwake) { Bd->Wake(FVector::ZeroVector, B.At, true); }
+		B.A = Bd; B.C = Bd->Root;
+	}
+	else if (B.Type == FGrip::Phys) { B.C = BodyOf(B.A.Get()); if (!B.C.IsValid() || !B.C->IsSimulatingPhysics()) { return false; } }
+	else if (B.Type == FGrip::Ant)
+	{
+		AAntCharacter* Ant = CastChecked<AAntCharacter>(B.A.Get());
+		Ant->LetGo();
+		Ant->SetNpcHold(Segs[Side == 0 ? HumanSeg::HandL : HumanSeg::HandR], FVector(0.f, Side == 0 ? 60.f : -60.f, -170.f) / HumanBody::Scale);
+	}
+	else if (B.Type == FGrip::Person)
+	{
+		AHumanCharacter* H = CastChecked<AHumanCharacter>(B.A.Get());
+		H->StartRag((GetActorLocation() - H->GetActorLocation()).GetSafeNormal2D() * 300.f, 1.2f, 3, TEXT("схватили"));
+		float Bd = 1.e9f;
+		for (int32 p : { (int32)RP::Chs, (int32)RP::Hed, (int32)RP::WrL, (int32)RP::WrR, (int32)RP::AnL, (int32)RP::AnR, (int32)RP::Pel })
+		{
+			const float D = H->Rig.Rag.bInit ? (float)FVector::Dist(H->Rig.Rag.X[p], P) : (p == RP::Chs ? 0.f : 1.e8f);
+			if (D < Bd) { Bd = D; B.Inst = p; }
+		}
+	}
+	G = B;
+	G.Since = W->GetTimeSeconds();
+	if (B.C.IsValid()) { G.Local = B.C->GetComponentTransform().InverseTransformPosition(B.At); }
+	AntAudio::Everyone(this, EAntSfx::SlipperSlap, B.At, 0.5f);
+	UE_LOG(LogTemp, Display, TEXT("ANTHAND %d grips %s (type %d)"), Side, *GetNameSafe(B.A.Get()), (int32)B.Type);
+	return true;
+}
+
+void AHumanCharacter::ReleaseGrip(int32 Side, const FVector& Fling)
+{
+	FGrip& G = Grips[Side];
+	if (G.Type == FGrip::None) { return; }
+	const FVector HV = Rig.Rag.bInit ? Rig.Rag.V[RP::WrL + Side] : GetVelocity();
+	if (AActor* A = G.A.Get())
+	{
+		if (G.Type == FGrip::Ant)
+		{
+			AAntCharacter* Ant = CastChecked<AAntCharacter>(A);
+			if (!Ant->bDead) { Ant->SetNpcHold(nullptr, FVector::ZeroVector); Ant->ApplyLaunch((Fling.IsNearlyZero() ? HV * 0.5f : Fling * 3000.f).GetClampedToMaxSize(3500.f) * AntKit::SpeedK); }
+		}
+		else if (G.Type == FGrip::Person)
+		{
+			AHumanCharacter* H = CastChecked<AHumanCharacter>(A);
+			H->Rig.Rag.PinUntil = -1.f;
+			if (!Fling.IsNearlyZero()) { H->StartRag(Fling * 4200.f + FVector(0.f, 0.f, 900.f), 1.2f, 2, TEXT("швырнули")); }
+		}
+		else if (UPrimitiveComponent* C = G.C.Get(); C && C->IsSimulatingPhysics())
+		{
+			const float Kg = G.Type == FGrip::Wreck ? CastChecked<AAntWreckBody>(A)->Mass : GripKg(A);
+			const float K = FMath::Clamp(14.f / FMath::Max(1.f, Kg), 0.15f, 1.f);
+			if (!Fling.IsNearlyZero()) { C->SetPhysicsLinearVelocity(Fling * 6500.f * K * StrengthK + FVector(0.f, 0.f, 700.f * K)); }
+			if (AKitchenLoot* L = Cast<AKitchenLoot>(A))
+			{
+				L->Kick(FVector(0.f, 0.f, 210.f), L->GetActorLocation());   // (counts as thrown by him)
+				FThrownThing T; T.What = L; T.Until = GetWorld()->GetTimeSeconds() + 3.f; T.Kg = Kg; ThrownThings.Add(T);
+			}
+		}
+	}
+	G = FGrip();
+	HandBits &= ~(uint8)(4 << Side);
+}
+
+float AHumanCharacter::GripKg(const AActor* A) const
+{
+	if (const AKitchenLoot* L = Cast<AKitchenLoot>(A)) { return FMath::Max(1, L->Weight) * AKitchenLoot::KgPerWeight; }
+	if (const AKitchenProp* P = Cast<AKitchenProp>(A)) { return FMath::Max(0.3f, P->Mass); }
+	if (const AAntWreckBody* B = Cast<AAntWreckBody>(A)) { return B->Mass; }
+	return 5.f;
+}
+
+void AHumanCharacter::TickHands(float Dt)
+{
+	if (Fig != HumanFig::Dad || !bNewBody || RagOff()) { return; }
+	UWorld* W = GetWorld();
+	const float Now = W->GetTimeSeconds();
+	// ---- the owner's machine: the mouse
+	if (IsLocallyControlled() && IsPlayerControlled() && DevHandUntil < 0.f)
+	{
+		const float RT = W->GetRealTimeSeconds();
+		uint8 Bits = 0;
+		FVector P, D;
+		const bool bAim = AimPoint(P, D);
+		for (int32 s = 0; s < 2; ++s)
+		{
+			if (HandDownAt[s] >= 0.f && RT - HandDownAt[s] > 0.16f) { Bits |= 1 << s; }
+		}
+		FVector Goal[2] = { FVector::ZeroVector, FVector::ZeroVector };
+		if (bAim)
+		{
+			for (int32 s = 0; s < 2; ++s)
+			{
+				const FVector Sh = Segs[s == 0 ? HumanSeg::UpperArmL : HumanSeg::UpperArmR]->GetComponentLocation();
+				const bool bGrip = (HandBits >> (s + 2)) & 1;
+				Goal[s] = (!bGrip && FVector::Dist(P, Sh) < 2300.f) ? P : Sh + D * 1150.f + FVector(0.f, 0.f, 130.f);
+			}
+		}
+		const FVector In = GetLastMovementInputVector();
+		if (HasAuthority()) { ApplyHands(Bits, Goal[0], Goal[1], In); }
+		else if (RT > NextHandSend || Bits != SentBits)
+		{
+			NextHandSend = RT + 0.04f;
+			if (Bits != 0 || SentBits != 0 || Act.Kind == HumanAct::Rag) { ServerHands(Bits, Goal[0], Goal[1], In); }
+			SentBits = Bits;
+			HandGoalL = Goal[0]; HandGoalR = Goal[1];
+		}
+	}
+	else if (HasAuthority() && DevHandUntil > Now)
+	{
+		ApplyHands(DevHandBits, DevHandGoal[0], DevHandGoal[1], FVector::ZeroVector);
+	}
+	else if (HasAuthority() && DevHandUntil > 0.f) { DevHandUntil = -1.f; ApplyHands(0, FVector::ZeroVector, FVector::ZeroVector, FVector::ZeroVector); }
+	if (!HasAuthority()) { return; }
+
+	// ---- the server: what the hands hold
+	const bool bCan = !IsDown() && !bKnockedOut && !bStunned && Act.Kind != HumanAct::Sit;
+	for (int32 s = 0; s < 2; ++s)
+	{
+		FGrip& G = Grips[s];
+		const bool bReach = ((HandBits >> s) & 1) && bCan;
+		if (G.Type != FGrip::None && (!bReach || !G.A.IsValid() || (G.Type != FGrip::Ant && G.Type != FGrip::Person && !G.C.IsValid()))) { ReleaseGrip(s, FVector::ZeroVector); }
+		if (!bReach) { continue; }
+		const FVector Goal = s == 0 ? HandGoalL : HandGoalR;
+		if (G.Type == FGrip::None)
+		{
+			if (Now >= NextGripTry[s]) { NextGripTry[s] = Now + 0.06f; if (!TryGrip(s, Goal)) { continue; } }
+			else { continue; }
+		}
+		HandBits |= 4 << s;
+		const FVector Sh = Rig.Rag.bInit ? Rig.Rag.X[RP::ShL + s] : Segs[s == 0 ? HumanSeg::UpperArmL : HumanSeg::UpperArmR]->GetComponentLocation();
+		const FVector Want = Sh + (Goal - Sh).GetClampedToMaxSize(1080.f);
+		FVector Gp = Want;
+		if (G.Type == FGrip::Ant) { Gp = Want; }
+		else if (G.Type == FGrip::Person)
+		{
+			AHumanCharacter* H = CastChecked<AHumanCharacter>(G.A.Get());
+			FHumanRag& R2 = H->Rig.Rag;
+			H->RagMin = FMath::Max(H->RagMin, Now + 0.8f);
+			if (H->Act.Kind != HumanAct::Rag || !R2.bInit) { if (Now - G.Since > 0.5f) { ReleaseGrip(s, FVector::ZeroVector); } continue; }
+			R2.PinPoint = G.Inst; R2.PinAt = FMath::VInterpTo(R2.X[G.Inst], Want, Dt, 14.f); R2.PinUntil = Now + 0.1f;
+			Gp = R2.X[G.Inst];
+		}
+		else if (G.Type == FGrip::Fixed)
+		{
+			Gp = G.C->GetComponentTransform().TransformPosition(G.Local);
+			// hauling at something built in: it gives, bit by bit
+			const FVector Pull = Want - Gp;
+			if (Pull.Size() > 420.f && Now >= G.NextTug)
+			{
+				G.NextTug = Now + 0.35f;
+				const int32 Inst = AntWreck::PieceOfComponent(W, G.C.Get());
+				if (Inst >= 0) { AntWreck::HitPiece(W, Inst, Gp, Pull.GetSafeNormal() * 14.f * StrengthK, 12.f * StrengthK, this); }
+			}
+		}
+		else
+		{
+			UPrimitiveComponent* C = G.C.Get();
+			if (AAntWreckBody* Bd = Cast<AAntWreckBody>(G.A.Get()))
+			{
+				if (Bd->IsBroken()) { ReleaseGrip(s, FVector::ZeroVector); continue; }
+				if (!Bd->bAwake) { Bd->Wake(FVector::ZeroVector, Gp, true); }
+			}
+			if (AKitchenLoot* L = Cast<AKitchenLoot>(G.A.Get()); L && L->IsCarried() && Now - G.Since > 0.6f) { L->ReleaseAll(); }   // he wins the tug-of-war in the end
+			if (!C->IsSimulatingPhysics()) { ReleaseGrip(s, FVector::ZeroVector); continue; }
+			const FTransform CT = C->GetComponentTransform();
+			Gp = CT.TransformPosition(G.Local);
+			const float Kg = GripKg(G.A.Get());
+			const float Str = StrengthK * (Grips[1 - s].A == G.A ? 0.8f : 1.f);
+			// the hand's strength: a light thing keeps up with the hand, a wardrobe comes along slowly
+			const FVector Vd = ((Want - Gp) * 11.f + GetVelocity()).GetClampedToMaxSize(FMath::Lerp(1300.f, 8500.f, FMath::Clamp(10.f * Str / Kg, 0.f, 1.f)));
+			const FVector Vp = C->GetPhysicsLinearVelocityAtPoint(Gp);
+			const float AMax = FMath::Clamp(26000.f * 18.f * Str / Kg, 12000.f, 90000.f);
+			const FVector Dv = (Vd - Vp).GetClampedToMaxSize(AMax * Dt);
+			const FVector Com = C->GetCenterOfMass();
+			C->AddImpulseAtLocation(Dv * C->GetMass(), FMath::Lerp(Com, Gp, 0.35f));
+			C->SetPhysicsAngularVelocityInDegrees(C->GetPhysicsAngularVelocityInDegrees() * FMath::Max(0.f, 1.f - 4.f * Dt));
+			// and it pulls back: what is heavy holds him
+			const FVector Hang = (Gp - Sh) * FVector(1.f, 1.f, 0.f);
+			if (Kg > 12.f && Hang.Size() > 900.f)
+			{
+				UCharacterMovementComponent* CM = GetCharacterMovement();
+				const FVector Dir = Hang.GetSafeNormal();
+				const float Away = -(float)FVector::DotProduct(CM->Velocity, Dir);
+				if (Away > 0.f) { CM->Velocity += Dir * Away * FMath::Clamp(Kg / 90.f, 0.1f, 0.9f) * FMath::Min(1.f, 14.f * Dt); }
+			}
+		}
+		if (FVector::Dist(Gp, Sh) > 2100.f) { ReleaseGrip(s, FVector::ZeroVector); continue; }
+		(s == 0 ? GripAtL : GripAtR) = Gp;
+	}
+}
+
+void AHumanCharacter::ApplyHands(uint8 Bits, const FVector& L, const FVector& R, const FVector& In)
+{
+	HandBits = (HandBits & 0xC) | (Bits & 3);
+	HandGoalL = L; HandGoalR = R;
+	RagInput = In;
+}
+
+void AHumanCharacter::ServerHands_Implementation(uint8 Bits, FVector_NetQuantize L, FVector_NetQuantize R, FVector_NetQuantizeNormal In)
+{
+	ApplyHands(Bits, L, R, In);
+}
+
+void AHumanCharacter::TryPunch(int32 Side, const FVector& Point)
+{
+	const float Now = GetWorld()->GetTimeSeconds();
+	if (!HasAuthority() || RagOff() || Fig != HumanFig::Dad || bKnockedOut || bStunned || IsDown() || IsBodyBusy() || Now < NextPunch[Side] || Grips[Side].Type != FGrip::None) { return; }
+	if (!AntVersus::Spend(this, 6.f)) { return; }
+	NextPunch[Side] = Now + 0.38f;
+	NextPunch[1 - Side] = FMath::Max(NextPunch[1 - Side], Now + 0.16f);
+	const FVector Sh = Segs[Side == 0 ? HumanSeg::UpperArmL : HumanSeg::UpperArmR]->GetComponentLocation();
+	const FVector D = (Point - Sh).GetSafeNormal();
+	const FVector To = Sh + D * FMath::Clamp((float)FVector::Dist(Point, Sh), 700.f, 1650.f);
+	MulticastPunch((uint8)Side, To);
+	const float Run = 1.f + FMath::Clamp((float)FVector::DotProduct(GetVelocity(), D) / 1500.f, 0.f, 0.8f);
+	const float S = StrengthK * Run;
+	if (GetCharacterMovement()->MovementMode == MOVE_Walking && IsLocallyControlled()) { GetCharacterMovement()->Velocity += D.GetSafeNormal2D() * 260.f; }
+	AntAudio::Everyone(this, EAntSfx::BatWhoosh, To, 0.5f);
+	FTimerHandle H;
+	GetWorldTimerManager().SetTimer(H, FTimerDelegate::CreateWeakLambda(this, [this, To, D, S]()
+	{
+		if (IsDown()) { return; }
+		UWorld* W = GetWorld();
+		const int32 N = AntWreck::Hit(W, To, 330.f, D * 17.f * S, 20.f * S, this, TEXT("кулак"));
+		int32 Ants = 0;
+		if (AAntSwarm* Swarm = AAntSwarm::Get(W)) { Swarm->KillInSphere(To, 240.f); }
+		for (TActorIterator<AAntCharacter> It(W); It; ++It)
+		{
+			AAntCharacter* Ant = *It;
+			if (!Ant || Ant->bDead || Ant->IsInNest() || Ant->GetRiddenHuman() == this || FVector::Dist(Ant->GetActorLocation(), To) > 330.f || InCover(W, Ant->GetActorLocation())) { continue; }
+			UGameplayStatics::ApplyDamage(Ant, 90.f * S, GetController(), this, UDamageType::StaticClass());
+			if (!Ant->bDead && !Ant->IsAttached()) { Ant->ApplyLaunch((D * 1300.f + FVector(0.f, 0.f, 350.f)) * AntKit::SpeedK); }
+			++Ants;
+		}
+		for (TActorIterator<AKitchenLoot> It(W); It; ++It) { if (!It->bHeld && FVector::Dist(It->GetActorLocation(), To) < 420.f) { It->Kick(D * 1500.f * S + FVector(0.f, 0.f, 350.f), To); } }
+		for (TActorIterator<AKitchenProp> It(W); It; ++It) { if (FVector::Dist(It->GetActorLocation(), To) < 420.f) { It->Jolt(D * 1500.f * S + FVector(0.f, 0.f, 350.f), this); } }
+		const int32 Folk = HitHousehold(To, 480.f, D, S);
+		if (N + Ants + Folk > 0) { AntAudio::Everyone(this, EAntSfx::SlipperSlap, To, 1.1f); }
+		UE_LOG(LogTemp, Display, TEXT("ANTHAND punch at %s: %d things, %d ants, %d household"), *To.ToCompactString(), N, Ants, Folk);
+	}), 0.13f, false);
+}
+
+void AHumanCharacter::ServerPunch_Implementation(uint8 Side, FVector_NetQuantize Point) { TryPunch(Side & 1, Point); }
+
+void AHumanCharacter::MulticastPunch_Implementation(uint8 Side, FVector_NetQuantize To)
+{
+	PunchAt[Side & 1] = GetWorld()->GetTimeSeconds();
+	PunchTo[Side & 1] = To;
+	Rig.PTwistV += (Side ? -1.f : 1.f) * 260.f;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The keys of the live body (the owning machine)
+// ---------------------------------------------------------------------------------------------
+
+void AHumanCharacter::HandPressed(int32 Side)
+{
+	if (Side == 1 && Tool == 2) { ServerSetSpray(true); return; }
+	if (Side == 1 && Tool == 1) { FireDownAt = GetWorld()->GetRealTimeSeconds(); ServerCharge(true); return; }   // the newspaper or the weapon: a blow, held: charged
+	HandDownAt[Side] = GetWorld()->GetRealTimeSeconds();
+}
+
+void AHumanCharacter::HandReleased(int32 Side)
+{
+	if (Side == 1 && bSpraying) { ServerSetSpray(false); }
+	if (Side == 1 && FireDownAt >= 0.f) { OnFireReleased(); return; }
+	const float Was = HandDownAt[Side];
+	HandDownAt[Side] = -1.f;
+	if (Was < 0.f || GetWorld()->GetRealTimeSeconds() - Was > 0.18f) { return; }
+	FVector P, D;
+	if (AimPoint(P, D))
+	{
+		const FVector Sh = Segs[Side == 0 ? HumanSeg::UpperArmL : HumanSeg::UpperArmR]->GetComponentLocation();
+		ServerPunch((uint8)Side, FVector::Dist(P, Sh) < 2600.f ? P : Sh + D * 1600.f);
+	}
+}
+
+void AHumanCharacter::OnToolNext() { ServerSetTool((uint8)((Tool + 1) % 3)); }
+void AHumanCharacter::OnToolPrev() { ServerSetTool((uint8)((Tool + 2) % 3)); }
+
+void AHumanCharacter::ServerSetTool_Implementation(uint8 New)
+{
+	New %= 3;
+	if (New != 1 && AntWeapons::Held(this)) { AntWeapons::Drop(this, TEXT("сменил")); }
+	if (New != 2) { SetSpraying(false); }
+	bCharging = false;
+	Tool = New;
+	ReleaseGrip(1, FVector::ZeroVector);
+}
+
+void AHumanCharacter::OnDivePressed()
+{
+	ServerDive(GetLastMovementInputVector());
+}
+
+void AHumanCharacter::ServerDive_Implementation(FVector_NetQuantizeNormal In)
+{
+	if (Act.Kind == HumanAct::Rag) { bRagWish = true; return; }
+	if (IsDown() || bKnockedOut || bStunned) { return; }
+	const FVector V = GetVelocity();
+	const FVector Dir = FVector(In).IsNearlyZero() ? GetActorForwardVector() : FVector(In).GetSafeNormal2D();
+	const float Sp = (float)V.Size2D();
+	if (Sp < 250.f && FVector(In).IsNearlyZero()) { StartRag(Dir * 250.f, 0.4f, 3, TEXT("обмяк")); return; }
+	StartRag(Dir * FMath::Max(1900.f, Sp * 1.45f) + FVector(0.f, 0.f, 2500.f), 0.5f, 2, TEXT("нырок"));
+}
+
+void AHumanCharacter::Hop()
+{
+	// A jump of a 90 kg man: up, and down with a thump (Landed).
+	UCharacterMovementComponent* CM = GetCharacterMovement();
+	if (Fig != HumanFig::Dad || CM->MovementMode != MOVE_Walking || IsDown() || IsBodyBusy() || IsStaggered()) { return; }
+	LaunchCharacter(FVector(0.f, 0.f, 3300.f), false, true);
+}
+
+void AHumanCharacter::HeadBang(float Vn, const FVector& N)
+{
+	// head first into something hard
+	UGameplayStatics::ApplyDamage(this, (Vn - 2300.f) * 0.06f, nullptr, this, UDamageType::StaticClass());
+	UE_LOG(LogTemp, Display, TEXT("ANTRAG head bang at %.0f uu/s"), Vn);
+}

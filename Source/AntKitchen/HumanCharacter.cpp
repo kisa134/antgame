@@ -173,6 +173,15 @@ void AHumanCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	DOREPLIFETIME(AHumanCharacter, BodyMassK);
 	DOREPLIFETIME(AHumanCharacter, StrengthK);
 	DOREPLIFETIME(AHumanCharacter, KickReadyTime);
+	DOREPLIFETIME(AHumanCharacter, RagVel);
+	DOREPLIFETIME(AHumanCharacter, RagPos);
+	DOREPLIFETIME(AHumanCharacter, HandBits);
+	DOREPLIFETIME(AHumanCharacter, HandGoalL);
+	DOREPLIFETIME(AHumanCharacter, HandGoalR);
+	DOREPLIFETIME(AHumanCharacter, GripAtL);
+	DOREPLIFETIME(AHumanCharacter, GripAtR);
+	DOREPLIFETIME(AHumanCharacter, Tool);
+	DOREPLIFETIME(AHumanCharacter, bManDead);
 }
 
 void AHumanCharacter::PlayBusy(uint8 Busy, const FVector& Target)
@@ -207,7 +216,7 @@ void AHumanCharacter::EndBusy()
 
 void AHumanCharacter::SitAt(const FVector& Seat, float Yaw, uint8 How)
 {
-	if (!HasAuthority() || !bNewBody)
+	if (!HasAuthority() || !bNewBody || IsDown())
 	{
 		return;
 	}
@@ -281,6 +290,7 @@ bool AHumanCharacter::Stun(float Seconds, AAntCharacter* By, const FString& What
 	bStunned = true;
 	StunKind = Kind;
 	StunEnd = Now + Seconds;
+	if (Kind == 0) { StartRag(GetActorForwardVector() * 500.f, Seconds, 3, TEXT("прилетело по голове")); }   // v15.4: his legs give way
 	NextStunTime = StunEnd + 10.f;
 	bSpraying = false;
 	bStompPending = false;
@@ -449,16 +459,22 @@ void AHumanCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 	Input->BindAxis("LookUpRate", this, &AHumanCharacter::LookUpRate);
 	// The giant's keys (HumanPhys.cpp): LMB a blow (hold: charged), Space a stomp (hold: a jump-stomp), Ctrl/C a kick,
 	// RMB the spray, E grab / pick up, Q throw (the player controller hands Q over), F shake, Shift run.
-	Input->BindAction("Fire", IE_Pressed, this, &AHumanCharacter::OnFirePressed);
-	Input->BindAction("Fire", IE_Released, this, &AHumanCharacter::OnFireReleased);
+	// v15.4 (HumanRag.cpp): LMB the left hand, RMB the right one (a click: a punch, held: reach and grip), the wheel: what the right hand is for,
+	// Space a jump (hold: a jump-stomp), C a stomp, Ctrl a kick, X a dive / going limp / getting up.
+	Input->BindAction("Fire", IE_Pressed, this, &AHumanCharacter::OnLeftPressed);
+	Input->BindAction("Fire", IE_Released, this, &AHumanCharacter::OnLeftReleased);
+	Input->BindKey(EKeys::MouseScrollUp, IE_Pressed, this, &AHumanCharacter::OnToolNext);
+	Input->BindKey(EKeys::MouseScrollDown, IE_Pressed, this, &AHumanCharacter::OnToolPrev);
+	Input->BindKey(EKeys::R, IE_Pressed, this, &AHumanCharacter::OnToolNext);
+	Input->BindKey(EKeys::X, IE_Pressed, this, &AHumanCharacter::OnDivePressed);
 	Input->BindAction("Jump", IE_Pressed, this, &AHumanCharacter::OnJumpPressed);
 	Input->BindAction("Jump", IE_Released, this, &AHumanCharacter::OnJumpReleased);
 	Input->BindKey(EKeys::LeftControl, IE_Pressed, this, &AHumanCharacter::OnKickPressed);
-	Input->BindKey(EKeys::C, IE_Pressed, this, &AHumanCharacter::OnKickPressed);
+	Input->BindKey(EKeys::C, IE_Pressed, this, &AHumanCharacter::OnStompAimed);
 	Input->BindAction("Sprint", IE_Pressed, this, &AHumanCharacter::OnSprintPressed);
 	Input->BindAction("Sprint", IE_Released, this, &AHumanCharacter::OnSprintReleased);
-	Input->BindAction("AltFire", IE_Pressed, this, &AHumanCharacter::OnSprayPressed);
-	Input->BindAction("AltFire", IE_Released, this, &AHumanCharacter::OnSprayReleased);
+	Input->BindAction("AltFire", IE_Pressed, this, &AHumanCharacter::OnRightPressed);
+	Input->BindAction("AltFire", IE_Released, this, &AHumanCharacter::OnRightReleased);
 	Input->BindAction("Interact", IE_Pressed, this, &AHumanCharacter::OnGrabPressed);
 	Input->BindKey(EKeys::Q, IE_Pressed, this, &AHumanCharacter::OnThrowPressed);
 	Input->BindKey(EKeys::F, IE_Pressed, this, &AHumanCharacter::OnShakePressed);
@@ -816,6 +832,8 @@ bool AHumanCharacter::IsBodyBusy() const
 	case HumanAct::Grab: return T < HumanAct::GrabGrip + 0.1f;
 	case HumanAct::Throw: return T < HumanAct::ThrowRelease + 0.05f;
 	case HumanAct::Fall: return T < HumanAct::FallUp;
+	case HumanAct::Rag: return true;
+	case HumanAct::RagUp: return T < 0.7f;
 	case HumanAct::Wipe: return T < Act.Arg * 0.1f;
 	case HumanAct::Kick: return T < HumanAct::KickHit + 0.12f;
 	case HumanAct::JumpStomp: return T < HumanAct::JumpHit + 0.35f;
@@ -830,7 +848,7 @@ bool AHumanCharacter::IsRooted() const
 		const float T = ActTime();
 		return T >= 0.f && T < (Act.Kind == HumanAct::Kick ? HumanAct::KickHit + 0.2f : HumanAct::JumpHit + 0.45f);   // on one leg / in the air: no steering
 	}
-	if (bNewBody && (Act.Kind == HumanAct::Wipe || Act.Kind == HumanAct::Fall))
+	if (bNewBody && (Act.Kind == HumanAct::Wipe || Act.Kind == HumanAct::Fall || Act.Kind == HumanAct::Rag || Act.Kind == HumanAct::RagUp))
 	{
 		return IsBodyBusy();   // on the floor, or down on his haunches with the towel
 	}
@@ -885,7 +903,7 @@ void AHumanCharacter::MulticastSwat_Implementation(FVector_NetQuantize Point)
 
 void AHumanCharacter::MoveForward(float Value)
 {
-	if (Controller && !FMath::IsNearlyZero(Value) && !IsRooted() && !IsStaggered())   // down on the floor with a hand out: he gets up first; reeling back: no
+	if (Controller && !FMath::IsNearlyZero(Value) && ((!IsRooted() && !IsStaggered()) || Act.Kind == HumanAct::Rag))   // down on the floor with a hand out: he gets up first; reeling back: no; loose: he squirms
 	{
 		const FRotator Yaw(0.f, Controller->GetControlRotation().Yaw, 0.f);
 		AddMovementInput(FRotationMatrix(Yaw).GetUnitAxis(EAxis::X), Value);
@@ -894,7 +912,7 @@ void AHumanCharacter::MoveForward(float Value)
 
 void AHumanCharacter::MoveRight(float Value)
 {
-	if (Controller && !FMath::IsNearlyZero(Value) && !IsRooted() && !IsStaggered())
+	if (Controller && !FMath::IsNearlyZero(Value) && ((!IsRooted() && !IsStaggered()) || Act.Kind == HumanAct::Rag))
 	{
 		const FRotator Yaw(0.f, Controller->GetControlRotation().Yaw, 0.f);
 		AddMovementInput(FRotationMatrix(Yaw).GetUnitAxis(EAxis::Y), Value);
@@ -1193,6 +1211,8 @@ void AHumanCharacter::ResetHuman(const FVector& Location)
 	StickyK = 1.f;
 	GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 	Act = FHumanActState();
+	bManDead = false; RagMin = 0.f; HandBits = 0; Tool = 1;
+	ReleaseGrip(0, FVector::ZeroVector); ReleaseGrip(1, FVector::ZeroVector);
 	OnRep_KnockedOut();
 	SetActorLocation(Location, false, nullptr, ETeleportType::TeleportPhysics);
 }
@@ -1348,6 +1368,7 @@ void AHumanCharacter::Tick(float DeltaSeconds)
 		}
 	}
 
+	TickHands(DeltaSeconds);   // the two hands (HumanRag.cpp)
 	TickHeavyBody(DeltaSeconds);   // inertia, what his body shoves, thrown things, the camera (HumanPhys.cpp)
 	AnimateBody(DeltaSeconds);
 	UpdateVisuals(DeltaSeconds);
@@ -1491,6 +1512,10 @@ float AHumanCharacter::NetNow() const
 
 bool AHumanCharacter::IsDown() const
 {
+	if (bNewBody && (Act.Kind == HumanAct::Rag || Act.Kind == HumanAct::RagUp))
+	{
+		return Act.Kind == HumanAct::Rag || (ActTime() >= 0.f && ActTime() < 0.7f);
+	}
 	if (!bNewBody || Act.Kind != HumanAct::Fall)
 	{
 		return false;
@@ -1577,11 +1602,13 @@ bool AHumanCharacter::TrySlip(const FVector& At, float Chance, bool bForce, AAct
 	GetCharacterMovement()->StopMovementImmediately();
 	const int32 Leg = FVector::DistSquared2D(Rig.Feet[0].Pos, At) <= FVector::DistSquared2D(Rig.Feet[1].Pos, At) ? 0 : 1;
 	const FVector Floor(GetActorLocation().X, GetActorLocation().Y, FeetZ());
-	StartAct(HumanAct::Fall, (uint8)Leg, Floor - Fwd * 2300.f * FigScale);
+	// v15.4: a real fall (HumanRag.cpp): the feet shoot out from under him; without it the old played one
+	const bool bLoose = StartRag(Fwd * FMath::Max(900.f, SpeedBefore) , IsPlayerControlled() ? 0.8f : 2.2f, 1, TEXT("поскользнулся"));
+	if (!bLoose) { StartAct(HumanAct::Fall, (uint8)Leg, Floor - Fwd * 2300.f * FigScale); }
 	bSpraying = false;
 	bStompPending = false;
 	bTowel = false;
-	FallImpactAt = Now + HumanAct::FallHit;
+	FallImpactAt = bLoose ? -1.f : Now + HumanAct::FallHit;
 	NextFallTime = Now + HumanAct::FallUp + 45.f;
 	BackAcheUntil = Now + HumanAct::FallUp + 10.f;
 	if (Held)

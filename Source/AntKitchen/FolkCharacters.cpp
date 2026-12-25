@@ -212,7 +212,7 @@ void AHouseFolk::Tick(float DeltaSeconds)
 				Settle();
 			}
 		}
-		else if (!IsStunned())
+		else if (!IsStunned() && !IsDown() && !(bKnockedOut && Fig == HumanFig::Grandma))
 		{
 			Think(DeltaSeconds, Now);
 		}

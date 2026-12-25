@@ -364,9 +364,9 @@ float AHumanCharacter::ActTime() const
 
 void AHumanCharacter::StartAct(uint8 Kind, uint8 Arg, const FVector& Target)
 {
-	if (!HasAuthority())
+	if (!HasAuthority() || (Act.Kind == HumanAct::Rag && !bRagPass && Kind != HumanAct::RagUp))
 	{
-		return;
+		return;   // loose on the floor: nothing else until he gets up (HumanRag.cpp)
 	}
 	Act.Kind = Kind;
 	Act.Arg = Arg;
@@ -1901,11 +1901,12 @@ void AHumanCharacter::PoseBody(float Dt)
 		const FQuat HandQ = FQuat::Slerp(RestRot, ActRot, FMath::Clamp(Ctl.W * Ctl.RotW, 0.f, 1.f)).GetNormalized();
 		Set(s == 0 ? HandL : HandR, Wrist, HandQ);
 		// The right fist is always closed on the newspaper or the can; the left one closes with rage.
-		const float Curl = (s == 1 && Fig != HumanFig::Kid) ? 1.f : FMath::Clamp(FMath::Lerp(0.12f + 0.75f * R.RageW, Ctl.Curl, Ctl.W), 0.f, 1.f);
+		const float Curl = (s == 1 && Fig != HumanFig::Kid && Tool != 0) ? 1.f : FMath::Clamp(FMath::Lerp(0.12f + 0.75f * R.RageW, Ctl.Curl, Ctl.W), 0.f, 1.f);
 		Set(s == 0 ? FingersL : FingersR, Wrist + HandQ.RotateVector(FVector(0.f, 0.f, -LKnuckle)), HandQ * RX(-Sgn * 82.f * Curl));
 		R.Shoulder[s] = Sh;
 	}
 	R.bPosed = true;
+	RagLayer(Dt);   // the weight of it: muscles, momentum, the ragdoll (HumanRag.cpp)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1993,7 +1994,7 @@ void AHumanCharacter::BodyEffects(float DeltaSeconds)
 	const bool bCan = Rig.SprayW >= 0.35f;
 	// (level v3: the newspaper is put down while his hands are busy with the routine: the phone, the plate, the ladle, the bag)
 	const bool bChore = (Act.Kind == HumanAct::Sit || (Act.Kind == HumanAct::Busy && Act.Arg != HumanBusy::Look)) && ActTime() >= 0.f;
-	const bool bPaper = !bCan && !bChore && !AntWeapons::Held(this);   // a weapon takes the newspaper's place (AntWeapon.h)
+	const bool bPaper = !bCan && !bChore && Tool == 1 && !IsDown() && !AntWeapons::Held(this);   // a weapon takes the newspaper's place (AntWeapon.h)
 	if (PaperArt && PaperArt->IsVisible() != bPaper)
 	{
 		PaperArt->SetVisibility(bPaper);

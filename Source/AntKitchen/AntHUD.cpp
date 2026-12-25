@@ -1031,10 +1031,13 @@ void AAntHUD::DrawHuman(AHumanCharacter* H, AAntGameState* GS)
 		struct FRow { const TCHAR* Key; FString What; bool bReady; };
 		const FRow Rows[] =
 		{
-			{ TEXT("ЛКМ"), H->bCharging ? FString(TEXT("ЗАМАХ... отпусти — сильный удар")) : FString(TEXT("удар · держать — сильный · в ритм — серия")), bSwatReady || H->bCharging },
-			{ TEXT("ПРОБЕЛ"), FString(TEXT("топнуть · держать — прыжок двумя ногами")), bStompReady },
-			{ TEXT("CTRL / C"), FString(TEXT("пинок")), bKickReady },
-			{ TEXT("Q"), FString(H->Held ? TEXT("швырнуть еду") : TEXT("бросить оружие")), true },
+			{ TEXT("ЛКМ"), FString((H->HandBits & 4) ? TEXT("ЛЕВАЯ ДЕРЖИТ · мышь — тянуть · отпусти — выронить") : TEXT("левая рука: удар · держать — тянуться и хватать")), true },
+			{ TEXT("ПКМ"), H->Tool == 2 ? FString(TEXT("дихлофос")) : H->Tool == 1 ? FString(H->bCharging ? TEXT("ЗАМАХ... отпусти — сильный удар") : TEXT("удар тем, что в руке · держать — сильный")) : FString((H->HandBits & 8) ? TEXT("ПРАВАЯ ДЕРЖИТ") : TEXT("правая рука: удар · держать — хватать")), H->Tool != 1 || bSwatReady || H->bCharging },
+			{ TEXT("КОЛЕСО / R"), FString::Printf(TEXT("в правой: %s"), H->Tool == 0 ? TEXT("голая рука") : H->Tool == 2 ? TEXT("дихлофос") : TEXT("газета / оружие")), true },
+			{ TEXT("ПРОБЕЛ"), FString(TEXT("прыжок · держать — рухнуть двумя ногами")), true },
+			{ TEXT("X"), FString(H->IsDown() ? TEXT("ВСТАТЬ") : TEXT("нырок на бегу · стоя — обмякнуть")), true },
+			{ TEXT("C / CTRL"), FString(TEXT("топот / пинок")), bStompReady && bKickReady },
+			{ TEXT("Q"), FString(H->IsGripping() || (H->HandBits & 12) || H->Held ? TEXT("ШВЫРНУТЬ, что держишь") : TEXT("бросить оружие")), true },
 			{ TEXT("E"), FString(TEXT("взять еду / оружие")), true },
 			{ TEXT("SHIFT"), H->SprintRamp > 0.05f ? FString::Printf(TEXT("бег %d%%"), FMath::RoundToInt(H->SprintRamp * 100.f)) : FString(TEXT("бег")), true },
 			{ TEXT("ПКМ"), FString(TEXT("дихлофос")), true },
@@ -1055,9 +1058,9 @@ void AAntHUD::DrawHuman(AHumanCharacter* H, AAntGameState* GS)
 	}
 	else
 	{
-	Txt(H->bCharging ? TEXT("ЛКМ — ЗАМАХ... отпусти: СИЛЬНЫЙ УДАР") : bSwatReady ? TEXT("ЛКМ — удар (держать — сильный, в ритм — серия из 3)") : TEXT("ЛКМ — удар: замах..."), X, Y + 106.f * S,
+	Txt(H->bCharging ? TEXT("ПКМ — ЗАМАХ... отпусти: СИЛЬНЫЙ УДАР") : TEXT("ЛКМ / ПКМ — левая / правая рука (держать — хватать)  ·  КОЛЕСО — что в правой"), X, Y + 106.f * S,
 		H->bCharging ? Gold : bSwatReady ? Green : Grey, Small, 1.2f * S);
-	Txt(bStompReady ? TEXT("ПРОБЕЛ — топнуть (держать — прыжок двумя ногами)  ·  CTRL/C — пинок") : TEXT("ПРОБЕЛ — топнуть: замах...  ·  CTRL/C — пинок"), X, Y + 130.f * S, bStompReady ? Green : Grey, Small, 1.2f * S);
+	Txt(TEXT("ПРОБЕЛ — прыжок (держать — двумя ногами)  ·  X — нырок  ·  C — топот  ·  CTRL — пинок"), X, Y + 130.f * S, bStompReady ? Green : Grey, Small, 1.2f * S);
 	Txt(H->Held ? TEXT("Q / E — ШВЫРНУТЬ еду (разобьётся!)  ·  SHIFT — бег") : TEXT("E — взять еду / оружие  ·  Q — бросить оружие  ·  SHIFT — бег  ·  F — стряхнуть"), X, Y + 154.f * S, H->Held ? Gold : White, Small, 1.2f * S);
 	}
 	{
@@ -1270,7 +1273,7 @@ void AAntHUD::DrawHelp(APawn* Me)
 	FString Help;
 	if (Cast<AHumanCharacter>(Me))
 	{
-		Help = TEXT("WASD — ходить | Shift — бег | ЛКМ — удар (держать — сильный, в ритм — серия) | Пробел — топнуть (держать — прыжок) | Ctrl/C — пинок | ПКМ — дихлофос | E — взять | Q — бросить | F — стряхнуть | H — снова муравей");
+		Help = TEXT("WASD — ходить | Shift — бег | ЛКМ/ПКМ — левая/правая рука: клик — удар, держать — хватать и тянуть | Колесо/R — что в правой руке | Пробел — прыжок (держать — двумя ногами) | X — нырок/встать | C — топот | Ctrl — пинок | Q — швырнуть | E — взять | F — стряхнуть | H — снова муравей");
 	}
 	else if (const AAntCharacter* C = Cast<AAntCharacter>(Me); C && C->Creature == 1)
 	{
