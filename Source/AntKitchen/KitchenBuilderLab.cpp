@@ -72,7 +72,7 @@ void AKitchenBuilder::BuildLab()
 			C->ComponentTags.Add(TEXT("AntMat_glass"));
 			// (v14.30) the panes of the outer walls are clear: the yard is seen through them
 			const float Ym = (float)((B.C.Y - V->Origin.Y) / V->M);
-			static UMaterialInterface* Clear = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FoodV2/M_FoodV2_Glass.M_FoodV2_Glass"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+			static UMaterialInterface* Clear = [] { UMaterialInterface* G = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FoodV2/M_FoodV2_Glass.M_FoodV2_Glass"), nullptr, LOAD_NoWarn | LOAD_Quiet); if (G) { G->AddToRoot(); } return G; }();   // rooted: the static outlives the map
 			if (Ym < 0.35f || Ym > 6.6f) { C->SetVisibility(false); C->SetCastShadow(false); C->ComponentTags.Add(TEXT("LabClear")); }
 			UE_LOG(LogTemp, Display, TEXT("ANTGLASS %s y %.2f m clear %d"), *B.Art, Ym, C->ComponentHasTag(TEXT("LabClear")) ? 1 : 0);
 		}

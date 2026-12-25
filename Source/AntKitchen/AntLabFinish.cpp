@@ -344,7 +344,7 @@ bool GFlatFixed = false;   // -AntLabFinish=N or "lab finish N": no shuffle by t
 			// The panes of the outer walls are clear (v14.30): they were painted enamel and the yard behind them was never seen.
 			if (L.Cls == D.Class(TEXT("glass")))
 			{
-				static UMaterialInterface* Clear = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FoodV2/M_FoodV2_Glass.M_FoodV2_Glass"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+				static UMaterialInterface* Clear = [] { UMaterialInterface* G = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FoodV2/M_FoodV2_Glass.M_FoodV2_Glass"), nullptr, LOAD_NoWarn | LOAD_Quiet); if (G) { G->AddToRoot(); } return G; }();   // rooted: the static outlives the map
 				const FAntLabVariant* LV = AntLab::Get();
 				const float Ym = LV ? (float)((C->Bounds.Origin.Y - LV->Origin.Y) / LV->M) : 100.f;
 				if (C->ComponentHasTag(TEXT("LabClear")) || Ym < 0.35f || Ym > 6.6f) { C->SetVisibility(false); C->SetCastShadow(false); return; }
@@ -364,7 +364,7 @@ bool GFlatFixed = false;   // -AntLabFinish=N or "lab finish N": no shuffle by t
 				// The panes of the windows and the balcony doors are clear (v14.30): until then they were painted enamel and the yard was never seen.
 				if (Slots[i].MaterialSlotName.ToString().StartsWith(TEXT("FinGlass")) && (Mesh->GetName().Contains(TEXT("Window")) || Mesh->GetName().Contains(TEXT("Balc"))))
 				{
-					static UMaterialInterface* Clear = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FoodV2/M_FoodV2_Glass.M_FoodV2_Glass"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+					static UMaterialInterface* Clear = [] { UMaterialInterface* G = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FoodV2/M_FoodV2_Glass.M_FoodV2_Glass"), nullptr, LOAD_NoWarn | LOAD_Quiet); if (G) { G->AddToRoot(); } return G; }();   // rooted: the static outlives the map
 					if (Clear) { C->SetMaterial(i, Clear); continue; }
 				}
 				const FRef* R = RefFor(D, L.Room, SlotClass(D, Slots[i].MaterialSlotName));
