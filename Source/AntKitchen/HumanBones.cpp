@@ -8,12 +8,13 @@
 #include "AntWeapon.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 
 namespace
 {
 	const TCHAR* const BoneName[] = { TEXT("left forearm"), TEXT("right forearm"), TEXT("left shin"), TEXT("right shin"), TEXT("back") };
 	/** Blunt hurt it takes, and the speed of a landing (uu/s). */
-	const float Holds[] = { 190.f, 190.f, 260.f, 260.f, 460.f };
+	const float Holds[] = { 150.f, 150.f, 200.f, 200.f, 330.f };
 	const float Lands[] = { 5900.f, 5900.f, 6100.f, 6100.f, 6700.f };   // a plain fall from his feet is under 5100
 
 	int32 BoneOf(int32 Seg)
@@ -53,7 +54,7 @@ bool AHumanCharacter::CantStand() const
 void AHumanCharacter::BoneBlow(int32 Seg, float Damage, const FVector& Dir)
 {
 	const int32 B = BoneOf(Seg);
-	if (B < 0 || !HasAuthority() || bManDead) { return; }
+	if (B < 0 || !HasAuthority()) { return; }
 	const float K = Fig == HumanFig::Grandma ? 0.6f : 1.f;
 	BoneHurt[B] += Damage;
 	if (BoneHurt[B] < Holds[B] * K) { return; }
@@ -105,9 +106,12 @@ void AHumanCharacter::BreakBone(int32 B, bool bOpen, const FVector& Dir)
 	if (B < 2 && (bOpen || HeldKg > 2.f)) { ReleaseGrip(B, FVector::ZeroVector); AntWeapons::Drop(this, TEXT("сломал руку"), B); }
 	OnRep_Broken();
 	ForceNetUpdate();
+	if (!bManDead && !bKnockedOut)
+	{
 	Beats.Reset();
 	SetMood(EHumanMood::Pain, bOpen || B == 4 ? 5.f : 3.f, true);
 	Health = FMath::Max(1.f, Health - (B == 4 ? 0.10f : bOpen ? 0.07f : 0.04f) * MaxHealth);
+	}
 	UE_LOG(LogTemp, Display, TEXT("ANTBONE %s breaks his %s%s"), Fig == HumanFig::Dad ? TEXT("dad") : TEXT("gran"), BoneName[B], bOpen ? TEXT(", open") : TEXT(""));
 	if (!IsDown() && (B >= 2)) { StartRag(Dir.GetSafeNormal2D() * 700.f, B == 4 ? 3.f : 1.2f, 3, TEXT("кость")); }
 }
@@ -115,6 +119,13 @@ void AHumanCharacter::BreakBone(int32 B, bool bOpen, const FVector& Dir)
 void AHumanCharacter::TickBones()
 {
 	if (!HasAuthority() || bManDead) { return; }
+	if (!IsPlayerControlled() && Fig == HumanFig::Grandma && Act.Kind == HumanAct::Rag && (bKnockedOut || CantStand()))
+	{
+		// hurt too badly to stand: she drags herself away from him, stops, goes on
+		FVector Away = FVector::ZeroVector;
+		for (TActorIterator<AHumanCharacter> It(GetWorld()); It; ++It) { if (It->Fig == HumanFig::Dad && !It->IsDown() && FVector::Dist2D(It->GetActorLocation(), GetActorLocation()) < 6500.f) { Away = (GetActorLocation() - It->GetActorLocation()).GetSafeNormal2D(); } }
+		RagInput = FMath::Frac(GetWorld()->GetTimeSeconds() * 0.11f) < 0.6f ? Away * 0.55f : FVector::ZeroVector;
+	}
 	for (float& Bh : BoneHurt) { Bh = FMath::Max(0.f, Bh - 7.f * GetWorld()->GetDeltaSeconds()); }
 	if (Broken == 0) { return; }
 	const float Now = GetWorld()->GetTimeSeconds();

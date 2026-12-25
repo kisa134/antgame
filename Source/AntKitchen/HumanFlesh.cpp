@@ -271,7 +271,7 @@ void AHumanCharacter::TickFlesh(float Dt)
 	}
 	if (GetNetMode() == NM_DedicatedServer) { return; }
 	// ---- what it looks like
-	const float Wet = FleshNet.Wet / 255.f, Ch = FleshNet.Char / 255.f, Fr = FleshNet.Frost / 255.f, Bl = HumanGore::Level() > 0 && MaxHealth > 0.f ? FMath::Clamp(0.42f - Health / MaxHealth, 0.f, 0.42f) * 0.9f : 0.f;
+	const float Wet = FleshNet.Wet / 255.f, Ch = FleshNet.Char / 255.f, Fr = FleshNet.Frost / 255.f, Bl = HumanGore::Level() > 0 && MaxHealth > 0.f ? FMath::Clamp(0.42f - Health / MaxHealth, 0.f, 0.42f) * 0.32f : 0.f;
 	if (MetaBody)
 	{
 		HumanGore::Overlay(MetaBody, FleshMid, Wet, Ch, Fr, 0.f, Bl);

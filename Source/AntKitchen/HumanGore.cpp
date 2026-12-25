@@ -314,8 +314,8 @@ void AHumanCharacter::HurtAt(const FVector& At, const FVector& Dir, float Damage
 		const float Holds = (Limb == HumanGore::HeadOff ? 900.f : Limb >= HumanGore::LegL ? 800.f : 620.f) * (Fig == HumanFig::Grandma ? 0.65f : 1.f) * (bManDead ? 0.5f : 1.f);
 		if (LimbHurt[Limb] > Holds && (Limb != HumanGore::HeadOff || bManDead || bKnockedOut)) { Sever(Limb, Dir, By); if (bManDead) { return; } }
 	}
-	if (bManDead) { return; }
 	if (Kind == 1) { BoneBlow(Seg, Damage, Dir); }   // (HumanBones.cpp)
+	if (bManDead) { return; }
 	LastHurtTime = Now;
 	if (bBig && Fig == HumanFig::Dad) { AntAudio::Everyone(this, EAntSfx::HurtGrunt, GetActorLocation() + FVector(0.f, 0.f, 1000.f), 1.f); }
 	// ankles bitten on the run: over he goes
@@ -439,9 +439,9 @@ void AHumanCharacter::Revive()
 void AHumanCharacter::MulticastWound_Implementation(uint8 Seg, FVector_NetQuantize100 Local, FVector_NetQuantizeNormal In, uint8 Kind, float Size, FVector_NetQuantizeNormal Along)
 {
 	if (GetNetMode() == NM_DedicatedServer || HumanGore::Level() < 1 || !Segs.IsValidIndex(Seg)) { return; }
-	UMaterialInstanceDynamic* M = Kind == 1 ? nullptr : HumanGore::WoundMat(this, Kind == 3 ? 1 : 0);
+	UMaterialInstanceDynamic* M = (Kind == 1 || Kind == 5) ? nullptr : HumanGore::WoundMat(this, Kind == 3 ? 1 : 0);
 	const bool bDeep = M != nullptr;
-	if (!M) { M = StainOf(this, Kind == 3 ? 2 : Kind, FMath::Rand()); }
+	if (!M) { M = StainOf(this, (Kind == 3 || Kind == 5) ? 2 : Kind, FMath::Rand()); }   // 5: somebody else's blood on him
 	if (!M) { return; }
 	UDecalComponent* D = NewObject<UDecalComponent>(this);
 	D->SetupAttachment(Segs[Seg]);

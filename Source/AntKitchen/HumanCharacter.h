@@ -87,7 +87,7 @@ public:
 
 	void SetRage(uint8 NewRage);
 	float GetSprayRange() const { return SprayRange * (1.f + 0.25f * Rage); }
-	float GetWalkSpeed() const { return (bStunned || IsDown()) ? 1.f : bKnockedOut ? (Fig == HumanFig::Kid ? 1000.f : 260.f) : HumanBody::Style(Fig).WalkSpeed * ((Fig == HumanFig::Dad && IsPlayerControlled()) ? 1.6f : 1.f) * (1.f + 0.12f * Rage) * (HasBackAche() ? 0.5f : 1.f) * (LostLegs() == 0 ? 1.f : LostLegs() == 1 ? 0.45f : 0.2f) * BoneSpeed() / (1.f + HeldKg / 55.f) * (1.f + (SprintMax - 1.f) * SprintRamp); }
+	float GetWalkSpeed() const { return (bStunned || IsDown()) ? 1.f : bKnockedOut ? (Fig == HumanFig::Kid ? 1000.f : 260.f) : HumanBody::Style(Fig).WalkSpeed * ((Fig == HumanFig::Dad && IsPlayerControlled()) ? 1.6f : 1.f) * (1.f + 0.12f * Rage) * (bDuck ? 0.5f : 1.f) * (HasBackAche() ? 0.5f : 1.f) * (LostLegs() == 0 ? 1.f : LostLegs() == 1 ? 0.45f : 0.2f) * BoneSpeed() / (1.f + HeldKg / 55.f) * (1.f + (SprintMax - 1.f) * SprintRamp); }
 
 	// ---- The heavy body (HumanPhys.cpp): mass and inertia, momentum that shoves the flat about, the semi-ragdoll, the player's keys ----
 	/** kg: what his momentum is made of (x BodyMassK, the admin's "масса тела"). */
@@ -147,6 +147,10 @@ public:
 		float Since = 0.f, NextTug = 0.f;
 		bool bTaken = false;
 		float Half = 0.f;
+	TEnumAsByte<ECollisionResponse> PawnWas = ECR_Block;
+		FCollisionResponseContainer Resp;   // on its way into the hand it passes through what it stood on
+		float GhostUntil = -1.f;
+		float YawOff = 0.f;
 	};
 	FGrip Grips[2];
 	// ---- wounds, limbs, death (HumanGore.cpp). The kid has none of it.
@@ -168,9 +172,23 @@ public:
 	void LookWeighted(float V);
 	/** kg in his hands now. */
 	UPROPERTY(Replicated) float HeldKg = 0.f;
-	struct FFeelState { FVector Rot = FVector::ZeroVector, RotV = FVector::ZeroVector, Off = FVector::ZeroVector, OffV = FVector::ZeroVector, Socket = FVector::ZeroVector; float Fov = 0.f, FovV = 0.f, FovBase = 0.f, StopUntil = -1.f, Strain = 0.f, NextRumble = 0.f, Close = 0.f, Arm = 0.f; };
+	struct FFeelState { FVector Rot = FVector::ZeroVector, RotV = FVector::ZeroVector, Off = FVector::ZeroVector, OffV = FVector::ZeroVector, Socket = FVector::ZeroVector; float Fov = 0.f, FovV = 0.f, FovBase = 0.f, StopUntil = -1.f, Strain = 0.f, NextRumble = 0.f, Close = 0.f, Arm = 0.f, NextKnock = 0.f, LastKnock = 0.f; };
 	FFeelState Fl;
 	float StrainFor = 0.f;
+	// ---- v15.12: down on his haunches ([Ctrl] held), throws that go where he aims, blood that stays on him
+	UPROPERTY(Replicated) bool bDuck = false;
+	UFUNCTION(Server, Reliable) void ServerDuck(bool bOn);
+	void OnDuckPressed();
+	void OnDuckReleased();
+	float DuckAt = -1.f;
+	/** The throw of what this hand holds: how fast, how it falls, and the velocity that takes it from From to To. */
+	bool ThrowOf(int32 Side, float K, float& Speed, float& Grav) const;
+	static FVector ThrowSolve(const FVector& From, const FVector& To, float Speed, float Grav);
+	FVector FlingVel = FVector::ZeroVector;
+	struct FHeavyFly { TWeakObjectPtr<UPrimitiveComponent> C; float Until = 0.f, Add = 0.f; };
+	TArray<FHeavyFly> HeavyFly;
+	void Bloody(float S);
+	float BloodyUntil = -1.f, NextFling = 0.f, SoleBlood = 0.f, DeadSince = -1.f;
 	// ---- v15.11 (HumanBones.cpp): bit 0/1 the forearms, 2/3 the shins, 4 the back
 	UPROPERTY(ReplicatedUsing = OnRep_Broken) uint8 Broken = 0;
 	UPROPERTY(ReplicatedUsing = OnRep_Broken) uint8 OpenBreak = 0;
@@ -189,9 +207,10 @@ public:
 	float NextBreak = 0.f, SpineUntil = 0.f;
 	uint8 MoodBroken = 0;
 	// ---- v15.10 (HumanTake.cpp)
-	struct FTakeFocus { enum EKind : uint8 { None, Take, Use }; uint8 Kind = None; TWeakObjectPtr<AActor> A; FVector At = FVector::ZeroVector, BO = FVector::ZeroVector, BE = FVector::ZeroVector; FString Name; float Kg = 0.f; };
+	struct FTakeFocus { enum EKind : uint8 { None, Take, Use, Far }; uint8 Kind = None; TWeakObjectPtr<AActor> A; FVector At = FVector::ZeroVector, BO = FVector::ZeroVector, BE = FVector::ZeroVector; FString Name; float Kg = 0.f; };
 	FTakeFocus Focus;
-	static constexpr float TakeReach = 2300.f;
+	TWeakObjectPtr<AActor> LastFocus;
+	static constexpr float TakeReach = 2600.f;
 	/** Bit per hand: what it holds was taken with its key and stays in it. */
 	UPROPERTY(Replicated) uint8 HoldBits = 0;
 	bool HandFull(int32 Side) const;
@@ -247,11 +266,16 @@ public:
 	bool bFirstPerson = false;
 	float EyesK = 0.f;
 	float CamArmZ = 1400.f;
+	/** The camera's own height, eased: steps up, wobbling furniture underfoot do not jerk the picture. */
+	float CamZ = 0.f; bool bCamZ = false;
+	float ArmK = 1.f;   // how much of the arm there is room for behind him
 	FVector EyeLocal = FVector::ZeroVector;
 	void ToggleEyes();
 	/** The hand is led by the mouse (a button held): degrees off the view. The faster it is thrown, the harder it lands. */
 	FVector2D HandAim = FVector2D::ZeroVector;
 	bool LeadsHand() const;
+	/** Server: this hand is led by the mouse now. */
+	bool LeadsHandNow(int32 Side) const { return (HandBits >> (Side + 4)) & 1; }
 	void SwingHands(float Dt);
 	FVector SwPrev[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	float SwCool[2] = { 0.f, 0.f };

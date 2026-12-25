@@ -28,6 +28,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/DamageType.h"
 #include "EngineUtils.h"
+#include "Misc/FileHelper.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Engine/World.h"
 #include "Engine/OverlapResult.h"
 #include "TimerManager.h"
@@ -124,6 +126,41 @@ void AHumanCharacter::OnStompAimed()
 }
 
 void AHumanCharacter::OnKickPressed() { ServerKick(); }
+
+void AHumanCharacter::OnDuckPressed()
+{
+	DuckAt = GetWorld()->GetRealTimeSeconds();
+	bDuck = true;
+	ServerDuck(true);
+}
+
+void AHumanCharacter::OnDuckReleased()
+{
+	bDuck = false;
+	ServerDuck(false);
+	if (DuckAt >= 0.f && GetWorld()->GetRealTimeSeconds() - DuckAt < 0.19f) { ServerKick(); }
+	DuckAt = -1.f;
+}
+
+void AHumanCharacter::ServerDuck_Implementation(bool bOn) { bDuck = bOn; }
+
+/** Server: what he did to somebody is on him: his fists, his sleeves, his face. */
+void AHumanCharacter::Bloody(float S)
+{
+	const float Now = GetWorld()->GetTimeSeconds();
+	BloodyUntil = Now + 6.f;
+	if (HumanGore::Level() < 1 || !HasAuthority()) { return; }
+	const int32 Where[] = { HumanSeg::HandR, HumanSeg::HandL, HumanSeg::ForearmR, HumanSeg::ForearmL, HumanSeg::Chest, HumanSeg::Chest, HumanSeg::Head };
+	for (int32 i = 0; i < 1 + (S > 0.9f ? 1 : 0); ++i)
+	{
+		const int32 Sg = Where[FMath::RandHelper(UE_ARRAY_COUNT(Where))];
+		if (!HasSeg(Sg)) { continue; }
+		const FTransform ST = Segs[Sg]->GetComponentTransform();
+		const FVector In = -(GetActorForwardVector() + FMath::VRand() * 0.5f).GetSafeNormal();
+		const FVector On = Segs[Sg]->Bounds.GetBox().GetClosestPointTo(Segs[Sg]->Bounds.Origin - In * 900.f + FMath::VRand() * 260.f);
+		MulticastWound((uint8)Sg, ST.InverseTransformPosition(On), ST.InverseTransformVectorNoScale(In), 5, FMath::FRandRange(60.f, 190.f) * FMath::Min(1.4f, 0.6f + 0.5f * S), FVector::UpVector);
+	}
+}
 
 void AHumanCharacter::OnSprintPressed()
 {
@@ -394,6 +431,7 @@ int32 AHumanCharacter::HitHousehold(const FVector& P, float Radius, const FVecto
 		}
 		H->Jolt(D2, FMath::Clamp(1.2f * S, 0.8f, 2.5f), 2);
 		H->HurtAt(P, D2, 130.f * S, 1, GetController());
+		if (S > 0.35f) { Bloody(S); }
 		AntAudio::Everyone(this, EAntSfx::PunchFlesh, P, FMath::Clamp(S, 0.8f, 1.8f));
 		if (H->IsDown()) { H->StartRag(D2 * 1300.f * S + FVector(0.f, 0.f, 700.f), 0.5f, 2, TEXT("лежачего")); ++N; continue; }
 		H->Topple(D2, TEXT("ударили"));
@@ -1028,7 +1066,13 @@ void AHumanCharacter::TickHeavyBody(float Dt)
 			const bool bFaceCam = bFirstPerson || Now < FaceCamUntil || GetLastMovementInputVector().IsNearlyZero();
 			CM->bOrientRotationToMovement = bFree && !bFaceCam;
 			CM->bUseControllerDesiredRotation = bFree && bFaceCam;
-			CM->RotationRate = FRotator(0.f, FMath::Lerp(820.f, 480.f, SprintRamp) / LK, 0.f);
+			// v15.12: the turn eases out: fast while there is far to go, slow at the end of it
+			{
+				const FVector Mv = CM->GetCurrentAcceleration();
+				const float WantYaw = (CM->bOrientRotationToMovement && !Mv.IsNearlyZero()) ? (float)Mv.Rotation().Yaw : Controller ? (float)Controller->GetControlRotation().Yaw : (float)GetActorRotation().Yaw;
+				const float Off = FMath::Abs(FMath::FindDeltaAngleDegrees((float)GetActorRotation().Yaw, WantYaw));
+				CM->RotationRate = FRotator(0.f, FMath::Clamp(Off * (bFirstPerson ? 14.f : 9.f), 25.f, FMath::Lerp(900.f, 560.f, SprintRamp)) / LK, 0.f);
+			}
 		}
 		else if (!bUseControllerRotationYaw)
 		{
@@ -1065,6 +1109,19 @@ void AHumanCharacter::TickHeavyBody(float Dt)
 	{
 		TickCamera(Dt);
 		TickKeyScript();
+		static const bool bJit = FParse::Param(FCommandLine::Get(), TEXT("AntJit"));
+		if (bJit && Camera && Rig.Rag.bInit)
+		{
+			// dev: how smooth it is, a line a frame -> Saved/jit.csv
+			static FString Csv; static int32 N = 0;
+			const APlayerController* Pj = Cast<APlayerController>(GetController());
+			if (!Pj || !Pj->PlayerCameraManager) { return; }
+			const FVector C = Pj->PlayerCameraManager->GetCameraLocation(), A = GetActorLocation();   // (what was drawn: the arm settles after this tick)
+			const FRotator R = Pj->PlayerCameraManager->GetCameraRotation();
+			const FVector H = Rig.Rag.X[FHumanRag::Hed] - A, L = Rig.Rag.X[FHumanRag::WrL] - A, Rr = Rig.Rag.X[FHumanRag::WrR] - A;
+			Csv += FString::Printf(TEXT("%.4f,%.5f,%.2f,%.2f,%.2f,%.3f,%.3f,%.3f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.3f,%d\n"), Now, Dt, C.X, C.Y, C.Z, R.Pitch, R.Yaw, R.Roll, H.X, H.Y, H.Z, L.X, L.Y, L.Z, Rr.X, Rr.Y, Rr.Z, GetActorRotation().Yaw, (int32)Act.Kind);
+			if (++N % 300 == 0) { FFileHelper::SaveStringToFile(Csv, *(FPaths::ProjectSavedDir() / TEXT("jit.csv"))); }
+		}
 	}
 }
 
@@ -1120,6 +1177,7 @@ void AHumanCharacter::TickKeyScript()
 		else if (S.Op == TEXT("jump")) { OnJumpPressed(); KeyJumpUpAt = Now + Num(1, 0.1f); }
 		else if (S.Op == TEXT("kick")) { OnKickPressed(); }
 		else if (S.Op == TEXT("dive")) { OnDivePressed(); }
+		else if (S.Op == TEXT("duck")) { if (Num(1, 1.f) > 0.5f) { OnDuckPressed(); } else { DuckAt = -1.f; OnDuckReleased(); } }
 		else if (S.Op == TEXT("tool")) { ServerSetTool((uint8)Num(1, 0.f)); }
 		else if (S.Op == TEXT("lhand") || S.Op == TEXT("rhand")) { const int32 Sd = S.Op == TEXT("rhand") ? 1 : 0; if (Num(1, 1.f) > 0.5f) { HandPressed(Sd); } else { HandReleased(Sd); } }
 		else if (S.Op == TEXT("throw")) { OnThrowPressed(); }
@@ -1152,16 +1210,33 @@ void AHumanCharacter::TickCamera(float Dt)
 	// A heavy stride: the view sways side to side with the steps and dips on each footfall; it lurches with the body.
 	CamBob += Dt * (1.1f + 0.7f * SprintRamp) * 2.f * PI * FMath::Min(1.f, Speed / 250.f);
 	TickFeel(Dt);
-	const FVector Bob(0.f, FMath::Sin(CamBob * 0.5f) * 22.f * WalkK, 0.f);   // (v15.7: the dips come from the real footfalls, OnFootfall)
+	const FVector Bob(0.f, FMath::Sin(CamBob * 0.5f) * 12.f * WalkK, 0.f);   // (v15.7: the dips come from the real footfalls, OnFootfall)
 	const FVector Lurch(-Rig.POff.X * 0.5f, -Rig.POff.Y * 0.5f, -FMath::Abs(Rig.PLean) * 4.f);
 	if (Fl.Arm <= 0.f) { Fl.Arm = SpringArm->TargetArmLength; Fl.Socket = SpringArm->SocketOffset; Fl.FovBase = Camera->FieldOfView; }
 	Fl.Socket = FMath::VInterpTo(Fl.Socket, BaseSocket + Bob + Lurch + FVector(0.f, 430.f, -60.f) * Fl.Close, Dt, 12.f);
 	SpringArm->SocketOffset = Fl.Socket + Fl.Off;
 	SpringArm->TargetArmLength = Fl.Arm * FMath::Lerp(1.f, 0.70f, Fl.Close);
 	// loose: the camera comes down to him
-	const float ArmZ = (Act.Kind == HumanAct::Rag && Rig.Rag.bInit) ? FMath::Clamp((float)Rig.Rag.X[FHumanRag::Pel].Z - (float)GetActorLocation().Z + 700.f, -900.f, 1600.f) : 1400.f;
+	const float ArmZ = (Act.Kind == HumanAct::Rag && Rig.Rag.bInit) ? FMath::Clamp((float)Rig.Rag.X[FHumanRag::Pel].Z - (float)GetActorLocation().Z + 700.f, -900.f, 1600.f) : bDuck ? 500.f : 1400.f;
 	CamArmZ = FMath::FInterpTo(CamArmZ, ArmZ, Dt, 5.f);
-	SpringArm->SetRelativeLocation(FVector(0.f, 0.f, CamArmZ));
+	const float Az = (float)GetActorLocation().Z;
+	if (!bCamZ || FMath::Abs(CamZ - Az) > 900.f) { CamZ = Az; bCamZ = true; }
+	CamZ = FMath::FInterpTo(CamZ, Az, Dt, GetCharacterMovement()->IsFalling() ? 22.f : 9.f);
+	SpringArm->SetRelativeLocation(FVector(0.f, 0.f, CamArmZ + CamZ - Az));
+	{
+		// v15.12: the engine's arm jumped by whole metres whenever a chair, a flag, a lamp came between; only what is built in counts now, and it
+		// comes in quickly and goes out slowly
+		SpringArm->bDoCollisionTest = false;
+		const FRotator Cr = Controller ? Controller->GetControlRotation() : GetActorRotation();
+		const FVector Piv = SpringArm->GetComponentLocation(), Off = Cr.RotateVector(SpringArm->SocketOffset) - Cr.Vector() * SpringArm->TargetArmLength;
+		FCollisionQueryParams Qa(SCENE_QUERY_STAT(HumanArm), false, this);
+		FHitResult Ha;
+		const bool bA = GetWorld()->SweepSingleByObjectType(Ha, Piv, Piv + Off, FQuat::Identity, FCollisionObjectQueryParams(ECC_WorldStatic), FCollisionShape::MakeSphere(70.f), Qa);
+		const float Room = bA ? (Ha.bStartPenetrating ? 0.3f : FMath::Clamp((float)Ha.Time, 0.12f, 1.f)) : 1.f;
+		ArmK = FMath::FInterpTo(ArmK, Room, Dt, Room < ArmK ? 16.f : 2.5f);
+		SpringArm->TargetArmLength *= ArmK;
+		SpringArm->SocketOffset *= ArmK;
+	}
 	EyesK = FMath::FInterpConstantTo(EyesK, bFirstPerson ? 1.f : 0.f, Dt, 5.f);
 	if (EyesK > 0.f && Controller)
 	{
@@ -1171,7 +1246,7 @@ void AHumanCharacter::TickCamera(float Dt)
 		const FVector Loc = GetActorTransform().InverseTransformPositionNoScale(HeadAt);
 		EyeLocal = EyeLocal.IsZero() ? Loc : FMath::VInterpTo(EyeLocal, Loc, Dt, bLoose ? 16.f : 8.f);
 		const FVector Fw = FRotator(0.f, Controller->GetControlRotation().Yaw, 0.f).Vector();
-		const FVector Eye = GetActorTransform().TransformPositionNoScale(EyeLocal) + Fw * 170.f + FVector(0.f, 0.f, 40.f);
+		const FVector Eye = GetActorTransform().TransformPositionNoScale(EyeLocal) + Fw * 170.f + FVector(0.f, 0.f, 40.f + (bLoose ? 0.f : CamZ - Az));
 		const float K = FMath::SmoothStep(0.f, 1.f, EyesK);
 		SpringArm->SetWorldLocation(FMath::Lerp(SpringArm->GetComponentLocation(), Eye, K));
 		SpringArm->SocketOffset = FMath::Lerp(SpringArm->SocketOffset, Fl.Off * 0.22f, K);

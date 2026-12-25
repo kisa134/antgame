@@ -78,6 +78,8 @@ AHumanCharacter::AHumanCharacter()
 	CM->bOrientRotationToMovement = false;
 	CM->bIgnoreClientMovementErrorChecksAndCorrection = true;
 	CM->bServerAcceptClientAuthoritativePosition = true;
+	CM->bIgnoreBaseRotation = true;   // v15.12: a table he stepped on and shoved used to turn his view with it, tens of degrees at once
+	CM->bImpartBaseVelocityX = CM->bImpartBaseVelocityY = CM->bImpartBaseVelocityZ = CM->bImpartBaseAngularVelocity = false;
 
 	SpringArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArm"));
 	SpringArm->SetupAttachment(RootComponent);
@@ -157,6 +159,7 @@ void AHumanCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	DOREPLIFETIME(AHumanCharacter, MoodNet);
 	DOREPLIFETIME(AHumanCharacter, HoldBits);
 	DOREPLIFETIME(AHumanCharacter, Broken);
+	DOREPLIFETIME(AHumanCharacter, bDuck);
 	DOREPLIFETIME(AHumanCharacter, OpenBreak);
 	DOREPLIFETIME(AHumanCharacter, SprayFuel);
 	DOREPLIFETIME(AHumanCharacter, ShakeReadyTime);
@@ -491,7 +494,8 @@ void AHumanCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 	Input->BindKey(EKeys::V, IE_Pressed, this, &AHumanCharacter::ToggleEyes);
 	Input->BindAction("Jump", IE_Pressed, this, &AHumanCharacter::OnJumpPressed);
 	Input->BindAction("Jump", IE_Released, this, &AHumanCharacter::OnJumpReleased);
-	Input->BindKey(EKeys::LeftControl, IE_Pressed, this, &AHumanCharacter::OnKickPressed);
+	Input->BindKey(EKeys::LeftControl, IE_Pressed, this, &AHumanCharacter::OnDuckPressed);   // v15.12: held: he squats; a tap is the kick it was
+	Input->BindKey(EKeys::LeftControl, IE_Released, this, &AHumanCharacter::OnDuckReleased);
 	Input->BindKey(EKeys::C, IE_Pressed, this, &AHumanCharacter::OnStompAimed);
 	Input->BindAction("Sprint", IE_Pressed, this, &AHumanCharacter::OnSprintPressed);
 	Input->BindAction("Sprint", IE_Released, this, &AHumanCharacter::OnSprintReleased);
@@ -1616,6 +1620,7 @@ void AHumanCharacter::CheckSlip(int32 Leg, bool bAttack)
 	{
 		Chance = FMath::Max(Chance, 0.7f);
 	}
+	if (IsPlayerControlled() && !bAttack) { Chance = SprintRamp > 0.55f ? 0.5f : 0.f; }
 	if (!TrySlip(At, Chance))
 	{
 		UE_LOG(LogTemp, Display, TEXT("ANTFALL foot %d in a puddle at speed %.0f (chance %.2f%s): kept his feet"), Leg, Speed, Chance, GetWorld()->GetTimeSeconds() < NextFallTime ? TEXT(", resting") : TEXT(""));

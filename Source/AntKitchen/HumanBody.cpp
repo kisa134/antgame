@@ -1,4 +1,5 @@
 ﻿#include "HumanBody.h"
+#include "HumanGore.h"
 #include "AntAudio.h"
 #include "AntWeapon.h"
 #include "HumanCharacter.h"
@@ -967,6 +968,7 @@ void AHumanCharacter::PoseBody(float Dt)
 	float LeanT = 1.5f + FMath::Min(Speed * 0.005f, 5.f) * Ahead + 4.f * R.RageW;
 	float BendT = 10.f * R.RageW + St.Hunch;
 	float TwistT = 0.f, SideT = 0.f;
+	if (bDuck && !IsDown()) { CrouchT += 930.f; BendT += 20.f; }   // on his haunches
 	FVector PelvisOff = FVector::ZeroVector;
 	FArmCtl Arm[2];
 	bool bLook = false;
@@ -1931,6 +1933,16 @@ void AHumanCharacter::OnFootfall(int32 Leg, float Strength)
 	{
 		AntAudio::Play(this, EAntSfx::HeavyStep, At, (0.35f + 0.65f * Strength) * (1.f + 0.4f * SprintRamp));
 		FeelNow(EHumanFeel::Step, (0.55f + 0.6f * Strength) * (1.f + 0.6f * SprintRamp), FVector(0.f, (Leg & 1) ? 1.f : -1.f, 0.f));
+	}
+	if (HumanGore::Level() > 0)
+	{
+		// through a pool of blood: the sole takes it along
+		for (TActorIterator<AHumanCharacter> It(GetWorld()); It; ++It) { if (It->PoolSize > 60.f && FVector::Dist2D(It->PoolAt, At) < It->PoolSize * 0.45f + 120.f) { SoleBlood = 1.f; } }
+		if (SoleBlood > 0.05f)
+		{
+			HumanGore::Splat(this, FVector(At.X, At.Y, At.Z), FVector::UpVector, 330.f * FigScale * SoleBlood, 90.f);
+			SoleBlood *= 0.80f;
+		}
 	}
 	AntMess::HumanStep(this, At, GetActorRotation().Yaw, 560.f * FigScale);   // sticky prints after a step in jam, dust stirred (AntMess.cpp)
 	if (const APlayerController* PC = GetWorld()->GetFirstPlayerController())

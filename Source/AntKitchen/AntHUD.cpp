@@ -248,7 +248,7 @@ void AAntHUD::DrawHUD()
 		return;
 	}
 	const bool bVoteScreen = GS && GS->bHeistMode && GS->Interlude >= 2;
-	if (!bVoteScreen)
+	if (!bVoteScreen && !Cast<AHumanCharacter>(Me))
 	{
 		DrawWorldTags(Me);   // names and health bars would sit on top of the cards
 		AntCarry::DrawHud(this, Canvas, Me);   // strain marks on carried loads, the carriers' shouts
@@ -261,6 +261,16 @@ void AAntHUD::DrawHUD()
 	else if (AHumanCharacter* H = Cast<AHumanCharacter>(Me))
 	{
 		DrawHuman(H, GS);
+		const AAntVersus* Vs = AAntVersus::Get(GetWorld());
+		if (!(Vs && Vs->bActive))
+		{
+			// v15.12: the giant's picture is quiet: the colony's mass, picks, feed and goals are the ants' business
+			AntAdmin::DrawHud(this, Canvas, PC);
+			AntInside::DrawHud(this, Canvas, PlayerOwner);
+			AntReact::DrawHud(this, Canvas, PlayerOwner);
+			DrawToastsAndNumbers(PC);
+			return;
+		}
 	}
 	else
 	{
@@ -1017,7 +1027,8 @@ void AAntHUD::DrawHuman(AHumanCharacter* H, AAntGameState* GS)
 	{
 		const AHumanCharacter::FTakeFocus& F = H->Focus;
 		const bool bL = H->HandFull(0), bR = H->HandFull(1);
-		if (F.Kind != AHumanCharacter::FTakeFocus::None && F.A.IsValid())
+		if (F.Kind == AHumanCharacter::FTakeFocus::Far) { Txt(F.Name + TEXT(": подойди ближе"), W * 0.5f, Hh * 0.5f + 58.f * S, Grey, Small, 1.15f * S, true); }
+		else if (F.Kind != AHumanCharacter::FTakeFocus::None && F.A.IsValid())
 		{
 			const bool bUse = F.Kind == AHumanCharacter::FTakeFocus::Use;
 			const FLinearColor FC = bUse ? FLinearColor(0.55f, 1.f, 0.9f, 0.95f) : FLinearColor(1.f, 0.86f, 0.35f, 0.95f);
@@ -1060,22 +1071,58 @@ void AAntHUD::DrawHuman(AHumanCharacter* H, AAntGameState* GS)
 				const float Px = W * 0.5f + (s == 0 ? -1.f : 1.f) * 260.f * S;
 				Txt(K > 0.f ? FString(TEXT("отпусти: бросок")) : FString::Printf(TEXT("[%s] положить · держать: бросить"), s == 0 ? TEXT("Q") : TEXT("E")), Px, Hh - 64.f * S, K > 0.f ? Gold : Grey, Small, 1.1f * S, true);
 				if (K > 0.f) { Bar(Px - 80.f * S, Hh - 40.f * S, 160.f * S, 8.f * S, K, Gold); }
+				float Sp = 0.f, Gr = 0.f;
+				const float Kt = FMath::Clamp((RT - H->TakeDownAt[s] - 0.22f) / 0.55f, 0.2f, 1.f);
+				if (K > 0.f && PlayerOwner && H->ThrowOf(s, Kt, Sp, Gr))
+				{
+					// where it will go
+					FVector Cl; FRotator Cr;
+					PlayerOwner->GetPlayerViewPoint(Cl, Cr);
+					FHitResult Hit;
+					FCollisionQueryParams Q(SCENE_QUERY_STAT(HudThrow), false, H);
+					if (const AActor* Gd = H->Grips[s].A.Get()) { Q.AddIgnoredActor(Gd); }
+					const FVector Aim = GetWorld()->LineTraceSingleByChannel(Hit, Cl, Cl + Cr.Vector() * 9000.f, ECC_Visibility, Q) ? FVector(Hit.ImpactPoint) : Cl + Cr.Vector() * 6000.f;
+					const FVector From = H->HandNow(s);
+					const FVector V0 = AHumanCharacter::ThrowSolve(From, Aim, Sp, Gr);
+					FVector P0 = From;
+					for (int32 i = 1; i <= 34; ++i)
+					{
+						const float T = i * 0.045f;
+						const FVector P1 = From + V0 * T - FVector(0.f, 0.f, 0.5f * Gr * T * T);
+						const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, P0, P1, ECC_Visibility, Q);
+						const FVector A2 = Canvas->Project(P0), B2 = Canvas->Project(bHit ? FVector(Hit.ImpactPoint) : P1);
+						if (A2.Z > 0.f && B2.Z > 0.f && (i & 1)) { DrawLine(A2.X, A2.Y, B2.X, B2.Y, FLinearColor(1.f, 0.86f, 0.35f, 0.75f), 3.f * S); }
+						if (bHit)
+						{
+							for (int32 q2 = 0; q2 < 16 && B2.Z > 0.f; ++q2)
+							{
+								const float a0 = q2 * PI / 8.f, a1 = (q2 + 1) * PI / 8.f, Rr = 13.f * S;
+								DrawLine(B2.X + FMath::Cos(a0) * Rr, B2.Y + FMath::Sin(a0) * Rr * 0.6f, B2.X + FMath::Cos(a1) * Rr, B2.Y + FMath::Sin(a1) * Rr * 0.6f, FLinearColor(1.f, 0.86f, 0.35f, 0.95f), 3.f * S);
+							}
+							break;
+						}
+						P0 = P1;
+					}
+				}
 			}
 		}
 	}
 
 	const float X = 30.f * S, Y = Hh - 170.f * S;
-	Txt(TEXT("ТЫ — ЧЕЛОВЕК"), X, Y - 40.f * S, Red, GEngine->GetMediumFont(), 1.2f * S);
-	Txt(FString::Printf(TEXT("Нервы: %d / %d"), FMath::CeilToInt(H->Health), FMath::CeilToInt(H->MaxHealth)), X, Y, White, Small, 1.2f * S);
-	Bar(X, Y + 26.f * S, 380.f * S, 22.f * S, H->Health / FMath::Max(1.f, H->MaxHealth), Red);
-	Txt(TEXT("Дихлофос"), X, Y + 56.f * S, White, Small, 1.2f * S);
-	Bar(X, Y + 82.f * S, 380.f * S, 14.f * S, H->SprayFuel / 100.f, FLinearColor(0.5f, 0.9f, 0.3f));
+	if (H->Health < H->MaxHealth * 0.985f) { Bar(X, Y + 116.f * S, 260.f * S, 9.f * S, H->Health / FMath::Max(1.f, H->MaxHealth), Red); }
+	if (H->Tool == 2) { Bar(X, Y + 134.f * S, 260.f * S, 6.f * S, H->SprayFuel / 100.f, FLinearColor(0.5f, 0.9f, 0.3f)); }
 
 	const float ServerNow = GS ? GS->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds();
 	const bool bStompReady = ServerNow >= H->StompReadyTime;
 	// The giant's keys (HumanPhys.cpp).
 	const bool bSwatReady = ServerNow >= H->SwatReadyTime;
-	if (!AntUi::Classic())
+	// the keys: for a moment when he becomes the Human, and while [F1] is held
+	static TWeakObjectPtr<const AHumanCharacter> KeysFor; static float KeysAt = 0.f; static uint64 KeysSeen = 0;
+	if (KeysFor.Get() != H || GFrameCounter > KeysSeen + 30) { KeysFor = H; KeysAt = GetWorld()->GetTimeSeconds(); }
+	KeysSeen = GFrameCounter;
+	const bool bKeys = GetWorld()->GetTimeSeconds() - KeysAt < 7.f || (PlayerOwner && PlayerOwner->IsInputKeyDown(EKeys::F1));
+	if (!bKeys) { Txt(TEXT("F1: клавиши"), W - 110.f * S, Hh - 40.f * S, FLinearColor(1.f, 1.f, 1.f, 0.35f), Small, 1.f * S, true); }
+	else if (!AntUi::Classic())
 	{
 		// The front end's style (docs/UI_STYLE.md): a glass card of keys on the right, teal for the Human's moves, greyed while it winds up.
 		const bool bKickReady = ServerNow >= H->KickReadyTime;
@@ -1087,7 +1134,8 @@ void AAntHUD::DrawHuman(AHumanCharacter* H, AAntGameState* GS)
 			{ TEXT("КОЛЕСО / R"), FString::Printf(TEXT("в правой: %s"), H->Tool == 0 ? TEXT("голая рука") : H->Tool == 2 ? TEXT("дихлофос") : TEXT("газета / оружие")), true },
 			{ TEXT("ПРОБЕЛ"), FString(TEXT("прыжок · держать — рухнуть двумя ногами")), true },
 			{ TEXT("X"), FString(H->IsDown() ? TEXT("ВСТАТЬ") : TEXT("нырок на бегу · стоя — обмякнуть")), true },
-			{ TEXT("C / CTRL"), FString(TEXT("топот / пинок")), bStompReady && bKickReady },
+			{ TEXT("CTRL"), FString(TEXT("держать: присесть · коротко: пинок")), bKickReady },
+			{ TEXT("C"), FString(TEXT("топот")), bStompReady },
 			{ TEXT("Q"), FString(H->HandFull(0) ? TEXT("левая: положить · держать: бросить") : TEXT("взять в ЛЕВУЮ · открыть")), true },
 			{ TEXT("E"), FString(H->HandFull(1) ? TEXT("правая: положить · держать: бросить") : TEXT("взять в ПРАВУЮ · открыть")), true },
 			{ TEXT("SHIFT"), H->SprintRamp > 0.05f ? FString::Printf(TEXT("бег %d%%"), FMath::RoundToInt(H->SprintRamp * 100.f)) : FString(TEXT("бег")), true },
@@ -1134,7 +1182,7 @@ void AAntHUD::DrawHuman(AHumanCharacter* H, AAntGameState* GS)
 		FCollisionQueryParams Q(SCENE_QUERY_STAT(HudStompAim), false, H);
 		const FVector Aim = GetWorld()->LineTraceSingleByChannel(Hit, Cam, Cam + Dir * 9000.f, ECC_Visibility, Q) ? FVector(Hit.ImpactPoint) : Cam + Dir * 2000.f;
 		int32 Leg = 0;
-		Marker(H->StompAimFrom(Aim, Leg) + FVector(0.f, 0.f, 20.f), TEXT("тапок"), bStompReady ? FLinearColor(1.f, 0.5f, 0.2f) : Grey, false);
+		if (PlayerOwner->IsInputKeyDown(EKeys::C)) Marker(H->StompAimFrom(Aim, Leg) + FVector(0.f, 0.f, 20.f), TEXT("тапок"), bStompReady ? FLinearColor(1.f, 0.5f, 0.2f) : Grey, false);
 	}
 	if (H->IsStaggered())
 	{

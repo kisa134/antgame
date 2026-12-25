@@ -5,6 +5,7 @@
 #include "AntAudio.h"
 #include "AntWreck.h"
 #include "AntWeapon.h"
+#include "HumanGore.h"
 #include "EngineUtils.h"
 #include "KitchenLoot.h"
 #include "KitchenInteractables.h"
@@ -39,6 +40,14 @@ void AHumanCharacter::FeelNow(EHumanFeel Kind, float Power, const FVector& Dir)
 	APlayerController* PC = Cast<APlayerController>(GetController());
 	if (!PC) { return; }
 	const float P = FMath::Clamp(Power, 0.f, 2.f);
+	// v15.12: a body tumbling along the floor used to answer with every knee and elbow (a thousand frozen pictures a match): the small
+	// knocks of a fall are not felt one by one, and a bump does not follow a bump
+	if (Kind == EHumanFeel::Land || Kind == EHumanFeel::Bump)
+	{
+		const float Tn = GetWorld()->GetTimeSeconds();
+		if (P < 0.3f || (Tn < Fl.NextKnock && P < Fl.LastKnock * 1.5f)) { return; }
+		Fl.NextKnock = Tn + 0.45f; Fl.LastKnock = P;
+	}
 	const FVector L = PC->GetControlRotation().UnrotateVector(FVector(Dir));   // camera frame: X ahead, Y right, Z up
 	const float Rnd = FMath::FRandRange(-1.f, 1.f);
 	float Stop = 0.f, Rum = 0.f, RumT = 0.12f;
@@ -51,7 +60,7 @@ void AHumanCharacter::FeelNow(EHumanFeel Kind, float Power, const FVector& Dir)
 		Fl.FovV -= 130.f * P;
 		break;
 	case EHumanFeel::HitThing:
-		Stop = 0.035f + 0.045f * P; Rum = 0.6f;
+		Stop = P > 0.6f ? 0.02f + 0.03f * P : 0.f; Rum = 0.6f;
 		Fl.RotV += FVector(-34.f, 48.f * (float)L.Y + 16.f * Rnd, 40.f * (float)L.Y + 16.f * Rnd) * P;
 		Fl.OffV += FVector(1700.f * P, 600.f * (float)L.Y * P, 0.f);
 		Fl.FovV -= 85.f * P;
@@ -62,7 +71,7 @@ void AHumanCharacter::FeelNow(EHumanFeel Kind, float Power, const FVector& Dir)
 		Rum = 0.12f;
 		break;
 	case EHumanFeel::Grip:
-		Stop = 0.03f; Rum = 0.35f; RumT = 0.07f;
+		Rum = 0.35f; RumT = 0.07f;
 		Fl.RotV += FVector(-16.f, 12.f * (float)L.Y, 0.f) * P;
 		Fl.OffV += FVector(900.f * P, 0.f, -250.f * P);
 		break;
@@ -74,20 +83,20 @@ void AHumanCharacter::FeelNow(EHumanFeel Kind, float Power, const FVector& Dir)
 		break;
 	case EHumanFeel::Stomp:
 	case EHumanFeel::Land:
-		Stop = 0.03f + 0.05f * P; Rum = 0.9f; RumT = 0.14f + 0.1f * P;
-		Fl.RotV += FVector(-60.f, 8.f * Rnd, 34.f * Rnd) * P;
-		Fl.OffV += FVector(0.f, 0.f, -4200.f * P);
+		Rum = 0.9f; RumT = 0.14f + 0.1f * P;
+		Fl.RotV += FVector(-42.f, 6.f * Rnd, 22.f * Rnd) * P;
+		Fl.OffV += FVector(0.f, 0.f, -3000.f * P);
 		Fl.FovV += 60.f * P;
 		break;
 	case EHumanFeel::Step:
 		Rum = 0.10f * P; RumT = 0.06f;
-		Fl.RotV += FVector(-9.f, 0.f, 13.f * (Dir.Y >= 0.f ? 1.f : -1.f)) * P;   // Dir.Y: which foot
-		Fl.OffV += FVector(0.f, 260.f * (Dir.Y >= 0.f ? 1.f : -1.f), -1050.f) * P;
+		Fl.RotV += FVector(-4.5f, 0.f, 6.f * (Dir.Y >= 0.f ? 1.f : -1.f)) * P;   // Dir.Y: which foot
+		Fl.OffV += FVector(0.f, 130.f * (Dir.Y >= 0.f ? 1.f : -1.f), -560.f) * P;
 		break;
 	case EHumanFeel::Bump:
 		Rum = 0.5f;
-		Fl.RotV += FVector(40.f * (float)L.X, 50.f * (float)L.Y, 60.f * (float)L.Y + 12.f * Rnd) * P;
-		Fl.OffV += FVector(1600.f * (float)L.X, 1600.f * (float)L.Y, -500.f) * P;
+		Fl.RotV += FVector(16.f * (float)L.X, 20.f * (float)L.Y, 24.f * (float)L.Y) * P;
+		Fl.OffV += FVector(800.f * (float)L.X, 800.f * (float)L.Y, -250.f) * P;
 		break;
 	case EHumanFeel::HeadBang:
 		Stop = 0.09f; Rum = 1.f; RumT = 0.4f;
@@ -154,7 +163,7 @@ float AHumanCharacter::MouseWeight() const
 {
 	if (FeelOff()) { return 1.f; }
 	const float Load = FMath::Max(0.38f, 1.f / (1.f + HeldKg / 34.f));
-	return Load * FMath::Lerp(1.f, 0.72f, SprintRamp) * (InHitStop() ? 0.25f : 1.f) * (bCharging ? 0.8f : 1.f);
+	return Load * FMath::Lerp(1.f, 0.72f, SprintRamp) * (bCharging ? 0.8f : 1.f);   // (the mouse never sticks)
 }
 
 void AHumanCharacter::ToggleEyes()
@@ -228,6 +237,11 @@ void AHumanCharacter::SwingHands(float Dt)
 		if (SwSince[s] < 0.f) { SwSince[s] = Now; }
 		if (Wp && AntWeapons::Sharp(Wp->Kind)) { continue; }
 		const float Sp = (float)V.Size();
+		if (Sp > 5200.f && Sp < 40000.f && Now < BloodyUntil && Now > NextFling && HumanGore::Level() > 0)
+		{
+			NextFling = Now + 0.16f;   // what is on the hand flies off it, onto the walls and the ceiling
+			MulticastBlood(X, (V / Sp + FVector(0.f, 0.f, 0.25f)).GetSafeNormal(), (uint8)3);
+		}
 		if (Sp < 2400.f || Sp > 40000.f || Now < SwCool[s] || IsDown()) { continue; }
 		const FVector D = V / Sp;
 		const float S = FMath::Clamp(FMath::Square(Sp / 7600.f), 0.12f, 2.2f) * StrengthK * (1.f + FMath::Min(1.2f, Kg / 5.f)) * FMath::Clamp((Now - SwSince[s]) / 0.4f, 0.08f, 1.f);   // (the hand just coming up is not a blow)

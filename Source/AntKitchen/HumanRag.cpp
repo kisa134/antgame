@@ -334,7 +334,7 @@ void AHumanCharacter::RagLayer(float Dt)
 	G.CapVel = CapV;
 	G.Acc = FMath::Lerp(G.Acc, AccRaw, FMath::Min(1.f, Dt * 12.f));
 	const bool bStrike = !bRag && !bUp && IsBodyBusy();   // a stomp, a swing, a kick: the limbs go exactly where they must
-	const float Flop = (bPlayer ? 1.f : 0.6f) * (bStrike ? 0.35f : 1.f);
+	const float Flop = 0.55f * (bStrike ? 0.5f : 1.f);   // (v15.12: weight, not rubber)
 
 	float Rest[UE_ARRAY_COUNT(GLinks)];
 	for (int32 i = 0; i < (int32)UE_ARRAY_COUNT(GLinks); ++i)
@@ -361,8 +361,10 @@ void AHumanCharacter::RagLayer(float Dt)
 	// He squirms: the player's keys push the loose body about (more with something under it).
 	const FVector Squirm = bRag && !bManDead ? FVector(RagInput).GetClampedToMaxSize(1.f) * (Now - G.TouchAt < 0.12f ? (CantStand() ? 11000.f : 6200.f) : 1700.f) : FVector::ZeroVector;
 
-	const bool bCrawl = bRag && !bManDead && CantStand() && !FVector(RagInput).IsNearlyZero();
+	const bool bCrawl = bRag && !bManDead && (CantStand() || (bKnockedOut && Fig == HumanFig::Grandma)) && !FVector(RagInput).IsNearlyZero();
 	const float DtC = FMath::Min(Dt, 0.05f);
+	if (!bManDead) { DeadSince = -1.f; } else if (DeadSince < 0.f) { DeadSince = Now; }
+	const float Throes = (bManDead && bRag && Now - DeadSince < 5.f && !((LostLimbs >> 4) & 1)) ? FMath::Square(1.f - (Now - DeadSince) / 5.f) * (FMath::PerlinNoise1D(Now * 2.3f) > -0.05f ? 1.f : 0.f) : 0.f;   // the last of it goes through the limbs
 	// the blow sticks in what it hit: for a blink nothing of him moves (the points only go along with the capsule)
 	const bool bStuck = !bLoose && InHitStop();
 	if (bStuck)
@@ -387,6 +389,7 @@ void AHumanCharacter::RagLayer(float Dt)
 			if (Inv[p] == 0.f) { G.X[p] = Tk; G.V[p] = TV[p]; continue; }
 			FVector A = FVector::ZeroVector;
 			if (bLoose) { A.Z -= RagGravity * (1.f - M); }
+			if (Throes > 0.f && p >= RP::ElL && p <= RP::AnR) { A += FVector(FMath::PerlinNoise1D(Now * 13.f + p * 7.3f), FMath::PerlinNoise1D(Now * 13.f + p * 3.1f + 50.f), 0.6f * FMath::PerlinNoise1D(Now * 13.f + p * 5.7f + 90.f)) * 26000.f * Throes; }
 			if (M > 0.f)
 			{
 				FMuscle Mu = GMus[p];
@@ -796,6 +799,7 @@ bool AHumanCharacter::GripThing(int32 Side, FGrip B)
 	}
 	G = B;
 	G.Since = W->GetTimeSeconds();
+	if (B.C.IsValid() && (B.Type == FGrip::Phys || B.Type == FGrip::Wreck)) { G.PawnWas = B.C->GetCollisionResponseToChannel(ECC_Pawn); B.C->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore); G.YawOff = (float)(B.C->GetComponentRotation().Yaw - GetActorRotation().Yaw); }   // (what he carries does not fight his own legs)
 	if (B.C.IsValid()) { G.Local = B.C->GetComponentTransform().InverseTransformPosition(B.At); }
 	AntAudio::Everyone(this, EAntSfx::GripHand, B.At, 0.9f);
 	Feel(EHumanFeel::Grip, FMath::Clamp(0.5f + GripKg(B.A.Get()) / 40.f, 0.5f, 1.4f), B.At, B.At - P);
@@ -826,7 +830,14 @@ void AHumanCharacter::ReleaseGrip(int32 Side, const FVector& Fling)
 		{
 			const float Kg = G.Type == FGrip::Wreck ? CastChecked<AAntWreckBody>(A)->Mass : GripKg(A);
 			const float K = FMath::Clamp(14.f / FMath::Max(1.f, Kg), 0.15f, 1.f);
-			if (!Fling.IsNearlyZero()) { C->SetPhysicsLinearVelocity(Fling * 6500.f * K * StrengthK + FVector(0.f, 0.f, 700.f * K)); }
+			if (G.GhostUntil > 0.f) { C->SetCollisionResponseToChannels(G.Resp); }
+			C->SetCollisionResponseToChannel(ECC_Pawn, G.PawnWas);
+			if (!Fling.IsNearlyZero())
+			{
+				C->SetPhysicsLinearVelocity(FlingVel.IsZero() ? Fling * 6500.f * K * StrengthK + FVector(0.f, 0.f, 700.f * K) : FlingVel);
+				C->SetPhysicsAngularVelocityInDegrees(FVector::CrossProduct(FVector::UpVector, Fling).GetSafeNormal() * FMath::FRandRange(240.f, 520.f) * K);
+				if (G.Type == FGrip::Phys) { FHeavyFly Hf; Hf.C = C; Hf.Until = GetWorld()->GetTimeSeconds() + 2.5f; const AKitchenLoot* Pt = Cast<AKitchenLoot>(A); Hf.Add = (Pt && Pt->Part > 0) ? 0.f : FMath::Max(0.f, AntWreck::Gravity * 0.7f + (float)GetWorld()->GetGravityZ()); HeavyFly.Add(Hf); }
+			}
 			if (AKitchenLoot* L = Cast<AKitchenLoot>(A))
 			{
 				L->Kick(FVector(0.f, 0.f, 210.f), L->GetActorLocation());   // (counts as thrown by him)
@@ -906,6 +917,12 @@ void AHumanCharacter::TickHands(float Dt)
 	}
 	else if (HasAuthority() && DevHandUntil > 0.f) { DevHandUntil = -1.f; ApplyHands(0, FVector::ZeroVector, FVector::ZeroVector, FVector::ZeroVector); }
 	if (!HasAuthority()) { return; }
+	for (int32 i = HeavyFly.Num() - 1; i >= 0; --i)
+	{
+		UPrimitiveComponent* C = HeavyFly[i].C.Get();
+		if (!C || Now > HeavyFly[i].Until || !C->IsSimulatingPhysics()) { HeavyFly.RemoveAtSwap(i); continue; }
+		C->AddForce(FVector(0.f, 0.f, -HeavyFly[i].Add), NAME_None, true);   // (the engine's gravity is a moon's at this scale)
+	}
 
 	// ---- the server: what the hands hold
 	const bool bCan = !IsDown() && !bKnockedOut && !bStunned && Act.Kind != HumanAct::Sit;
@@ -979,9 +996,10 @@ void AHumanCharacter::TickHands(float Dt)
 		else
 		{
 			UPrimitiveComponent* C = G.C.Get();
+			if (G.GhostUntil > 0.f && Now > G.GhostUntil) { G.GhostUntil = -1.f; C->SetCollisionResponseToChannels(G.Resp); }
 			if (AAntWreckBody* Bd = Cast<AAntWreckBody>(G.A.Get()))
 			{
-				if (Bd->IsBroken()) { ReleaseGrip(s, FVector::ZeroVector); continue; }
+				if (Bd->IsBroken()) { UE_LOG(LogTemp, Display, TEXT("ANTHAND %d: it broke in his hand"), s); ReleaseGrip(s, FVector::ZeroVector); continue; }
 				if (!Bd->bAwake) { Bd->Wake(FVector::ZeroVector, Gp, true); }
 			}
 			if (AKitchenLoot* L = Cast<AKitchenLoot>(G.A.Get()); L && L->IsCarried() && Now - G.Since > 0.6f) { L->ReleaseAll(); }   // he wins the tug-of-war in the end
@@ -997,7 +1015,18 @@ void AHumanCharacter::TickHands(float Dt)
 			const FVector Dv = (Vd - Vp).GetClampedToMaxSize(AMax * Dt);
 			const FVector Com = C->GetCenterOfMass();
 			C->AddImpulseAtLocation(Dv * C->GetMass(), FMath::Lerp(Com, Gp, 0.35f));
-			C->SetPhysicsAngularVelocityInDegrees(C->GetPhysicsAngularVelocityInDegrees() * FMath::Max(0.f, 1.f - 4.f * Dt));
+			if (G.bTaken && Kg < 14.f && !LeadsHandNow(s))
+			{
+				// carried: upright and steady, turning with him
+				const FQuat Qn = C->GetComponentQuat();
+				const FVector Up = Qn.GetUpVector();
+				FQuat Qw = FRotator(0.f, GetActorRotation().Yaw + G.YawOff, 0.f).Quaternion();
+				if (G.Type == FGrip::Wreck) { Qw = Qn; }
+				FQuat Dq = Qw * Qn.Inverse(); if (Dq.W < 0.f) { Dq = Dq * -1.f; }
+				FVector Ax; float An; Dq.ToAxisAndAngle(Ax, An);
+				C->SetPhysicsAngularVelocityInDegrees(FMath::Lerp(C->GetPhysicsAngularVelocityInDegrees(), (Ax * FMath::RadiansToDegrees(An) * 9.f).GetClampedToMaxSize(620.f), FMath::Min(1.f, 14.f * Dt)));
+			}
+			else { C->SetPhysicsAngularVelocityInDegrees(C->GetPhysicsAngularVelocityInDegrees() * FMath::Max(0.f, 1.f - 4.f * Dt)); }
 			// and it pulls back: what is heavy holds him
 			const FVector Hang = (Gp - Sh) * FVector(1.f, 1.f, 0.f);
 			if (Kg > 12.f && Hang.Size() > 900.f)
@@ -1008,7 +1037,7 @@ void AHumanCharacter::TickHands(float Dt)
 				if (Away > 0.f) { CM->Velocity += Dir * Away * FMath::Clamp(Kg / 90.f, 0.1f, 0.9f) * FMath::Min(1.f, 14.f * Dt); }
 			}
 		}
-		if (FVector::Dist(Gp, Sh) > (G.bTaken && Now - G.Since < 1.2f ? 4600.f : 2100.f)) { ReleaseGrip(s, FVector::ZeroVector); continue; }
+		if (FVector::Dist(Gp, Sh) > (G.bTaken && Now - G.Since < 1.2f ? 4600.f : 2100.f)) { UE_LOG(LogTemp, Display, TEXT("ANTHAND %d: out of his hand, %.0f away"), s, FVector::Dist(Gp, Sh)); ReleaseGrip(s, FVector::ZeroVector); continue; }
 		(s == 0 ? GripAtL : GripAtR) = Gp;
 	}
 	SwingHands(Dt);
