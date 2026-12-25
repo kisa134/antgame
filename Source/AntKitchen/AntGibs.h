@@ -26,6 +26,9 @@ public:
 	void AddGoo(const FVector& From, const FVector& Velocity, float Size, const FLinearColor& Color);
 
 	float Life = 24.f;
+	/** uu/s^2: an ant's drops float, a man's blood falls. */
+	float Fall = 1500.f;
+	bool bStreak = false;   // drops drawn out along their flight
 
 private:
 	struct FPiece

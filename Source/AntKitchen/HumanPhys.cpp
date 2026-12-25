@@ -1,6 +1,7 @@
 #include "HumanCharacter.h"
 #include "HumanBody.h"
 #include "AntWeapon.h"
+#include "HumanGore.h"
 #include "AntWreck.h"
 #include "AntVersus.h"
 #include "AntFx.h"
@@ -380,8 +381,17 @@ int32 AHumanCharacter::HitHousehold(const FVector& P, float Radius, const FVecto
 	for (TActorIterator<AHumanCharacter> It(W); It; ++It)
 	{
 		AHumanCharacter* H = *It;
-		if (!H || H == this || H->IsKnockedOut() || FVector::Dist2D(H->GetActorLocation(), P) > Radius + 500.f) { continue; }
+		if (!H || H == this || H->Fig == HumanFig::Kid || FVector::Dist2D(H->GetActorLocation(), P) > Radius + (H->IsDown() ? 1500.f : 500.f)) { continue; }   // (the kid is out of this)
+		if (H->IsDown())
+		{
+			// down already: the blow counts where it lands on the body
+			float Near = 1.e9f;
+			for (int32 i = 0; i < H->Segs.Num(); ++i) { Near = FMath::Min(Near, (float)FVector::Dist(H->Segs[i]->Bounds.Origin, P)); }
+			if (Near > Radius + 250.f) { continue; }
+		}
 		H->Jolt(D2, FMath::Clamp(1.2f * S, 0.8f, 2.5f), 2);
+		H->HurtAt(P, D2, 130.f * S, 1, GetController());
+		if (H->IsDown()) { H->StartRag(D2 * 1300.f * S + FVector(0.f, 0.f, 700.f), 0.5f, 2, TEXT("лежачего")); ++N; continue; }
 		H->Topple(D2, TEXT("ударили"));
 		++N;
 	}
@@ -1261,6 +1271,21 @@ bool AHumanCharacter::HeavyDevCommand(AAntKitchenGameMode* GM, const TArray<FStr
 	}
 	else if (Op == TEXT("rag")) { H->StartRag(H->GetActorRotation().RotateVector(FVector(Num(2, 1500.f), Num(3), Num(4, 900.f))), Num(5, 1.f), (uint8)Num(6, 0.f), TEXT("dev")); }
 	else if (Op == TEXT("ko")) { H->KnockOut(nullptr); }
+	else if (Op == TEXT("sever")) { H->Sever((int32)Num(2), Fwd, nullptr); }
+	else if (Op == TEXT("kill")) { H->Die(nullptr, TEXT("dev")); }
+	else if (Op == TEXT("revive")) { H->Revive(); H->bKnockedOut = false; if (H->Act.Kind == HumanAct::Rag) { H->RagGetUp(); } }
+	else if (Op == TEXT("hurt")) { H->HurtAt(H->Segs[FMath::Clamp((int32)Num(2), 0, H->Segs.Num() - 1)]->GetComponentLocation() + Fwd * 200.f, -Fwd, Num(3, 50.f), (uint8)Num(4, 0.f), nullptr); }
+	else if (Op == TEXT("gore")) { HumanGore::Level() = FMath::Clamp((int32)Num(2, 2.f), 0, 2); }
+	else if (Op == TEXT("granhere") || Op == TEXT("gransever") || Op == TEXT("grankill"))
+	{
+		for (TActorIterator<AHumanCharacter> It(W); It; ++It)
+		{
+			if (It->Fig != HumanFig::Grandma) { continue; }
+			if (Op == TEXT("gransever")) { It->Sever((int32)Num(2), Fwd, nullptr); }
+			else if (Op == TEXT("grankill")) { It->Die(nullptr, TEXT("dev")); }
+			else { It->bDevPuppet = true; It->StartAct(HumanAct::None, 0, FVector::ZeroVector); It->GetCharacterMovement()->SetMovementMode(MOVE_Walking); It->SetActorLocation(FVector(Ahead(Num(2, 1300.f), 0.f).X, Ahead(Num(2, 1300.f), 0.f).Y, It->GetActorLocation().Z), false, nullptr, ETeleportType::TeleportPhysics); }
+		}
+	}
 	else if (Op == TEXT("dive")) { H->ServerDive(Fwd); }
 	else if (Op == TEXT("hop")) { H->Hop(); }
 	else if (Op == TEXT("tool")) { H->ServerSetTool((uint8)Num(2)); }

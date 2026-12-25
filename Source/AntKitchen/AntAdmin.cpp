@@ -1164,6 +1164,11 @@ void SAntAdminPanel::Rebuild()
 		Section(TEXT("Человек: тяжёлое тело (ЛКМ/ПКМ руки, Пробел прыжок, X нырок, C топот, Ctrl пинок, Q бросок)"));
 		Btn(TEXT("Играть за Человека"), R(TEXT("heavy play")), Blue);
 		BtnL([]() { return AntVersus::InfinitePatience() ? FString(TEXT("Бесконечное терпение: ВКЛ")) : FString(TEXT("Бесконечное терпение: выкл")); }, R(TEXT("heavy patience")), On);
+		Btn(TEXT("Жесть: нет"), R(TEXT("heavy gore 0")));
+		Btn(TEXT("Жесть: кровь"), R(TEXT("heavy gore 1")));
+		Btn(TEXT("Жесть: полная"), R(TEXT("heavy gore 2")), Danger);
+		Btn(TEXT("Убить Человека"), R(TEXT("heavy kill")), Danger);
+		Btn(TEXT("Оживить"), R(TEXT("heavy revive")), On);
 		Btn(TEXT("Сила x1"), R(TEXT("heavy strength 1")));
 		Btn(TEXT("Сила x2"), R(TEXT("heavy strength 2")), Danger);
 		Btn(TEXT("Сила x5"), R(TEXT("heavy strength 5")), Danger);

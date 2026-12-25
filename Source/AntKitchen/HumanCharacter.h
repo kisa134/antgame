@@ -59,7 +59,7 @@ public:
 
 	void SetRage(uint8 NewRage);
 	float GetSprayRange() const { return SprayRange * (1.f + 0.25f * Rage); }
-	float GetWalkSpeed() const { return (bStunned || IsDown()) ? 1.f : bKnockedOut ? (Fig == HumanFig::Kid ? 1000.f : 260.f) : HumanBody::Style(Fig).WalkSpeed * ((Fig == HumanFig::Dad && IsPlayerControlled()) ? 1.25f : 1.f) * (1.f + 0.12f * Rage) * (HasBackAche() ? 0.5f : 1.f) * (1.f + (SprintMax - 1.f) * SprintRamp); }
+	float GetWalkSpeed() const { return (bStunned || IsDown()) ? 1.f : bKnockedOut ? (Fig == HumanFig::Kid ? 1000.f : 260.f) : HumanBody::Style(Fig).WalkSpeed * ((Fig == HumanFig::Dad && IsPlayerControlled()) ? 1.25f : 1.f) * (1.f + 0.12f * Rage) * (HasBackAche() ? 0.5f : 1.f) * (LostLegs() == 0 ? 1.f : LostLegs() == 1 ? 0.45f : 0.2f) * (1.f + (SprintMax - 1.f) * SprintRamp); }
 
 	// ---- The heavy body (HumanPhys.cpp): mass and inertia, momentum that shoves the flat about, the semi-ragdoll, the player's keys ----
 	/** kg: what his momentum is made of (x BodyMassK, the admin's "масса тела"). */
@@ -119,6 +119,19 @@ public:
 		float Since = 0.f, NextTug = 0.f;
 	};
 	FGrip Grips[2];
+	// ---- wounds, limbs, death (HumanGore.cpp). The kid has none of it.
+	/** Server: hurt at a place of the body. Kind 0 a bite, 1 a blow, 2 torn. */
+	void HurtAt(const FVector& At, const FVector& Dir, float Damage, uint8 Kind, AController* By);
+	void Sever(int32 Limb, const FVector& Dir, AController* By);
+	void Die(AController* By, const TCHAR* Why);
+	void Revive();
+	/** Bits: HumanGore::ELimb. */
+	UPROPERTY(ReplicatedUsing = OnRep_LostLimbs) uint8 LostLimbs = 0;
+	UFUNCTION() void OnRep_LostLimbs();
+	bool HasArm(int32 Side) const { return !((LostLimbs >> Side) & 1); }
+	int32 LostLegs() const { return ((LostLimbs >> 2) & 1) + ((LostLimbs >> 3) & 1); }
+	/** The piece of the MetaHuman's skin that goes with a limb, hung on Parent (HumanMeta.cpp). */
+	static void BuildMetaLimb(AActor* Owner, USceneComponent* Parent, uint8 Limb, const FQuat& Q, const FVector& Mid);
 	void TryPunch(int32 Side, const FVector& Point);
 	void ReleaseGrip(int32 Side, const FVector& Fling);
 	bool IsGripping() const { return Grips[0].Type != FGrip::None || Grips[1].Type != FGrip::None; }
@@ -360,6 +373,18 @@ protected:
 	UFUNCTION(Server, Reliable) void ServerDive(FVector_NetQuantizeNormal In);
 	UFUNCTION(NetMulticast, Unreliable) void MulticastPunch(uint8 Side, FVector_NetQuantize To);
 	UFUNCTION(NetMulticast, Unreliable) void MulticastSlam(FVector_NetQuantize At, float K);
+	void TickGore(float Dt);
+	void ShowMetaHead(bool bShow);
+	UFUNCTION(NetMulticast, Unreliable) void MulticastWound(uint8 Seg, FVector_NetQuantize100 Local, FVector_NetQuantizeNormal In, uint8 Kind, float Size);
+	UFUNCTION(NetMulticast, Unreliable) void MulticastBlood(FVector_NetQuantize At, FVector_NetQuantizeNormal Dir, uint8 Amount);
+	UFUNCTION(NetMulticast, Reliable) void MulticastClean();
+	UPROPERTY() TArray<class UDecalComponent*> Wounds;
+	UPROPERTY() UStaticMeshComponent* Stumps[5] = { nullptr, nullptr, nullptr, nullptr, nullptr };
+	uint8 ShownLost = 0;
+	float LimbHurt[5] = { 0.f, 0.f, 0.f, 0.f, 0.f };
+	float FinishHurt = 0.f, NextWound = 0.f, BleedClock = 0.f, PoolSize = 0.f;
+	FVector PoolAt = FVector::ZeroVector;
+	int32 KoCount = 0;
 	FVector RagFrom = FVector::ZeroVector;
 	FVector RagInput = FVector::ZeroVector;
 	bool bRagPass = false, bRagWish = false;
@@ -434,6 +459,7 @@ private:
 	void PoseMetaBody();
 	UPROPERTY() UPoseableMeshComponent* MetaBody = nullptr;
 	UPROPERTY() TArray<USkeletalMeshComponent*> MetaParts;
+	UPROPERTY() TArray<UPrimitiveComponent*> MetaHair;
 	void BuildHeldThings();
 	/** Places every segment for this frame. Runs on every machine, the server too: ants ride the same pose. */
 	void PoseBody(float DeltaSeconds);

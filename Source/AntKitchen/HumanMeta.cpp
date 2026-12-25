@@ -3,6 +3,7 @@
 // Made by MH_Test (mh_make.py, asm.py, trim.py) in /Game/MetaHumans/Dad. -AntOldDad: the old body is drawn again.
 #include "HumanCharacter.h"
 #include "HumanBody.h"
+#include "HumanGore.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -96,9 +97,37 @@ struct FMetaRig
 		return true;
 	}
 	FVector At(int32 Named) const { return Rest[Bone[Named]].GetLocation(); }
+	int32 CutBone(int32 Lm) const { return Bone[Lm == 0 ? LoArmL : Lm == 1 ? LoArmR : Lm == 2 ? CalfL : Lm == 3 ? CalfR : Head]; }
+	bool Under(int32 b, int32 Top) const { while (b > Top) { b = Parent[b]; } return b == Top; }
 };
 
 static FMetaRig& MetaRig() { static FMetaRig R; return R; }
+
+static int32 AddDadHair(AActor* Owner, USkeletalMeshComponent* FaceC, TArray<UPrimitiveComponent*>* Out)
+{
+	int32 Hairs = 0;
+	if (!FaceC) { return 0; }
+	static const bool bBald = FParse::Param(FCommandLine::Get(), TEXT("AntBald"));
+	for (const TCHAR* G : { TEXT("Hair_S_HairLoss"), TEXT("Mustache_L_Full"), TEXT("Eyebrows_M_Thick") })
+	{
+		UGroomAsset* A = bBald ? nullptr : LoadDad<UGroomAsset>(*FString::Printf(TEXT("Grooms/%s"), G));
+		UGroomBindingAsset* B = bBald ? nullptr : LoadDad<UGroomBindingAsset>(*FString::Printf(TEXT("Game/%s_Bind"), G));
+		if (!A || !B || !FaceC) { continue; }
+		UGroomComponent* H = NewObject<UGroomComponent>(Owner, FName(*FString::Printf(TEXT("Meta_%s"), G)));
+		H->SetupAttachment(FaceC);
+		H->SetGroomAsset(A, B);
+		H->BoundsScale = 3.f;
+		H->SetForcedLOD(3);   // the first level made of cards (0-2 are strands, which this game does not draw)
+		H->SetVisibility(false);
+		H->RegisterComponent();
+		H->PrecachePSOs();    // made at run time: nobody else asks for them, and the proxy insists
+		H->SetVisibility(true);
+		Owner->AddInstanceComponent(H);
+		if (Out) { Out->Add(H); }
+		++Hairs;
+	}
+	return Hairs;
+}
 
 void AHumanCharacter::SetupMetaBody()
 {
@@ -113,7 +142,7 @@ void AHumanCharacter::SetupMetaBody()
 		UE_LOG(LogTemp, Warning, TEXT("ANTMETA the new Dad is not here (body %d face %d): the old one is drawn"), Body ? 1 : 0, Face ? 1 : 0);
 		return;
 	}
-	MetaBody = NewObject<UPoseableMeshComponent>(this, TEXT("MetaBody"));
+	MetaBody = NewObject<UHumanSkinComponent>(this, TEXT("MetaBody"));
 	MetaBody->SetupAttachment(BodyPivot);
 	MetaBody->SetSkinnedAssetAndUpdate(Body);
 	MetaBody->SetRelativeTransform(FTransform(CompToBody, FVector::ZeroVector, FVector(R.K)));
@@ -144,25 +173,7 @@ void AHumanCharacter::SetupMetaBody()
 	};
 	USkeletalMeshComponent* FaceC = Follow(Face, TEXT("MetaFace"));
 	Follow(Outfit, TEXT("MetaOutfit"));
-	int32 Hairs = 0;
-	static const bool bBald = FParse::Param(FCommandLine::Get(), TEXT("AntBald"));
-	for (const TCHAR* G : { TEXT("Hair_S_HairLoss"), TEXT("Mustache_L_Full"), TEXT("Eyebrows_M_Thick") })
-	{
-		UGroomAsset* A = bBald ? nullptr : LoadDad<UGroomAsset>(*FString::Printf(TEXT("Grooms/%s"), G));
-		UGroomBindingAsset* B = bBald ? nullptr : LoadDad<UGroomBindingAsset>(*FString::Printf(TEXT("Game/%s_Bind"), G));
-		if (!A || !B || !FaceC) { continue; }
-		UGroomComponent* H = NewObject<UGroomComponent>(this, FName(*FString::Printf(TEXT("Meta_%s"), G)));
-		H->SetupAttachment(FaceC);
-		H->SetGroomAsset(A, B);
-		H->BoundsScale = 3.f;
-		H->SetForcedLOD(3);   // the first level made of cards (0-2 are strands, which this game does not draw)
-		H->SetVisibility(false);
-		H->RegisterComponent();
-		H->PrecachePSOs();    // made at run time: nobody else asks for them, and the proxy insists
-		H->SetVisibility(true);
-		AddInstanceComponent(H);
-		++Hairs;
-	}
+	const int32 Hairs = AddDadHair(this, FaceC, &MetaHair);
 	for (int32 i = 0; i < Segs.Num(); ++i)
 	{
 		if (i == HumanSeg::FootL || i == HumanSeg::FootR) { continue; }   // his pink slippers stay on
@@ -278,17 +289,68 @@ void AHumanCharacter::PoseMetaBody()
 	{
 		if (C[b].ContainsNaN()) { return; }
 	}
-	for (int32 b = 0; b < N; ++b)
+	for (int32 l = 0; LostLimbs != 0 && l < HumanGore::NumLimbs; ++l)
 	{
-		const int32 Pa = R.Parent[b];
-		MetaBody->BoneSpaceTransforms[b] = Pa >= 0 ? C[b].GetRelativeTransform(C[Pa]) : C[b];
+		// a limb that is gone: its bones shrink to nothing at the cut
+		if (!((LostLimbs >> l) & 1)) { continue; }
+		const int32 Cut = R.CutBone(l);
+		const FVector At = C[Cut].GetLocation();
+		for (int32 b = Cut; b < N; ++b) { if (R.Under(b, Cut)) { C[b].SetLocation(At); C[b].SetScale3D(FVector::ZeroVector); } }
 	}
-	MetaBody->MarkRefreshTransformDirty();
+	CastChecked<UHumanSkinComponent>(MetaBody)->Comp = C;
 	MetaBody->RefreshBoneTransforms();
 	MetaBody->UpdateBounds();
 	MetaBody->MarkRenderDynamicDataDirty();
 	for (USkeletalMeshComponent* S : MetaParts)
 	{
 		if (S) { S->UpdateBounds(); S->MarkRenderDynamicDataDirty(); }
+	}
+}
+
+void AHumanCharacter::ShowMetaHead(bool bShow)
+{
+	for (UPrimitiveComponent* H : MetaHair) { if (H) { H->SetVisibility(bShow); } }
+}
+
+void AHumanCharacter::BuildMetaLimb(AActor* Owner, USceneComponent* Parent, uint8 Limb, const FQuat& Q, const FVector& Mid)
+{
+	FMetaRig& R = MetaRig();
+	USkeletalMesh* Body = LoadDad<USkeletalMesh>(TEXT("Game/SK_Dad_Body"));
+	if (!R.bOk || !Body || !Owner) { return; }
+	const TConstArrayView<FHumanSegDef> D = HumanBody::Segs();
+	// the cut and the way the limb runs, in the standing body's frame (as LimbLine in HumanGore.cpp), brought into the skin's
+	const int32 A = Limb == 0 ? HumanSeg::ForearmL : Limb == 1 ? HumanSeg::ForearmR : Limb == 2 ? HumanSeg::ShinL : Limb == 3 ? HumanSeg::ShinR : HumanSeg::Head;
+	const int32 Cut = R.CutBone(Limb);
+	const int32 Next = Limb == 0 ? R.Bone[FMetaRig::HandL] : Limb == 1 ? R.Bone[FMetaRig::HandR] : Limb == 2 ? R.Bone[FMetaRig::FootL] : Limb == 3 ? R.Bone[FMetaRig::FootR] : INDEX_NONE;
+	const FVector Jc = CompToBody.Inverse().RotateVector(D[A].Joint) / R.K;
+	const FVector J0 = R.Rest[Cut].GetLocation();
+	const FQuat Sw = Next == INDEX_NONE ? FQuat::Identity : FQuat::FindBetweenVectors((R.Rest[Next].GetLocation() - J0).GetSafeNormal(), FVector::DownVector);
+	UHumanSkinComponent* Skin = NewObject<UHumanSkinComponent>(Owner, TEXT("LimbSkin"));
+	Skin->SetupAttachment(Parent);
+	Skin->SetSkinnedAssetAndUpdate(Body);
+	Skin->SetRelativeTransform(FTransform(Q * CompToBody, -Q.RotateVector(Mid), FVector(R.K)));
+	Skin->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Skin->BoundsScale = 3.f;
+	Skin->RegisterComponent();
+	Owner->AddInstanceComponent(Skin);
+	Skin->Comp.SetNum(R.Rest.Num());
+	for (int32 b = 0; b < R.Rest.Num(); ++b)
+	{
+		if (b >= Cut && R.Under(b, Cut)) { Skin->Comp[b] = FTransform(Sw * R.Rest[b].GetRotation(), Jc + Sw.RotateVector(R.Rest[b].GetLocation() - J0)); }
+		else { Skin->Comp[b] = FTransform(FQuat::Identity, Jc, FVector::ZeroVector); }
+	}
+	Skin->RefreshBoneTransforms();
+	if (Limb != HumanGore::HeadOff) { return; }
+	if (USkeletalMesh* Face = LoadDad<USkeletalMesh>(TEXT("Game/SK_Dad_Face")))
+	{
+		USkeletalMeshComponent* F = NewObject<USkeletalMeshComponent>(Owner, TEXT("LimbFace"));
+		F->SetupAttachment(Skin);
+		F->SetSkeletalMeshAsset(Face);
+		F->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		F->BoundsScale = 3.f;
+		F->RegisterComponent();
+		F->SetLeaderPoseComponent(Skin);
+		Owner->AddInstanceComponent(F);
+		AddDadHair(Owner, F, nullptr);
 	}
 }

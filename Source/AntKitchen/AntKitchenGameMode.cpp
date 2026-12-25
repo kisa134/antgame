@@ -969,6 +969,11 @@ void AAntKitchenGameMode::ToggleHuman(AAntPlayerController* PC)
 	AAntPlayerState* PS = PC->GetPlayerState<AAntPlayerState>();
 	const FString Name = PS ? PS->GetPlayerName() : FString(TEXT("Игрок"));
 
+	if (HumanPlayer != PC && Human->bManDead)
+	{
+		PC->ClientToast(TEXT("Он мёртв. Вселяться не в кого до следующего рейда"));
+		return;
+	}
 	if (HumanPlayer == PC)
 	{
 		PC->UnPossess();

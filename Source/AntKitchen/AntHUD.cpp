@@ -1093,7 +1093,8 @@ void AAntHUD::DrawHuman(AHumanCharacter* H, AAntGameState* GS)
 		Txt(FString::Printf(TEXT("БЕГ %d%%"), FMath::RoundToInt(H->SprintRamp * 100.f)), X + 420.f * S, Y + 106.f * S, FLinearColor(1.f, 0.7f, 0.3f), Small, 1.2f * S);
 	}
 
-	if (H->IsKnockedOut())
+	if (H->bManDead) { Txt(TEXT("ТЕБЯ УБИЛИ"), W * 0.5f, Hh * 0.34f, Red, Big, 2.4f * S, true); }
+	else if (H->IsKnockedOut())
 	{
 		Txt(TEXT("ТЫ В ПАНИКЕ! Муравьи тебя довели..."), W * 0.5f, Hh * 0.4f, Red, Big, 1.6f * S, true);
 	}

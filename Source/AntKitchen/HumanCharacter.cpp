@@ -174,6 +174,7 @@ void AHumanCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	DOREPLIFETIME(AHumanCharacter, StrengthK);
 	DOREPLIFETIME(AHumanCharacter, KickReadyTime);
 	DOREPLIFETIME(AHumanCharacter, RagVel);
+	DOREPLIFETIME(AHumanCharacter, LostLimbs);
 	DOREPLIFETIME(AHumanCharacter, RagPos);
 	DOREPLIFETIME(AHumanCharacter, HandBits);
 	DOREPLIFETIME(AHumanCharacter, HandGoalL);
@@ -291,6 +292,8 @@ bool AHumanCharacter::Stun(float Seconds, AAntCharacter* By, const FString& What
 	StunKind = Kind;
 	StunEnd = Now + Seconds;
 	if (Kind == 0) { StartRag(GetActorForwardVector() * 500.f, Seconds, 3, TEXT("прилетело по голове")); }   // v15.4: his legs give way
+	HurtAt(Segs[Kind == 0 ? HumanSeg::Head : HumanSeg::FootR]->GetComponentLocation() + FVector(0.f, 0.f, Kind == 0 ? 400.f : 100.f), FVector::DownVector, Kind == 0 ? 230.f : 160.f, 1, By ? By->GetController() : nullptr);
+	if (bManDead || bKnockedOut) { bStunned = false; return true; }
 	NextStunTime = StunEnd + 10.f;
 	bSpraying = false;
 	bStompPending = false;
@@ -1001,6 +1004,7 @@ void AHumanCharacter::DoStompImpact()
 	const float SR = GetStompRadius();
 	if (Fig == HumanFig::Dad)
 	{
+		HitHousehold(P, SR * 0.8f, FVector::ZeroVector, 1.3f);
 		Shockwave(P, SR * 2.6f, 1.f * StrengthK, TEXT("топот"));   // the floor jumps: light things hop, pieces round the slipper are shoved out (HumanPhys.cpp)
 	}
 	if (AAntSwarm* Swarm = AAntSwarm::Get(GetWorld()))
@@ -1121,7 +1125,7 @@ void AHumanCharacter::DoSprayDamage(float Dt)
 
 float AHumanCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
-	if (!HasAuthority() || bKnockedOut)
+	if (!HasAuthority() || (bKnockedOut && Fig == HumanFig::Kid))
 	{
 		return 0.f;
 	}
@@ -1136,13 +1140,15 @@ float AHumanCharacter::TakeDamage(float DamageAmount, FDamageEvent const& Damage
 		NextBiteJolt = GetWorld()->GetTimeSeconds() + 0.5f;
 		Jolt((GetActorLocation() - DamageCauser->GetActorLocation()).GetSafeNormal2D(), 0.3f, 0);
 	}
+	const FVector HurtFrom = DamageCauser == this ? Segs[HumanSeg::Head]->GetComponentLocation() : DamageCauser ? DamageCauser->GetActorLocation() : Segs[HumanSeg::Chest]->GetComponentLocation();
 	if (Fig != HumanFig::Dad)
 	{
-		OnFolkHurt(Actual, EventInstigator);   // grandma and the kid are not knocked out by bites: they react
+		if (!IsDown() && !bKnockedOut) { OnFolkHurt(Actual, EventInstigator); }   // they react
+		HurtAt(HurtFrom, (GetActorLocation() - HurtFrom).GetSafeNormal(), Actual, 0, EventInstigator);   // (nothing for the kid)
 		return Actual;
 	}
-	Health = FMath::Max(0.f, Health - Actual);
-	LastHurtTime = GetWorld()->GetTimeSeconds();
+	HurtAt(HurtFrom, (GetActorLocation() - HurtFrom).GetSafeNormal(), Actual, DamageCauser == this ? 1 : 0, EventInstigator);   // where, how badly, what comes of it (HumanGore.cpp)
+	if (bManDead || bKnockedOut) { return Actual; }
 	for (int32 Side = 0; Side < 2 && DamageCauser; ++Side)
 	{
 		if (FVector::Dist(DamageCauser->GetActorLocation(), GetPalmLocation(Side)) < 500.f)
@@ -1168,10 +1174,14 @@ void AHumanCharacter::KnockOut(AController* By)
 	bSpraying = false;
 	bStompPending = false;
 	KnockoutEnd = GetWorld()->GetTimeSeconds() + 12.f;
+	++KoCount;
+	FinishHurt = 0.f;
+	StartRag(GetVelocity() * 0.8f + GetActorForwardVector() * 400.f, 12.f, 3, TEXT("вырубили"));   // v15.5: out cold on the floor (he used to run about)
 	AntSfx::Everyone(this, AntSfx::HumanPanic, GetActorLocation() + FVector(0.f, 0.f, 600.f), 1.f);
 	OnRep_KnockedOut();
 	if (AAntKitchenGameMode* GM = GetWorld()->GetAuthGameMode<AAntKitchenGameMode>())
 	{
+		if (Fig != HumanFig::Dad) { GM->Broadcast(TEXT("Бабушка без сознания!"), FLinearColor(1.f, 0.6f, 0.4f)); return; }
 		GM->OnHumanKnockedOut(By);
 	}
 }
@@ -1211,7 +1221,16 @@ void AHumanCharacter::ResetHuman(const FVector& Location)
 	StickyK = 1.f;
 	GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 	Act = FHumanActState();
-	bManDead = false; RagMin = 0.f; HandBits = 0; Tool = 1;
+	Revive(); HandBits = 0; Tool = 1;
+	for (TActorIterator<AHumanCharacter> It(GetWorld()); It; ++It)
+	{
+		// and grandma, if she had it
+		AHumanCharacter* G = *It;
+		if (G == this || G->Fig != HumanFig::Grandma || (!G->bManDead && !G->bKnockedOut && G->LostLimbs == 0)) { continue; }
+		G->Revive();
+		G->bKnockedOut = false;
+		if (G->Act.Kind == HumanAct::Rag) { G->RagGetUp(); }
+	}
 	ReleaseGrip(0, FVector::ZeroVector); ReleaseGrip(1, FVector::ZeroVector);
 	OnRep_KnockedOut();
 	SetActorLocation(Location, false, nullptr, ETeleportType::TeleportPhysics);
@@ -1290,12 +1309,12 @@ void AHumanCharacter::Tick(float DeltaSeconds)
 		if (bKnockedOut && Now >= KnockoutEnd)
 		{
 			bKnockedOut = false;
-			Health = MaxHealth;
+			Health = Fig == HumanFig::Kid ? MaxHealth : MaxHealth * 0.45f;   // he comes round, the worse for wear
 			OnRep_KnockedOut();
 		}
 		else if (!bKnockedOut && Now - LastHurtTime > 6.f)
 		{
-			Health = FMath::Min(MaxHealth, Health + 25.f * DeltaSeconds);
+			Health = FMath::Min(MaxHealth * (KoCount > 0 ? 0.6f : 1.f) * (LostLimbs ? 0.6f : 1.f), FMath::Max(Health, Health + (LostLimbs ? 4.f : 14.f) * DeltaSeconds));
 		}
 	}
 
@@ -1368,6 +1387,7 @@ void AHumanCharacter::Tick(float DeltaSeconds)
 		}
 	}
 
+	TickGore(DeltaSeconds);
 	TickHands(DeltaSeconds);   // the two hands (HumanRag.cpp)
 	TickHeavyBody(DeltaSeconds);   // inertia, what his body shoves, thrown things, the camera (HumanPhys.cpp)
 	AnimateBody(DeltaSeconds);

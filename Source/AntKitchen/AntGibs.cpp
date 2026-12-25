@@ -87,7 +87,7 @@ void AAntGibs::Tick(float DeltaSeconds)
 		{
 			continue;
 		}
-		P.Velocity.Z -= 1500.f * DeltaSeconds;
+		P.Velocity.Z -= Fall * DeltaSeconds;
 		const FVector From = C->GetComponentLocation();
 		const FVector Step = P.Velocity * DeltaSeconds;
 		const FVector To = From + Step;
@@ -116,6 +116,12 @@ void AAntGibs::Tick(float DeltaSeconds)
 			continue;
 		}
 		C->SetWorldLocation(To);
+		if (bStreak && P.GooSize > 0.f)
+		{
+			const float Long = FMath::Clamp((float)P.Velocity.Size() / 900.f, 1.f, 5.f);
+			C->SetWorldRotation(FRotationMatrix::MakeFromX(P.Velocity).ToQuat());
+			C->SetWorldScale3D(FVector(Long, 0.75f, 0.75f) * P.GooSize / 100.f);
+		}
 		if (P.Spin != 0.f)
 		{
 			C->AddWorldRotation(FQuat(P.Axis, P.Spin * DeltaSeconds));
