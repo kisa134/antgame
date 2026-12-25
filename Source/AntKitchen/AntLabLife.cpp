@@ -18,7 +18,7 @@ namespace
 	const FThing Things[] = {
 		{ TEXT("SM_HM_Carpet"), true, false, TEXT("AntMat_cloth") }, { TEXT("SM_HM_Tulle"), false, false, nullptr }, { TEXT("SM_HM_Heating"), true, true, TEXT("AntMat_metal") },
 		{ TEXT("SM_HM_Pipes"), true, true, TEXT("AntMat_metal") }, { TEXT("SM_HM_Shade"), false, false, nullptr }, { TEXT("SM_HM_Laundry"), true, true, TEXT("AntMat_cloth") },
-		{ TEXT("SM_HM_OnWardrobe"), true, true, nullptr }, { TEXT("SM_HM_Electric"), false, true, nullptr }, { TEXT("SM_HM_Elephants"), false, true, nullptr },
+		{ TEXT("SM_HM_Electric"), false, true, nullptr }, { TEXT("SM_HM_Elephants"), false, true, nullptr },
 		{ TEXT("SM_HM_Runner"), false, false, nullptr }, { TEXT("SM_HM_KitchenHooks"), false, true, nullptr } };
 
 	enum EWear : uint8 { Water, Hand, Soot, Scuff, Base, Mold, Crack, Seam };

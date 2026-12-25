@@ -47,6 +47,8 @@ namespace
 		const FString N = All[Inst].Name;
 		struct FW { const TCHAR* K; const TCHAR* R; };
 		static const FW T[] = {
+			{ TEXT("Elephant"), TEXT("Фарфоровый слоник") }, { TEXT("Suitcase"), TEXT("Чемодан") }, { TEXT("OnionString"), TEXT("Связка лука") }, { TEXT("BagOfBags"), TEXT("Пакет с пакетами") }, { TEXT("LampShade"), TEXT("Абажур") },
+			{ TEXT("HP_Iron"), TEXT("Утюг") }, { TEXT("LaundryTowel"), TEXT("Полотенце") }, { TEXT("LaundryFloral"), TEXT("Халат") }, { TEXT("LaundryLinen"), TEXT("Наволочка") }, { TEXT("AlarmClock"), TEXT("Будильник") },
 			{ TEXT("CoffeeTable"), TEXT("Столик") }, { TEXT("Table"), TEXT("Стол") }, { TEXT("Stool"), TEXT("Табурет") }, { TEXT("Armchair"), TEXT("Кресло") }, { TEXT("Chair"), TEXT("Стул") },
 			{ TEXT("Plate"), TEXT("Тарелка") }, { TEXT("Bowl"), TEXT("Миска") }, { TEXT("Mug"), TEXT("Кружка") }, { TEXT("Cup"), TEXT("Чашка") }, { TEXT("Glass"), TEXT("Стакан") }, { TEXT("Bottle"), TEXT("Бутылка") },
 			{ TEXT("Jar"), TEXT("Банка") }, { TEXT("Can"), TEXT("Банка") }, { TEXT("Kettle"), TEXT("Чайник") }, { TEXT("Teapot"), TEXT("Заварник") }, { TEXT("Pan"), TEXT("Сковорода") }, { TEXT("Pot"), TEXT("Кастрюля") },

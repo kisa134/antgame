@@ -53,6 +53,7 @@ L = {
     "HM_Shade": ("two", "Linen", (.95, .42, .13), .9, 0, .5, .9), "HM_Fringe": ("one", "Plain", (.72, .40, .13), .8, 0, 1, 0), "HM_Towel": ("two", "Towel", (1, 1, 1), .95, 0, 1, .3),
     "HM_Floral": ("two", "Floral", (.92, .92, .92), .92, 0, 1, .15), "HM_Linen": ("two", "Linen", (.95, .95, .93), .92, 0, 1, .4), "HM_Leather": ("one", "Leather", (1, 1, 1), .55, 0, 1, 0),
     "HM_LeatherDark": ("one", "Leather", (.35, .30, .28), .55, 0, 1, 0), "HM_Cardboard": ("one", "Cardboard", (1, 1, 1), .92, 0, 1, 0), "HM_Tape": ("one", "Plain", (.62, .47, .25), .3, 0, 1, 0),
+    "HM_Crystal": ("one", "Plain", (.62, .70, .74), .04, .35, 1, 0),
     "HM_Doily": ("cut", "Doily", (.95, .93, .88), .95, 0, 1, 0), "HM_Porcelain": ("one", "Plain", (.92, .91, .88), .12, 0, 1, 0), "HM_Runner": ("one", "Runner", (1, 1, 1), .97, 0, 1, 0),
     "HM_RagRug": ("one", "RagRug", (1, 1, 1), .97, 0, 1, 0), "HM_Bag": ("two", "Bag", (.95, .95, .95), .25, 0, 1, .5), "HM_Onion": ("one", "Onion", (1, 1, 1), .35, 0, 1, 0),
 }
@@ -67,7 +68,7 @@ def inst(name, parent, C, tint=None, **k):
 MI = {s: inst("MI_" + s, M[d[0]], tex["T_HM_" + d[1]], d[2], Rough=d[3], Metal=d[4], Tile=d[5], Through=d[6]) for s, d in L.items()}
 for n in ("Water", "Hand", "Soot", "Scuff", "Base", "Mold", "Crack", "Seam"): inst("MI_HD_" + n, M["decal"], tex["T_HD_" + n], Rough=.9, Strength={"Crack": .55, "Water": .8}.get(n, 1.0))
 
-for f in sorted(glob.glob(os.path.join(SRC, "SM_HM_*.fbx"))):
+for f in sorted(glob.glob(os.path.join(SRC, "SM_H[MP]_*.fbx"))):
     n = os.path.basename(f)[:-4]; o = unreal.FbxImportUI()
     for k, v in (("import_mesh", True), ("import_as_skeletal", False), ("import_materials", False), ("import_textures", False), ("import_animations", False), ("mesh_type_to_import", unreal.FBXImportType.FBXIT_STATIC_MESH)): o.set_editor_property(k, v)
     sm = o.get_editor_property("static_mesh_import_data")
@@ -79,5 +80,6 @@ for f in sorted(glob.glob(os.path.join(SRC, "SM_HM_*.fbx"))):
         if mi: mesh.set_material(i, mi)
         else: unreal.log_warning("HOMEIMP no look for %s in %s" % (key, n))
     b = mesh.get_editor_property("body_setup"); b.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+    if n.startswith("SM_HP_"): mesh.set_editor_property("allow_cpu_access", True)   # (it is cut into pieces when it breaks)
     EAL.save_loaded_asset(mesh); bb = mesh.get_bounding_box(); unreal.log("HOMEIMP %s slots %d box %s %s" % (n, len(slots), bb.min, bb.max))
 unreal.log("HOMEIMP DONE")

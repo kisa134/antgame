@@ -876,6 +876,21 @@ void AKitchenBuilder::Chair(const FVector& C, bool bBackSouth, const FLinearColo
 	}
 }
 
+/** v15.16 (the owner: "why is there always so much rubbish on the floor"): bottles, cans, shoes and food that lay on the old kitchen's floor.
+ *  What an ant hides behind and climbs (the crates, the bags by the wall, the bowls, the box) stays. -AntMessy: as it was. */
+static bool LiesAbout(const FKitchenArtInst& I)
+{
+	static const bool bMessy = FParse::Param(FCommandLine::Get(), TEXT("AntMessy"));
+	const FVector P(I.Loc);
+	if (bMessy || P.Z > 300.f || P.X < -7100.f || P.X > 20800.f || P.Y < -9000.f || P.Y > 5100.f) { return false; }
+	for (const TCHAR* N : { TEXT("SM_K_Bottle"), TEXT("SM_K_TinCan"), TEXT("SM_K_Apple"), TEXT("SM_K_GroceryBag"), TEXT("SM_K_Matchbox"), TEXT("SM_K_Fork"), TEXT("SM_K_RollingPin"), TEXT("SM_K_Shoe"), TEXT("SM_K_TennisBall"),
+		TEXT("SM_K_Newspaper"), TEXT("SM_K_JarJam"), TEXT("SM_L_Sock"), TEXT("SM_L_Coin"), TEXT("SM_L_ToyTrain"), TEXT("SM_L_ToyMouse"), TEXT("SM_L_Book_D"), TEXT("SM_Y_DogRope") })
+	{
+		if (FCString::Strcmp(I.Name, N) == 0) { return true; }
+	}
+	return false;
+}
+
 UPointLightComponent* AKitchenBuilder::Lamp(const FVector& Loc, float Intensity, const FLinearColor& Color, float Radius, bool bShadows)
 {
 	UPointLightComponent* L = NewObject<UPointLightComponent>(this);
@@ -1392,6 +1407,7 @@ void AKitchenBuilder::BuildArt()
 		{
 			continue;
 		}
+		if (bV3 && LiesAbout(I)) { continue; }   // v15.16: a tidy floor
 		// (level v3: what a district variant may move or hide is movable, the rest is static)
 		UStaticMeshComponent* C = KitchenArt::Add(this, Root, I.Name, I.Index, KitchenArt::WorldTransform(I), KitchenArt::ESolid::Static, !(bV3 && LevelV3::IsVariantRow(n)));
 		ArtByInst[n] = C;

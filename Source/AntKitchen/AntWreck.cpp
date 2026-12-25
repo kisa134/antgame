@@ -100,6 +100,17 @@ namespace
 			return -1;
 		}
 		// KAN-40/41, the flat's bedroom, bath and hall sets: the class of each is the one of its art manifest (the rest of them is wood)
+		if (Has(N, { TEXT("sm_hp_") }))
+		{
+			// v15.16: the lived-in flat's own things
+			if (Has(N, { TEXT("elephant") })) { return China; }
+			if (Has(N, { TEXT("crystal") })) { return Glass; }
+			if (Has(N, { TEXT("laundry"), TEXT("bagofbags") })) { return Cloth; }
+			if (Has(N, { TEXT("iron") })) { WakeMul = 3.f; return Metal; }
+			if (Has(N, { TEXT("cardboard") })) { return Paper; }
+			if (Has(N, { TEXT("onion") })) { return Food; }
+			return Has(N, { TEXT("suitcase") }) ? Board : Plastic;
+		}
 		if (Has(N, { TEXT("entrydoor") })) { return -1; }   // (the front door's frame belongs to the wall)
 		// (KAN-41 pass 2, what were the flat's last grey boxes: cables, the cable channel and the thresholds belong to the walls)
 		if (Has(N, { TEXT("kettlecord"), TEXT("tvcable"), TEXT("cableduct"), TEXT("routercable"), TEXT("threshold") })) { return -1; }

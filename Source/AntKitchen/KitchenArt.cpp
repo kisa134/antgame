@@ -326,12 +326,13 @@ UStaticMesh* Mesh(const TCHAR* Name)
 	}
 	const TCHAR* Dir = N.StartsWith(TEXT("SM_V3")) ? TEXT("LevelV3") : N.StartsWith(TEXT("SM_K_")) ? TEXT("Kitchen") : TEXT("Living");
 	UStaticMesh* M = nullptr;
-	if (HeroArt())
+	if (HeroArt() && !N.StartsWith(TEXT("SM_HP_")))
 	{
 		// Hero props (KAN-22 pipeline, Tools/blender/hero_lib.py): a rebuilt model under /Game/Hero/<Name>/<Name>, same name and frame.
 		// The old asset stays where it was: -AntHeroArt=0 brings it back.
 		M = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Hero/%s/%s.%s"), *N, *N, *N), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	}
+	if (!M && N.StartsWith(TEXT("SM_HP_"))) { M = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Home/%s.%s"), *N, *N), nullptr, LOAD_NoWarn | LOAD_Quiet); }   // v15.16: Tools/levellab/home_build.py
 	if (!M && Map4Look::Enabled())
 	{
 		// map v4: a generated replacement fitted to the same frame and footprint (SM_M4R_<name>), or a map v4 prop by name
@@ -413,6 +414,7 @@ void ApplyLook(UStaticMeshComponent* C, const TCHAR* Name, int32 Index)
 	for (int32 i = 0; i < Slots.Num(); ++i)
 	{
 		const FString Slot = Slots[i].MaterialSlotName.ToString();
+		if (Slot.StartsWith(TEXT("HM_")) && Slots[i].MaterialInterface) { C->SetMaterial(i, Slots[i].MaterialInterface); continue; }   // (they wear their own)
 		if (Slot.StartsWith(TEXT("Hero_")) && Slots[i].MaterialInterface)
 		{
 			// Hero props (KAN-22): their own baked texture set and the state layer (M_Hero, Tools/art/make_hero_material.py).

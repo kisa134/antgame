@@ -2,7 +2,7 @@
 """v15.15: what makes the flat "Двушка" lived in. Every model stands where it belongs already: metres of the flat (lab_A.json), its origin
 is the flat's origin. Output: SourceArt/Home/SM_HM_*.fbx  (imported by Tools/levellab/home_import.py, placed by AntLabLife.cpp).
 Run: blender -b --factory-startup -P Tools/levellab/home_build.py"""
-import bpy, bmesh, math, os, random
+import bpy, bmesh, json, math, os, random
 from mathutils import Vector
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "SourceArt", "Home")
@@ -72,6 +72,14 @@ class Obj:
     def lathe(self, c, prof, m, seg=40):
         self.sheet(lambda u, v: (lambda p: (c[0] + p[0] * C(2 * PI * u), c[1] + p[0] * S(2 * PI * u), c[2] + p[1]))(prof[round(v * (len(prof) - 1))]), seg, len(prof) - 1, m, 4, 1)
 
+    def prop(self):
+        """v15.16: a thing of its own (it can be taken, thrown and broken): its origin is the middle of its bottom, where it stands goes to home_props.json"""
+        vs = self.bm.verts; lo = [min(v.co[k] for v in vs) for k in range(3)]; hi = [max(v.co[k] for v in vs) for k in range(3)]
+        c = Vector(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]))
+        for v in vs: v.co -= c
+        PROPS[self.name] = [round(c.x, 4), round(-c.y, 4), round(c.z, 4)]
+        self.save()
+
     def save(self):
         bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-5)
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
@@ -84,6 +92,7 @@ class Obj:
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
+PROPS = {}
 
 
 # ---- the wool carpet on the wall over the sofa
@@ -152,6 +161,9 @@ o = Obj("SM_HM_Shade")
 cx, cy = 5.8, 1.8
 o.tube([(cx, cy, 2.6), (cx, cy, 2.17)], .004, "HM_CordBrown", 8)
 o.lathe((cx, cy, 2.565), [(.004, .035), (.05, .035), (.055, .02), (.03, .0), (.004, -.01)], "HM_PlasticOld", 28)
+o.tube([(cx, cy, 2.18), (cx, cy, 2.10)], .018, "HM_Rubber", 14); o.ball((cx, cy, 2.055), (.03, .03, .042), "HM_Porcelain", 16, 10)
+o.save()
+o = Obj("SM_HP_LampShade")
 prof = [(.07 + .21 * (i / 12) ** .8 + .012 * S(PI * i / 12), 2.17 - .27 * (i / 12) ** 1.35) for i in range(13)]
 def shade(u, v):
     r, z = prof[round(v * 12)]; a = 2 * PI * u; k = 1 - .035 * abs(S(a * 6))
@@ -161,32 +173,34 @@ for r, z in ((.071, 2.17), (.281, 1.90)): o.tube([(cx + r * (1 - .035 * abs(S(6 
 for k in range(150):
     a = 2 * PI * k / 150; r = .281 * (1 - .035 * abs(S(a * 6))); l = .075 + .008 * rng.random()
     o.tube([(cx + r * C(a), cy + r * S(a), 1.90), (cx + (r + .002) * C(a + .004), cy + (r + .002) * S(a + .004), 1.90 - l)], .0022, "HM_Fringe", 4)
-o.save()
+o.prop()
 
 # ---- laundry over the bath
 o = Obj("SM_HM_Laundry")
 for y in (6.36, 6.52, 6.68):
     o.tube([(0.0 + 1.74 * i / 12, y, 2.16 - .03 * S(PI * i / 12)) for i in range(13)], .0022, "HM_Cord", 6)
-def hang(x0, x1, y, l1, l2, m, su, sv, ph):
+def hang(name, x0, x1, y, l1, l2, m, su, sv, ph):
     L = l1 + l2
     def fn(u, v):
         s = v * L - l1; x = x0 + (x1 - x0) * u; zt = 2.163 - .03 * S(PI * x / 1.74); d = abs(s)
         yy = y + (.006 if s > 0 else -.006) + (1 if s > 0 else -1) * min(d, .03) * .25 + .011 * S(u * 9 + ph) * min(1, d * 4)
         return (x + .008 * S(d * 7 + ph) * d, yy, zt - d + .006 * S(u * 7 + ph) * min(1, d * 3))
-    o.sheet(fn, 26, 34, m, su, sv)
-hang(.14, .56, 6.36, .20, .42, "HM_Towel", 1, 1.6, .4); hang(.66, 1.10, 6.36, .30, .36, "HM_Floral", 2, 3, 1.9); hang(.30, .86, 6.52, .28, .44, "HM_Linen", 1, 1, 3.1); hang(1.0, 1.42, 6.68, .16, .50, "HM_Towel", 1, 1.6, 4.4)
+    q = Obj("SM_HP_Laundry%s" % name); q.sheet(fn, 26, 34, m, su, sv); q.prop()
+hang('TowelA', .14, .56, 6.36, .20, .42, "HM_Towel", 1, 1.6, .4); hang('Floral', .66, 1.10, 6.36, .30, .36, "HM_Floral", 2, 3, 1.9); hang('Linen', .30, .86, 6.52, .28, .44, "HM_Linen", 1, 1, 3.1); hang('TowelB', 1.0, 1.42, 6.68, .16, .50, "HM_Towel", 1, 1.6, 4.4)
 for x, y in ((.16, 6.36), (.54, 6.36), (.68, 6.36), (1.08, 6.36), (.33, 6.52), (.83, 6.52), (1.03, 6.68), (1.39, 6.68)):
     z = 2.163 - .03 * S(PI * x / 1.74); o.box((x - .005, y - .010, z - .045), (x + .005, y + .010, z + .025), rng.choice(["HM_RedPlastic", "HM_BluePlastic", "HM_PlasticOld"]), .002)
 o.save()
 
 # ---- on the wardrobe: an old suitcase, a box, a rolled rug
-o = Obj("SM_HM_OnWardrobe")
+o = Obj("SM_HP_Suitcase")
 o.box((4.72, 6.38, 2.203), (5.36, 6.80, 2.40), "HM_Leather", .02)
 for x in (4.86, 5.20): o.box((x - .018, 6.372, 2.20), (x + .018, 6.81, 2.405), "HM_LeatherDark", .003)
 for x in (4.86, 5.20): o.box((x - .014, 6.362, 2.29), (x + .014, 6.374, 2.33), "HM_Steel", .003)
 o.tube([(4.97, 6.375, 2.31), (4.98, 6.345, 2.315), (5.08, 6.345, 2.315), (5.09, 6.375, 2.31)], .009, "HM_LeatherDark", 8)
+o.prop()
+o = Obj("SM_HP_CardboardBox")
 o.box((5.42, 6.42, 2.203), (5.76, 6.78, 2.43), "HM_Cardboard", .006); o.box((5.565, 6.415, 2.21), (5.615, 6.785, 2.433), "HM_Tape", .001)
-o.save()
+o.prop()
 
 # ---- the hall: the entry phone, the meter panel with breakers, wires in clips; switches and sockets of the flat
 o = Obj("SM_HM_Electric")
@@ -222,9 +236,10 @@ def dol(u, v):
 mi = o.mat("HM_Doily"); n = 48; cc = o.v((3.36, 1.20, .5025)); ring = [o.v(dol(k / n, 1)) for k in range(n)]
 for k in range(n):
     a, b = 2 * PI * k / n, 2 * PI * (k + 1) / n; o.face([cc, ring[k], ring[(k + 1) % n]], [(.5, .5), (.5 + .5 * C(a), .5 + .5 * S(a)), (.5 + .5 * C(b), .5 + .5 * S(b))], mi)
+o.save()
 y = 1.075
 for i, s in enumerate((1.0, .82, .67, .54, .44)):
-    L = .062 * s; x = 3.36; z = .504; y += L * .62
+    o = Obj("SM_HP_Elephant%d" % i); L = .062 * s; x = 3.36; z = .504; y += L * .62
     o.ball((x, y, z + L * .72), (L * .34, L * .52, L * .38), "HM_Porcelain", 20, 12)
     o.ball((x, y - L * .56, z + L * .86), (L * .24, L * .26, L * .27), "HM_Porcelain", 16, 10)
     for sx in (-1, 1):
@@ -232,7 +247,7 @@ for i, s in enumerate((1.0, .82, .67, .54, .44)):
         for sy in (-.30, .32): o.tube([(x + sx * L * .19, y + sy * L, z + L * .55), (x + sx * L * .19, y + sy * L, z)], [L * .13, L * .12], "HM_Porcelain", 12)
     o.tube([(x, y - L * .74, z + L * .80), (x, y - L * .90, z + L * .55), (x, y - L * .93, z + L * .34), (x, y - L * 1.05, z + L * .28)], [L * .11, L * .08, L * .06, L * .045], "HM_Porcelain", 10)
     y += L * .72
-o.save()
+    o.prop()
 
 # ---- the runner of the corridor and a rag rug by the bed
 o = Obj("SM_HM_Runner")
@@ -247,11 +262,50 @@ o.save()
 # ---- the bag of bags on a hook, a string of onions, a calendar's nail: the kitchen's corner by the door
 o = Obj("SM_HM_KitchenHooks")
 o.tube([(2.998, 3.30, 1.52), (2.965, 3.30, 1.52), (2.955, 3.30, 1.50), (2.962, 3.30, 1.485)], .004, "HM_Steel", 8)
+o.tube([(2.998, 2.98, 1.76), (2.962, 2.98, 1.76), (2.955, 2.98, 1.775)], .004, "HM_Steel", 8)
+o.save()
+o = Obj("SM_HP_BagOfBags")
 o.ball((2.905, 3.30, 1.20), (.088, .125, .17), "HM_Bag", 40, 26, .16)
 o.tube([(2.93, 3.33, 1.33), (2.955, 3.31, 1.45), (2.957, 3.30, 1.497), (2.95, 3.29, 1.45), (2.92, 3.265, 1.33)], [.022, .010, .006, .010, .022], "HM_Bag", 10)
-o.tube([(2.998, 2.98, 1.76), (2.97, 2.98, 1.76)], .004, "HM_Steel", 8); o.tube([(2.975, 2.98, 1.76), (2.962, 2.98, 1.30)], .005, "HM_Twine", 8)
+o.prop()
+o = Obj("SM_HP_OnionString")
+o.tube([(2.975, 2.98, 1.76), (2.962, 2.98, 1.30)], .005, "HM_Twine", 8)
 for i in range(13):
     a = i * 2.2; z = 1.66 - i * .029; r = .024 + .006 * rng.random()
     c = (2.948 + .018 * C(a), 2.98 + .034 * S(a), z); o.ball(c, (r, r, r * .88), "HM_Onion", 16, 10); o.tube([(c[0], c[1], z + r * .8), (2.968, 2.98, z + r * 2.0)], [.006, .003], "HM_Twine", 6)
-o.save()
+o.prop()
+
+# ---- an old iron on the washing machine, a cut-glass vase on the bookcase, an alarm clock by the bed
+o = Obj("SM_HP_Iron")
+ix, iy, iz = .30, 5.62, .853
+def sole(u, v):
+    a = 2 * PI * u; f = max(0, C(a)); r = (.055 + .075 * f ** 3) * (1 - .30 * v * v); return (ix + S(a) * r * (1 - .45 * f ** 2), iy + C(a) * r * 1.0, iz + .055 * v)
+o.sheet(sole, 48, 8, "HM_Steel", 1, 1)
+mt = o.mat("HM_Steel"); mb = o.mat("HM_BluePlastic")
+for vv, mm in ((0, mt), (1, mb)):
+    rr = [o.v(sole(k / 48, vv)) for k in range(48)]; o.face(rr, [(.5, .5)] * 48, mm)
+o.tube([(ix, iy - .038, iz + .05), (ix, iy - .042, iz + .105), (ix, iy - .02, iz + .122), (ix, iy + .035, iz + .118), (ix, iy + .055, iz + .085), (ix, iy + .055, iz + .05)], [.012, .013, .015, .015, .012, .012], "HM_Rubber", 14)
+o.lathe((ix, iy + .01, iz + .055), [(.0, .012), (.017, .012), (.018, .0)], "HM_RedPlastic", 20)
+o.prop()
+o = Obj("SM_HP_CrystalVase")
+vx, vy, vz = 6.25, 3.43, 2.003
+pr = [(.0, .004), (.045, .0), (.048, .01), (.036, .03), (.040, .07), (.056, .13), (.066, .19), (.074, .235), (.079, .25), (.073, .25), (.062, .19), (.050, .13), (.034, .07), (.028, .035), (.0, .03)]
+def cut(u, v):
+    r, z = pr[round(v * (len(pr) - 1))]; a = 2 * PI * u; k = 1 + (.06 * abs(S(a * 8 + z * 30)) if .06 < z < .24 and v < .6 else 0); return (vx + r * k * C(a), vy + r * k * S(a), vz + z)
+o.sheet(cut, 96, len(pr) - 1, "HM_Crystal")
+o.prop()
+o = Obj("SM_HP_AlarmClock")
+kx, ky, kz = 3.42, 2.60, .503   # (on the TV stand, by the set)
+def disc(x, r0, m, seg=40):
+    mi = o.mat(m); rr = [o.v((x, ky + r0 * C(2 * PI * k / seg), kz + .062 + r0 * S(2 * PI * k / seg))) for k in range(seg)]; o.face(rr, [(.5 + .5 * C(2 * PI * k / seg), .5 + .5 * S(2 * PI * k / seg)) for k in range(seg)], mi, False)
+o.sheet(lambda u, v: (kx - .022 + .044 * v, ky + .046 * C(2 * PI * u), kz + .062 + .046 * S(2 * PI * u)), 40, 1, "HM_RedPlastic")
+disc(kx + .022, .046, "HM_RedPlastic"); disc(kx - .022, .046, "HM_RedPlastic"); disc(kx + .0225, .039, "HM_PlasticOld")
+for ang, ln in ((60, .020), (-50, .031)):
+    o.tube([(kx + .024, ky, kz + .062), (kx + .024, ky + ln * S(ang * PI / 180), kz + .062 + ln * C(ang * PI / 180))], .0016, "HM_Rubber", 6)
+for k in range(12): o.tube([(kx + .0238, ky + .034 * C(k * PI / 6), kz + .062 + .034 * S(k * PI / 6)), (kx + .0238, ky + .037 * C(k * PI / 6), kz + .062 + .037 * S(k * PI / 6))], .0011, "HM_Rubber", 5)
+for s in (-1, 1):
+    o.ball((kx, ky + s * .027, kz + .116), (.020, .020, .013), "HM_Steel", 18, 9); o.tube([(kx, ky + s * .025, kz + .100), (kx, ky + s * .027, kz + .116)], .003, "HM_Steel", 8)
+    o.tube([(kx, ky + s * .028, kz + .027), (kx, ky + s * .038, kz)], .004, "HM_Steel", 8)
+o.prop()
+json.dump(PROPS, open(os.path.join(OUT, "home_props.json"), "w"), indent=1)
 print("HOME DONE")

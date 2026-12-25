@@ -1238,6 +1238,7 @@ void AHumanCharacter::TickCamera(float Dt)
 		SpringArm->TargetArmLength *= ArmK;
 		SpringArm->SocketOffset *= ArmK;
 	}
+	ClearView();
 	EyesK = FMath::FInterpConstantTo(EyesK, bFirstPerson ? 1.f : 0.f, Dt, 5.f);
 	if (EyesK > 0.f && Controller)
 	{
@@ -1269,6 +1270,36 @@ void AHumanCharacter::TickCamera(float Dt)
 // ---------------------------------------------------------------------------------------------
 // The semi-ragdoll springs (every machine, from PoseBody)
 // ---------------------------------------------------------------------------------------------
+
+void AHumanCharacter::ClearView()
+{
+	auto Draw = [](UPrimitiveComponent* C, bool bOn) { C->SetRenderInMainPass(bOn); C->SetRenderInDepthPass(bOn); };
+	TArray<TWeakObjectPtr<UPrimitiveComponent>> Now;
+	if (!bFirstPerson && Camera && SpringArm)
+	{
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(HumanView), false, this);
+		FCollisionObjectQueryParams Oq(FCollisionObjectQueryParams::AllDynamicObjects);
+		Oq.AddObjectTypesToQuery(ECC_WorldStatic);
+		const FVector Eye = Camera->GetComponentLocation(), Head = Segs[HumanSeg::Head]->Bounds.Origin, D = (Eye - Head).GetSafeNormal();
+		// (a slab along the way, not a line: a door seen edge on fills half the picture too)
+		const FVector A = Head + D * 330.f, B = Eye + D * 60.f;
+		TArray<FOverlapResult> Ov;
+		GetWorld()->OverlapMultiByObjectType(Ov, (A + B) * 0.5f, FRotationMatrix::MakeFromX(D).ToQuat(), Oq, FCollisionShape::MakeBox(FVector(FMath::Max(10.f, (float)FVector::Dist(A, B) * 0.5f), 150.f, 130.f)), Q);
+		for (const FOverlapResult& O : Ov)
+		{
+			UPrimitiveComponent* C = O.GetComponent();
+			AActor* Ow = O.GetActor();
+			if (!C || !Ow || (!Ow->IsA<AKitchenInteractable>() && !Ow->IsA<AAntWreckBody>()) || (Grips[0].A.Get() == Ow) || (Grips[1].A.Get() == Ow)) { continue; }
+			TArray<UPrimitiveComponent*> All;
+			Ow->GetComponents(All);
+			for (UPrimitiveComponent* X : All) { if (X->Bounds.GetBox().ExpandBy(20.f).IsInsideOrOn(C->Bounds.Origin)) { Now.AddUnique(X); } }
+			Now.AddUnique(C);
+		}
+	}
+	for (const TWeakObjectPtr<UPrimitiveComponent>& X : InTheWay) { if (X.IsValid() && !Now.Contains(X)) { Draw(X.Get(), true); } }
+	for (const TWeakObjectPtr<UPrimitiveComponent>& X : Now) { if (X.IsValid() && !InTheWay.Contains(X)) { Draw(X.Get(), false); } }
+	InTheWay = MoveTemp(Now);
+}
 
 void AHumanCharacter::TickPhysLayer(float Dt, const FTransform& Body)
 {

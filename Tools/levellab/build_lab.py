@@ -816,6 +816,9 @@ def variant_A():
                     'cabrouter', 'gbox1', 'gbox2', 'gbox3', 'grack', 'gsack', 'thrk', 'thrl']
     F.ghost_art += ['kcurt', 'lcurt', 'gsheet']   # cloth, paper, the hoses behind the washer, the rack's slats
     flat_media(F)   # KAN-46: pictures and small screens (the frames, the phone, the remote are rows of the art table)
+    # v15.16: the things of the lived-in flat that can be taken (Tools/levellab/home_build.py says where each one stands)
+    for n, at in sorted(json.load(open(os.path.join(ROOT, 'SourceArt', 'Home', 'home_props.json'))).items()):
+        F.place('hp_' + n[6:], n, at)
     flat_props(F, mesh_bbox)   # the small hero_props on the tables, sills, shelves and the free floor (Tools/levellab/flat_props.py)
     # ---- the pets (KAN-40): where the cat and the dog sleep, sit and sniff (do: 0 sleep, 1 eat or sniff, 2 sit; high: on furniture)
     F.pets = dict(

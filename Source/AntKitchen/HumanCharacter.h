@@ -268,6 +268,9 @@ public:
 	float CamArmZ = 1400.f;
 	/** The camera's own height, eased: steps up, wobbling furniture underfoot do not jerk the picture. */
 	float CamZ = 0.f; bool bCamZ = false;
+	/** v15.16: an open cabinet door or a thing in the air between his head and the camera is not drawn (its shadow stays). */
+	void ClearView();
+	TArray<TWeakObjectPtr<UPrimitiveComponent>> InTheWay;
 	float ArmK = 1.f;   // how much of the arm there is room for behind him
 	FVector EyeLocal = FVector::ZeroVector;
 	void ToggleEyes();
