@@ -1,4 +1,6 @@
 ﻿#include "KitchenBuilder.h"
+#include "AntLook.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "HAL/IConsoleManager.h"
 #include "LevelV3.h"
 #include "AntGameState.h"
@@ -172,6 +174,7 @@ void AKitchenBuilder::BuildLab()
 		if (V->Id == TEXT("B")) { LampZ = (R.Id == TEXT("bath") || R.Id == TEXT("hall")) ? 1.75f * V->M : 2.9f * V->M; }   // (the loft: under the mezzanine, or low enough to light the tall ceiling)
 		MainLamps.Add(Lamp(FVector(C.X, C.Y, V->Origin.Z + LampZ) - GetActorLocation(), 18.f, FLinearColor(1.f, 0.95f, 0.88f), Radius, AntRealLight()));
 		MainLampBase.Add(18.f);
+		LampInner.Add((R.Id == TEXT("bath") || R.Id == TEXT("wc")) ? 2 : (R.Id == TEXT("hall") || R.Id == TEXT("corridor")) ? 1 : 0);
 	}
 	if (V->Id == TEXT("B"))   // the mezzanine's own lamp
 	{
@@ -180,6 +183,20 @@ void AKitchenBuilder::BuildLab()
 	}
 	if (GetNetMode() != NM_DedicatedServer)
 	{
+		// v15.13: air: the dust in it shows the sun
+		UExponentialHeightFogComponent* Fog = NewObject<UExponentialHeightFogComponent>(this);
+		Fog->SetupAttachment(Root);
+		Fog->FogDensity = 0.004f;
+		Fog->FogHeightFalloff = 0.0001f;
+		Fog->FogMaxOpacity = 0.7f;
+		Fog->SetVolumetricFog(true);
+		Fog->VolumetricFogScatteringDistribution = 0.45f;
+		Fog->VolumetricFogExtinctionScale = 1.f;
+		Fog->VolumetricFogDistance = 20000.f;
+		Fog->RegisterComponent();
+		AddInstanceComponent(Fog);
+		Haze = Fog;
+		if (Fill) { Fill->SetVolumetricScatteringIntensity(1.6f); }
 		UPostProcessComponent* Pp = NewObject<UPostProcessComponent>(this);
 		Pp->SetupAttachment(Root);
 		Pp->bUnbound = true;
@@ -220,6 +237,7 @@ void AKitchenBuilder::UpdateFlatLight(float Dt)
 		TodFrom = Tod;
 		TodBlend = 0.f;
 	}
+	if (LookSeen != AntLook::Stamp()) { LookSeen = AntLook::Stamp(); ApplyFlatLight(); }
 	if (TodBlend < 1.f)
 	{
 		TodBlend = FMath::Min(1.f, TodBlend + Dt / 6.f);
@@ -243,7 +261,13 @@ void AKitchenBuilder::ApplyFlatLight()
 		{ 9.f, FLinearColor(1.f, 0.9f, 0.74f), FRotator(-36.f, 62.f, 0.f), 1.1f, 0.2f, FLinearColor(1.f, 0.86f, 0.68f), 0.1f },
 		{ 5.f, FLinearColor(1.f, 0.5f, 0.24f), FRotator(-16.f, 52.f, 0.f), 0.4f, 0.6f, FLinearColor(1.f, 0.72f, 0.45f), -0.4f },
 		{ 0.15f, FLinearColor(0.5f, 0.63f, 1.f), FRotator(-38.f, 70.f, 0.f), 0.06f, 0.5f, FLinearColor(1.f, 0.66f, 0.38f), -1.1f } };
-	const FFlatTod& A = (AntRealLight() ? Real : Table)[FMath::Clamp(TodIndex, 0, 2)];
+	// v15.13: one source and what it gives off the walls. By day no lamp burns; in the evening one low sun and dim bulbs; at night bulbs only.
+	static const FFlatTod Cam[3] = {
+		{ 13.f, FLinearColor(1.f, 0.94f, 0.86f), FRotator(-33.f, 62.f, 0.f), 1.0f, 0.f, FLinearColor(1.f, 0.86f, 0.68f), 0.f },
+		{ 9.f, FLinearColor(1.f, 0.62f, 0.36f), FRotator(-15.f, 54.f, 0.f), 0.5f, 0.026f, FLinearColor(1.f, 0.82f, 0.62f), 0.f },
+		{ 0.2f, FLinearColor(0.5f, 0.63f, 1.f), FRotator(-38.f, 70.f, 0.f), 0.05f, 0.036f, FLinearColor(1.f, 0.80f, 0.58f), 0.f } };
+	const FFlatTod& A = (AntRealLight() ? (AntLook::Real() ? Cam : Real) : Table)[FMath::Clamp(TodIndex, 0, 2)];
+	AntLook::Tod(TodIndex);
 	if (Fill)
 	{
 		Fill->SetRelativeRotation(A.Rot);
@@ -255,8 +279,11 @@ void AKitchenBuilder::ApplyFlatLight()
 	{
 		if (UPointLightComponent* L = MainLamps[i])
 		{
-			L->SetIntensity((MainLampBase.IsValidIndex(i) ? MainLampBase[i] : 18.f) * A.Lamp);
-			L->SetLightColor(A.LampC);
+			// (no window there: the bulb burns all day)
+			const bool bInner = AntLook::Real() && LampInner.IsValidIndex(i) && LampInner[i] != 0;
+			L->SetIntensity((MainLampBase.IsValidIndex(i) ? MainLampBase[i] : 18.f) * (bInner ? FMath::Max(A.Lamp, 0.045f) : A.Lamp));
+			// (the bathroom and the toilet have a cold tube: rooms of one flat never share one light)
+			L->SetLightColor(bInner && LampInner[i] == 2 ? FLinearColor(0.80f, 0.95f, 1.f) : A.LampC);
 		}
 	}
 	if (TodGrade)

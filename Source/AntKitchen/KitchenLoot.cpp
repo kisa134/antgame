@@ -1,4 +1,5 @@
 ﻿#include "KitchenLoot.h"
+#include "AntLook.h"
 #include "HumanGore.h"
 #include "Map4Look.h"
 #include "AntMess.h"
@@ -458,7 +459,7 @@ void AKitchenLoot::RefreshVisual()
 
 	const bool bGlow = bIsGear || Value >= 100 || bTrophy;
 	Glow->SetLightColor(bTrophy ? FLinearColor(1.f, 0.8f, 0.2f) : Col);
-	Glow->SetIntensity(bIsGear ? 2.f + Gear.Rarity * 1.5f : 2.5f);
+	Glow->SetIntensity((bIsGear ? 2.f + Gear.Rarity * 1.5f : 2.5f) * (AntLook::Real() ? 0.12f : 1.f));   // (v15.13: things do not shine)
 	Glow->SetVisibility(bGlow);
 }
 

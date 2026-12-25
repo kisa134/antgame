@@ -1,4 +1,5 @@
 ﻿#include "AntMess.h"
+#include "AntLook.h"
 #include "AntFx.h"
 #include "ProceduralMeshComponent.h"
 #include "Materials/MaterialInterface.h"
@@ -181,7 +182,7 @@ void AAntMess::TickDust(float Dt)
 	const AAntFxManager* Fx = AAntFxManager::Get(this);
 	const float Amb = Fx ? Fx->Ambient : 1.f;
 	const bool bLit = CVarDustLit.GetValueOnGameThread() != 0;
-	const float Inten = CVarDustScale.GetValueOnGameThread() * (bLit ? 1.f : 14.f);   // unlit: the light terms are in the shader (WinY.w carries the room light)
+	const float Inten = (CVarDustScale.GetValueOnGameThread() * (AntLook::Real() ? 0.3f : 1.f)) * (bLit ? 1.f : 14.f);   // unlit: the light terms are in the shader (WinY.w carries the room light)
 	// The lights the shader traces (once a second): the sun, and the strongest spot lamp near the camera.
 	static float LightScan = 10.f;
 	static FLinearColor SunP(0.f, 1.f, -0.4f, 0.f), SunC(1.f, 0.9f, 0.75f), LampP(0.f, 0.f, -1.e6f, 0.f), LampD(0.f, 0.f, -1.f, 0.7f), LampC(1.f, 0.76f, 0.48f);

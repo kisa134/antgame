@@ -195,6 +195,8 @@ private:
 	void ApplyFlatLight();
 	FTimeOfDay Tod;
 	int32 TodIndex = -1;         // what Tod is heading for
+	TArray<uint8> LampInner;   // the flats: rooms without a window
+	int32 LookSeen = 0;   // AntLook::Stamp of the lights as they are set
 	int32 ForcedTod = -1;        // -AntTime=0|1|2
 	float TodBlend = 1.f;
 	FTimeOfDay TodFrom;

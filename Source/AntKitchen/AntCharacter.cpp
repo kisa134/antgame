@@ -1,4 +1,5 @@
 ﻿#include "AntCharacter.h"
+#include "AntLook.h"
 #include "AntTutorial.h"
 #include "AntMovementComponent.h"
 #include "AcidProjectile.h"
@@ -2021,6 +2022,12 @@ void AAntCharacter::ApplyCameraLook()
 	P.bOverride_BloomIntensity = true;         P.BloomIntensity = 1.1f;
 	P.bOverride_ColorSaturation = true;        P.ColorSaturation = FVector4(1.f, 1.f, 1.f, 1.05f);
 	P.bOverride_ColorContrast = true;          P.ColorContrast = FVector4(1.f, 1.f, 1.f, bBodycam ? 1.15f : 1.05f);
+	if (AntLook::Real())
+	{
+		// (v15.13: the picture is graded for everybody in one place: AntLook.cpp)
+		P.bOverride_VignetteIntensity = P.bOverride_SceneFringeIntensity = P.bOverride_FilmGrainIntensity = P.bOverride_MotionBlurAmount = false;
+		P.bOverride_BloomIntensity = P.bOverride_ColorSaturation = P.bOverride_ColorContrast = false;
+	}
 	// Miniature feel: a macro lens. The focus follows what you aim at (UpdateVisuals), only what lies far BEHIND it
 	// goes soft, and the foreground blur is switched off - so the ant, its cargo and the aim point are never blurred.
 	// -AntNoDOF turns it off.

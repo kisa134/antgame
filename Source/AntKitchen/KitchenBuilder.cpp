@@ -1,4 +1,6 @@
 ﻿#include "KitchenBuilder.h"
+#include "AntLook.h"
+#include "Misc/ScopeExit.h"
 #include "AntGameState.h"
 #include "AntFluidWorld.h"
 #include "AntCharacter.h"
@@ -2283,6 +2285,7 @@ void AKitchenBuilder::UpdateTimeOfDay(float Dt)
 		TodFrom = Tod;
 		TodBlend = 0.f;
 	}
+	if (LookSeen != AntLook::Stamp()) { LookSeen = AntLook::Stamp(); ApplyLights(); }
 	if (TodBlend < 1.f)
 	{
 		TodBlend = FMath::Min(1.f, TodBlend + Dt / 6.f);
@@ -2301,6 +2304,18 @@ void AKitchenBuilder::ApplyLights()
 			MainLampBase.Add(L ? L->Intensity : 0.f);
 		}
 	}
+	const FTimeOfDay Was = Tod;
+	if (AntLook::Real())
+	{
+		// v15.13: the fills that lit every corner go down (Lumen carries the light round the corners by itself), the window does the work
+		const bool bNight = TodIndex == 2;
+		AntLook::Tod(bNight ? 3 : TodIndex);
+		Tod.Amb *= 0.10f; Tod.Bounce *= 0.20f;
+		Tod.Lamps *= bNight ? 0.55f : TodIndex == 1 ? 0.22f : 0.f;
+		Tod.Practicals *= TodIndex == 0 ? 0.25f : 0.8f;
+		Tod.SunLux *= 2.6f; Tod.SunShafts *= 1.7f; Tod.Window *= 1.6f; Tod.Sky *= 0.8f;
+	}
+	ON_SCOPE_EXIT { Tod = Was; };
 	const float Lamps = bMainOn ? Tod.Lamps : 0.f;
 	for (int32 i = 0; i < MainLamps.Num(); ++i)
 	{

@@ -1,4 +1,5 @@
-﻿#include "AntPlayerController.h"
+#include "AntPlayerController.h"
+#include "AntLook.h"
 #include "AntTutorial.h"
 #include "AntKitchenGameMode.h"
 #include "HumanCharacter.h"
@@ -110,6 +111,7 @@ void AAntPlayerController::BeginPlay()
 			}
 		}
 
+		AntLook::Setup(GetWorld());   // v15.13: the picture of a real camera
 		// Main menu on a fresh start. Launch flags and the map reload after a menu choice skip it.
 		{
 			const FString Cmd = FCommandLine::Get();
@@ -317,6 +319,7 @@ void AAntPlayerController::SetupInputComponent()
 	InputComponent->BindKey(EKeys::J, IE_Pressed, this, &AAntPlayerController::BecomeFly);
 	InputComponent->BindKey(EKeys::K, IE_Pressed, this, &AAntPlayerController::BecomeSpider);
 	InputComponent->BindKey(EKeys::P, IE_Pressed, this, &AAntPlayerController::SwitchTeam);
+	{ FInputKeyBinding Lk(EKeys::End, IE_Pressed); Lk.bConsumeInput = false; Lk.KeyDelegate.GetDelegateForManualSet().BindWeakLambda(this, [this]() { AntLook::Toggle(GetWorld()); ClientToast(AntLook::Real() ? TEXT("Картинка: настоящая камера (End)") : TEXT("Картинка: прежняя (End)")); }); InputComponent->KeyBindings.Add(Lk); }
 	InputComponent->BindKey(EKeys::F9, IE_Pressed, this, &AAntPlayerController::AddAllyBot);
 	InputComponent->BindKey(EKeys::F10, IE_Pressed, this, &AAntPlayerController::ToggleAdmin).bExecuteWhenPaused = true;   // admin panel (AntAdmin.h); enemy bots: in the panel
 	InputComponent->BindKey(EKeys::MiddleMouseButton, IE_Pressed, this, &AAntPlayerController::PingPressed);

@@ -29,6 +29,7 @@
 #include "GameFramework/DamageType.h"
 #include "EngineUtils.h"
 #include "Misc/FileHelper.h"
+#include "AntLook.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/World.h"
 #include "Engine/OverlapResult.h"
@@ -1252,10 +1253,16 @@ void AHumanCharacter::TickCamera(float Dt)
 		SpringArm->SocketOffset = FMath::Lerp(SpringArm->SocketOffset, Fl.Off * 0.22f, K);
 		SpringArm->TargetArmLength *= 1.f - K;
 	}
-	const float FovT = BaseFov + 10.f * SprintRamp * FMath::Min(1.f, Speed / 1000.f) + 8.f * EyesK;
+	const float FovT = BaseFov + 10.f * SprintRamp * FMath::Min(1.f, Speed / 1000.f) + (AntLook::Real() ? 14.f : 8.f) * EyesK;
 	Fl.FovBase = FMath::FInterpTo(Fl.FovBase, FovT - 6.f * Fl.Strain, Dt, 3.f);
 	Camera->SetFieldOfView(Fl.FovBase + Fl.Fov);
-	const FVector FR = FeelShakeRot();
+	FVector FR = FeelShakeRot();
+	if (AntLook::Real())
+	{
+		const float Tw = GetWorld()->GetTimeSeconds();
+		const float Aw = 0.25f + 0.45f * EyesK * (0.6f + WalkK);
+		FR += FVector(FMath::PerlinNoise1D(Tw * 0.9f) * Aw, FMath::PerlinNoise1D(Tw * 0.8f + 40.f) * Aw, FMath::PerlinNoise1D(Tw * 0.6f + 90.f) * Aw * 1.3f);
+	}
 	Camera->SetRelativeRotation(FRotator((float)FR.X, (float)FR.Y, Rig.PSide * 0.35f + FMath::Sin(CamBob * 0.5f) * 0.5f * WalkK + (float)FR.Z));
 }
 

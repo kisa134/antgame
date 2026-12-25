@@ -1,4 +1,5 @@
 ﻿#include "AntFx.h"
+#include "AntLook.h"
 #include "Map4Look.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -235,7 +236,7 @@ void AAntFxManager::Apply(int32 Slot)
 	{
 		if (B.Look == EAntFxLook::Soft || B.Look == EAntFxLook::Smoke)
 		{
-			const float Amb = FMath::Max(Ambient, B.MinAmbient);
+			const float Amb = AntLook::Real() ? FMath::Max(Ambient * 0.22f, B.MinAmbient * 0.5f) : FMath::Max(Ambient, B.MinAmbient);
 			M->SetVectorParameterValue(FxColorName, FLinearColor(B.Color.R * Amb * AmbientTint.R, B.Color.G * Amb * AmbientTint.G, B.Color.B * Amb * AmbientTint.B, B.Color.A * A));
 		}
 		else
