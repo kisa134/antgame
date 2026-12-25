@@ -1,4 +1,5 @@
 ﻿#include "KitchenLoot.h"
+#include "HumanCarve.h"
 #include "AntLook.h"
 #include "HumanGore.h"
 #include "Map4Look.h"
@@ -103,6 +104,7 @@ void AKitchenLoot::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	DOREPLIFETIME(AKitchenLoot, Part);
 	DOREPLIFETIME(AKitchenLoot, PartFig);
 	DOREPLIFETIME(AKitchenLoot, bPartSkin);
+	DOREPLIFETIME(AKitchenLoot, CarveId);
 }
 
 float AKitchenLoot::GetRadius() const
@@ -382,8 +384,10 @@ void AKitchenLoot::RefreshVisual()
 	{
 		if (!bPartBuilt)
 		{
+			const bool bCarved = Part == HumanCarve::PartId;
+			const FVector Hf = bCarved ? HumanCarve::BuildPiece(this, Body) : HumanGore::BuildPart(this, Body, Part - 1, PartFig, bPartSkin);
+			if (Hf.IsZero()) { return; }
 			bPartBuilt = true;
-			const FVector Hf = HumanGore::BuildPart(this, Body, Part - 1, PartFig, bPartSkin);
 			PartHalf = (float)Hf.Z;
 			Mesh->SetVisibility(false); Beam->SetVisibility(false); Glow->SetVisibility(false);
 			SetupPhysics(Hf * FVector(0.8f, 0.8f, 1.f));

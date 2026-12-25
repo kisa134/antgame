@@ -2,6 +2,8 @@
 // takes what everything else in the flat takes: water, fire, frost. The looks: /Game/Mess/M_FleshState laid over any body, /Game/Mess/M_Wound.
 #include "HumanCharacter.h"
 #include "HumanGore.h"
+#include "HumanCarve.h"
+#include "ProceduralMeshComponent.h"
 #include "AntAudio.h"
 #include "AntCharacter.h"
 #include "AntFluidWorld.h"
@@ -60,6 +62,14 @@ UMaterialInstanceDynamic* HumanGore::WoundMat(UObject* Outer, uint8 Kind, float 
 void HumanGore::Overlay(UMeshComponent* C, TObjectPtr<UMaterialInstanceDynamic>& Mid, float Wet, float Char, float Frost, float Cook, float Blood)
 {
 	if (!C) { return; }
+	if (UProceduralMeshComponent* Pm = Cast<UProceduralMeshComponent>(C))
+	{
+		const bool bShow = FMath::Max3(Wet, Char, FMath::Max3(Frost, Cook, Blood)) >= 0.02f;
+		if (bShow && !Mid) { if (UMaterialInterface* B = FleshMat(TEXT("M_FleshState"))) { Mid = UMaterialInstanceDynamic::Create(B, C->GetOwner()); } }
+		if (Mid) { Mid->SetScalarParameterValue(TEXT("Wet"), Wet); Mid->SetScalarParameterValue(TEXT("Char"), Char); Mid->SetScalarParameterValue(TEXT("Frost"), Frost); Mid->SetScalarParameterValue(TEXT("Cook"), Cook); Mid->SetScalarParameterValue(TEXT("Blood"), Blood); }
+		HumanCarve::State(Pm, Mid, bShow);
+		return;
+	}
 	if (FMath::Max3(Wet, Char, FMath::Max3(Frost, Cook, Blood)) < 0.02f)
 	{
 		if (C->GetOverlayMaterial()) { C->SetOverlayMaterial(nullptr); }
@@ -103,6 +113,7 @@ AKitchenLoot* HumanGore::SpawnPart(UWorld* W, int32 Limb, uint8 Fig, bool bSkin,
 void AKitchenLoot::TickPart(float Dt)
 {
 	UPrimitiveComponent* B = Cast<UPrimitiveComponent>(GetRootComponent());
+	if (!bPartBuilt) { RefreshVisual(); }   // (its shape came after it)
 	if (HasAuthority() && B && B->IsSimulatingPhysics() && !IsCarried() && !bHeld) { B->AddForce(FVector(0.f, 0.f, -6000.f), NAME_None, true); }   // meat is heavy
 	if (GetNetMode() == NM_DedicatedServer) { return; }
 	const float Toast = FoodNet.Toast / 255.f, Burn = FoodNet.Burn / 255.f, Soak = FoodNet.Soak / 255.f, Frozen = FoodNet.Frozen / 255.f;
@@ -136,8 +147,12 @@ bool AHumanCharacter::BladeHit(AHumanWeapon* Wp, const FVector& A0, const FVecto
 	const FVector V = (B1 - B0) / Dt - GetVelocity();
 	const float Sp = (float)V.Size();
 	const FVector D = V.GetSafeNormal(), Along = (B1 - A1).GetSafeNormal();
-	const bool bStab = FVector::DotProduct(D, Along) > 0.62f;
-	const float S = FMath::Clamp(FMath::Square(Sp / 6500.f), 0.15f, 2.f) * StrengthK;
+	const bool bSaw = Wp->Kind == AntWeapons::Saw, bCleaver = Wp->Kind == AntWeapons::Cleaver;
+	const bool bStab = !bSaw && !bCleaver && FMath::Abs(FVector::DotProduct(D, Along)) > 0.62f;
+	const float S = (bSaw ? 0.35f : FMath::Clamp(FMath::Square(Sp / 6500.f), 0.15f, 2.f) * (bCleaver ? 1.5f : 1.f)) * StrengthK;
+	const float Cm = bSaw ? 3.4f * FMath::Clamp(Sp / 2600.f, 0.4f, 1.7f) : bCleaver ? 11.f * S : (Wp->Kind == AntWeapons::Knife && !bStab) ? 5.f * S : 0.f;
+	// a saw goes to and fro along itself and down into what it lies on
+	auto Across = [&](const FVector& Mid) { const FVector Down = bSaw ? (Mid - (A1 + B1) * 0.5f).GetSafeNormal() * 0.6f + FVector(0.f, 0.f, -1.f) : D; return FVector::CrossProduct(Along, Down).GetSafeNormal(UE_SMALL_NUMBER, FVector::CrossProduct(Along, FVector::RightVector).GetSafeNormal()); };
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(HumanBlade), true, this);
 	for (TActorIterator<AHumanCharacter> It(W); It; ++It)
 	{
@@ -152,11 +167,13 @@ bool AHumanCharacter::BladeHit(AHumanWeapon* Wp, const FVector& A0, const FVecto
 			{
 				const int32 L = HumanGore::LimbOf(i);
 				FHitResult Hit;
-				if ((L >= 0 && ((H->LostLimbs >> L) & 1)) || !H->Segs[i]->LineTraceComponent(Hit, A, B, Q)) { continue; }
+				if (!H->HasSeg(i) || !H->Segs[i]->LineTraceComponent(Hit, A, B, Q)) { continue; }
 				if (Hit.Distance < BestD) { BestD = Hit.Distance; Best = Hit; Seg = i; }
 			}
 			if (Seg < 0) { continue; }
-			H->CutAt(Seg, Best.ImpactPoint, D, bStab ? Along : D, S, bStab, GetController());
+			H->CutCm = Cm; H->CutN = Across(H->Segs[Seg]->Bounds.Origin);
+			H->CutAt(Seg, Best.ImpactPoint, bSaw ? FVector(0.f, 0.f, -1.f) : D, bStab ? Along : bSaw ? FVector::CrossProduct(H->CutN, FVector::UpVector).GetSafeNormal() : D, S, bStab, GetController());
+			H->CutCm = 0.f;
 			if (bStab && Sp > 4200.f && H->HasSeg(Seg)) { Wp->StickIn(H, Seg, Best.ImpactPoint - Along * Wp->D().Length * 0.42f, Along); }
 			Feel(EHumanFeel::HitFlesh, 0.5f + 0.4f * S, Best.ImpactPoint, D);
 			UE_LOG(LogTemp, Display, TEXT("ANTBLADE %s %s seg %d at %.0f uu/s x%.2f"), bStab ? TEXT("stabs") : TEXT("cuts"), *H->GetDisplayName(), Seg, Sp, S);
@@ -167,6 +184,13 @@ bool AHumanCharacter::BladeHit(AHumanWeapon* Wp, const FVector& A0, const FVecto
 	{
 		AKitchenLoot* L = *It;
 		if (L->bHeld || L->bIsGear || FMath::PointDistToSegment(L->GetActorLocation(), A1, B1) > L->GetRadius() + 60.f) { continue; }
+		if (L->Part == HumanCarve::PartId && !bStab)
+		{
+			const FVector Mid = L->GetActorLocation();
+			Feel(EHumanFeel::HitFlesh, 0.6f, B1, D);
+			if (Cm >= 1.2f) { HumanCarve::CutPiece(L, FMath::ClosestPointOnSegment(Mid, A1, B1), Across(Mid)); }
+			return true;
+		}
 		AntAudio::Everyone(this, EAntSfx::SliceFlesh, B1, 0.8f);
 		Feel(EHumanFeel::HitThing, 0.5f, B1, D);
 		UE_LOG(LogTemp, Display, TEXT("ANTBLADE cuts %s"), *L->LootName);
@@ -176,7 +200,7 @@ bool AHumanCharacter::BladeHit(AHumanWeapon* Wp, const FVector& A0, const FVecto
 	return false;
 }
 
-bool AHumanCharacter::HasSeg(int32 Seg) const { const int32 L = HumanGore::LimbOf(Seg); return L < 0 || !((LostLimbs >> L) & 1); }
+bool AHumanCharacter::HasSeg(int32 Seg) const { if (Carve.IsValid() && !((Carve->Here >> HumanCarve::RegionOf(Seg)) & 1)) { return false; } const int32 L = HumanGore::LimbOf(Seg); return L < 0 || !((LostLimbs >> L) & 1); }
 
 /** Server: a blade in this body. */
 void AHumanCharacter::CutAt(int32 Seg, const FVector& At, const FVector& Dir, const FVector& Along, float S, bool bStab, AController* By)
@@ -187,7 +211,8 @@ void AHumanCharacter::CutAt(int32 Seg, const FVector& At, const FVector& Dir, co
 	const int32 L = HumanGore::LimbOf(Seg);
 	AntAudio::Everyone(this, bStab ? EAntSfx::StabIn : EAntSfx::SliceFlesh, At, 0.8f + 0.3f * S);
 	if (S > 0.5f && !bManDead) { StartBleed(bStab ? 14.f : 8.f, Seg); }
-	if (L >= 0 && !bStab && !((LostLimbs >> L) & 1))
+	if (CutCm > 0.f && CarveReady()) { if (KerfAt(Seg, At, CutN, Dir, CutCm * (bManDead ? 1.25f : 1.f), By)) { return; } }
+	else if (L >= 0 && !bStab && !((LostLimbs >> L) & 1))
 	{
 		// steel goes through a joint quicker than teeth
 		LimbHurt[L] += 330.f * S;

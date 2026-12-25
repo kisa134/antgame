@@ -4,6 +4,7 @@
 #include "HumanBody.h"
 #include "AntWeapon.h"
 #include "HumanGore.h"
+#include "HumanCarve.h"
 #include "AntWreck.h"
 #include "AntVersus.h"
 #include "AntFx.h"
@@ -1420,6 +1421,33 @@ bool AHumanCharacter::HeavyDevCommand(AAntKitchenGameMode* GM, const TArray<FStr
 	else if (Op == TEXT("rag")) { H->StartRag(H->GetActorRotation().RotateVector(FVector(Num(2, 1500.f), Num(3), Num(4, 900.f))), Num(5, 1.f), (uint8)Num(6, 0.f), TEXT("dev")); }
 	else if (Op == TEXT("mind")) { if (AHumanAIController* AI = Cast<AHumanAIController>(H->GetController())) { AI->DevMind((int32)Num(2)); } }
 	else if (Op == TEXT("shock")) { H->Shock(Num(2, 700.f), TEXT("dev")); }
+	else if (Op == TEXT("carve"))
+	{
+		// heavy carve region along(0..1 of the bone) tilt spin: grandma; heavy carve -1 n: every piece about, n times
+		if (Num(2) < 0.f)
+		{
+			for (int32 k = 0; k < (int32)Num(3, 1.f); ++k)
+			{
+				TArray<AKitchenLoot*> Ls; for (TActorIterator<AKitchenLoot> It(W); It; ++It) { if (It->Part == HumanCarve::PartId) { Ls.Add(*It); } }
+				for (AKitchenLoot* L : Ls) { HumanCarve::CutPiece(L, L->GetActorLocation(), (L->GetActorUpVector() + FMath::VRand() * Num(4, 0.3f)).GetSafeNormal()); }
+			}
+		}
+		else for (TActorIterator<AHumanCharacter> It(W); It; ++It)
+		{
+			if (It->Fig != HumanFig::Grandma) { continue; }
+			static const int32 A[] = { HumanSeg::Pelvis, HumanSeg::Neck, HumanSeg::UpperArmL, HumanSeg::ForearmL, HumanSeg::HandL, HumanSeg::UpperArmR, HumanSeg::ForearmR, HumanSeg::HandR, HumanSeg::ThighL, HumanSeg::ShinL, HumanSeg::FootL, HumanSeg::ThighR, HumanSeg::ShinR, HumanSeg::FootR };
+			static const int32 B[] = { HumanSeg::Neck, HumanSeg::Head, HumanSeg::ForearmL, HumanSeg::HandL, HumanSeg::FingersL, HumanSeg::ForearmR, HumanSeg::HandR, HumanSeg::FingersR, HumanSeg::ShinL, HumanSeg::FootL, HumanSeg::FootL, HumanSeg::ShinR, HumanSeg::FootR, HumanSeg::FootR };
+			const int32 R = FMath::Clamp((int32)Num(2), 0, 13);
+			const FVector Pa = It->Segs[A[R]]->GetComponentLocation(), Pb = It->Segs[B[R]]->GetComponentLocation(), Ax = (Pb - Pa).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+			const FVector Sd = It->GetActorForwardVector().RotateAngleAxis(Num(5), Ax);
+			const bool bOk = It->CarveAt((uint8)R, FMath::Lerp(Pa, Pb, Num(3, 0.5f)), Ax.RotateAngleAxis(Num(4), Sd), Fwd, H->GetController());
+			UE_LOG(LogTemp, Display, TEXT("ANTCARVE dev %d: %d"), R, bOk ? 1 : 0);
+		}
+	}
+	else if (Op == TEXT("saw") || Op == TEXT("cleaver") || Op == TEXT("hammer"))
+	{
+		if (AHumanWeapon* Wp = W->SpawnActorDeferred<AHumanWeapon>(AHumanWeapon::StaticClass(), H->GetActorTransform(), nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn)) { Wp->Kind = Op == TEXT("saw") ? AntWeapons::Saw : Op == TEXT("cleaver") ? AntWeapons::Cleaver : AntWeapons::Hammer; Wp->FinishSpawning(H->GetActorTransform()); H->Tool = 1; Wp->PickUp(H); }
+	}
 	else if (Op == TEXT("knife") || Op == TEXT("fork"))
 	{
 		if (AHumanWeapon* Wp = W->SpawnActorDeferred<AHumanWeapon>(AHumanWeapon::StaticClass(), H->GetActorTransform(), nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn)) { Wp->Kind = Op == TEXT("knife") ? AntWeapons::Knife : AntWeapons::Fork; Wp->FinishSpawning(H->GetActorTransform()); H->Tool = 1; Wp->PickUp(H); }

@@ -1,4 +1,4 @@
-﻿#include "AntArtTools.h"
+#include "AntArtTools.h"
 #include "Engine/StaticMesh.h"
 #include "PhysicsEngine/BodySetup.h"
 #if WITH_EDITOR
@@ -66,4 +66,18 @@ int32 UAntArtTools::ConvexCount(UStaticMesh* Mesh)
 {
 	UBodySetup* Bs = Mesh ? Mesh->GetBodySetup() : nullptr;
 	return Bs ? Bs->AggGeom.ConvexElems.Num() : 0;
+}
+
+#include "Engine/SkeletalMesh.h"
+int32 UAntArtTools::KeepTriangles(USkeletalMesh* Mesh)
+{
+	int32 N = 0;
+#if WITH_EDITOR
+	if (!Mesh) { return 0; }
+	Mesh->Modify();
+	for (int32 l = 0; l < Mesh->GetLODNum(); ++l) { if (FSkeletalMeshLODInfo* I = Mesh->GetLODInfo(l)) { I->bAllowCPUAccess = true; ++N; } }
+	Mesh->PostEditChange();
+	Mesh->MarkPackageDirty();
+#endif
+	return N;
 }

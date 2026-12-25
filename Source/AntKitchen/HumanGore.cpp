@@ -2,6 +2,7 @@
 // The server counts the damage per place; every machine draws the marks. Wounds are decals on the body (the game's own stain material),
 // a lost limb is shrunk to nothing on the body's skin and flies off as a piece of its own.
 #include "HumanGore.h"
+#include "HumanCarve.h"
 #include "HumanCharacter.h"
 #include "HumanBody.h"
 #include "AntGibs.h"
@@ -346,6 +347,14 @@ void AHumanCharacter::Sever(int32 Limb, const FVector& Dir, AController* By)
 	const FVector Joint = Segs[A]->GetComponentLocation();
 	const FVector End = Limb == HumanGore::HeadOff ? Joint + Segs[A]->GetUpVector() * 560.f * FigScale : Segs[B - 1]->GetComponentLocation() - Segs[B - 1]->GetUpVector() * 100.f * FigScale;
 	const FTransform T(FRotationMatrix::MakeFromZX((Joint - End).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector), Segs[A]->GetForwardVector()).ToQuat(), (Joint + End) * 0.5f);
+	if (CarveReady())
+	{
+		// v15.17: through the flesh, a little below the joint
+		static const uint8 Rg[] = { HumanCarve::FArmL, HumanCarve::FArmR, HumanCarve::ShinL, HumanCarve::ShinR, HumanCarve::HeadNeck };
+		const FVector Way = (Limb == HumanGore::HeadOff ? Segs[HumanSeg::Neck]->GetUpVector() : (End - Joint).GetSafeNormal());
+		const FVector At = Limb == HumanGore::HeadOff ? Segs[HumanSeg::Neck]->GetComponentLocation() + Way * 95.f * FigScale : Joint + Way * 75.f * FigScale;
+		if (CarveAt(Rg[Limb], At, (Way + FMath::VRand() * 0.12f).GetSafeNormal(), Dir, By)) { return; }
+	}
 	const FVector Fly = (Dir.GetSafeNormal() * 1500.f + FMath::VRand() * 600.f + FVector(0.f, 0.f, 1500.f));
 	LostLimbs |= 1 << Limb;
 	LimbHurt[Limb] = 0.f;
@@ -517,6 +526,7 @@ void AHumanCharacter::MulticastClean_Implementation()
 	for (UDecalComponent* D : Wounds) { if (D) { D->DestroyComponent(); } }
 	Wounds.Reset();
 	Runs.Reset();
+	CarveReset();
 }
 
 void AHumanCharacter::OnRep_LostLimbs()
@@ -532,7 +542,7 @@ void AHumanCharacter::OnRep_LostLimbs()
 			Segs[i]->SetVisibility(!bLost);
 			Segs[i]->SetCollisionEnabled(bLost ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
 		}
-		if (bLost && GetNetMode() != NM_DedicatedServer)
+		if (bLost && GetNetMode() != NM_DedicatedServer && !CarveMesh)
 		{
 			// the stump
 			const int32 On = l == HumanGore::HeadOff ? (int32)HumanSeg::Neck : A - 1;

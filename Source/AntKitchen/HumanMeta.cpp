@@ -311,7 +311,7 @@ void AHumanCharacter::PoseMetaBody()
 	{
 		if (C[b].ContainsNaN()) { return; }
 	}
-	for (int32 l = 0; LostLimbs != 0 && l < HumanGore::NumLimbs; ++l)
+	for (int32 l = 0; LostLimbs != 0 && !CarveMesh && l < HumanGore::NumLimbs; ++l)
 	{
 		// a limb that is gone: its bones shrink to nothing at the cut
 		if (!((LostLimbs >> l) & 1)) { continue; }
@@ -324,7 +324,8 @@ void AHumanCharacter::PoseMetaBody()
 	MetaBody->UpdateBounds();
 	MetaBody->MarkRenderDynamicDataDirty();
 	PoseFace(C);
-	if (GranSkirt) { PoseGranWear(C); }
+	if (GranSkirt && !CarveMesh) { PoseGranWear(C); }
+	CarvePose(false);
 	for (USkeletalMeshComponent* S : MetaParts)
 	{
 		if (S) { S->UpdateBounds(); S->MarkRenderDynamicDataDirty(); }
@@ -492,6 +493,32 @@ void AHumanCharacter::ShowMetaHead(bool bShow)
 {
 	for (UPrimitiveComponent* H : MetaHair) { if (H) { H->SetVisibility(bShow); } }
 	if (GranGlasses) { GranGlasses->SetVisibility(bShow); }
+}
+
+/** v15.17: the hair of a head that was cut off, on a head that is not drawn itself (HumanCarve.cpp draws it). */
+void AHumanCharacter::HairOn(AActor* Owner, USceneComponent* Parent, uint8 InFig, const TArray<FTransform>& Pose, const FTransform& Rel)
+{
+	USkeletalMesh* Body = MetaMesh(InFig, TEXT("Body")); USkeletalMesh* Face = MetaMesh(InFig, TEXT("Face"));
+	if (!Body || !Face || Pose.Num() == 0) { return; }
+	auto Off = [](UPrimitiveComponent* C) { C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->SetRenderInMainPass(false); C->SetRenderInDepthPass(false); C->SetCastShadow(false); C->SetAffectDynamicIndirectLighting(false); C->BoundsScale = 3.f; };
+	UHumanSkinComponent* Skin = NewObject<UHumanSkinComponent>(Owner, MakeUniqueObjectName(Owner, UHumanSkinComponent::StaticClass(), TEXT("HairSkin")));
+	Skin->SetupAttachment(Parent);
+	Skin->SetSkinnedAssetAndUpdate(Body);
+	Skin->SetRelativeTransform(Rel);
+	Off(Skin);
+	Skin->RegisterComponent();
+	Owner->AddInstanceComponent(Skin);
+	Skin->Comp = Pose;
+	Skin->RefreshBoneTransforms();
+	USkeletalMeshComponent* F = NewObject<USkeletalMeshComponent>(Owner, MakeUniqueObjectName(Owner, USkeletalMeshComponent::StaticClass(), TEXT("HairFace")));
+	F->SetupAttachment(Skin);
+	F->SetSkeletalMeshAsset(Face);
+	Off(F);
+	F->RegisterComponent();
+	F->SetLeaderPoseComponent(Skin);
+	MakeFaceLead(Owner, Skin, F, &Skin->Comp);
+	Owner->AddInstanceComponent(F);
+	AddHair(Owner, InFig, F, nullptr);
 }
 
 void AHumanCharacter::BuildMetaLimb(AActor* Owner, USceneComponent* Parent, uint8 Limb, uint8 InFig, const FQuat& Q, const FVector& Mid)

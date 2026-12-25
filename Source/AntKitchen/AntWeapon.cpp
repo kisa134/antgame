@@ -39,6 +39,9 @@ namespace
 		{ TEXT("сосиска"),       nullptr,              500.f, 0.1f, 0.42f, 2.0f, 250.f, -800.f,   0.f,   1.f,   0.f, 0 },
 		{ TEXT("нож"),           TEXT("SM_K_Knife"),    560.f, 0.2f, 0.42f, 1.2f, 200.f, -650.f, 150.f,   4.f,  12.f, 1 },
 		{ TEXT("вилка"),         TEXT("SM_K_Fork"),     380.f, 0.1f, 0.42f, 1.2f, 160.f, -750.f, 100.f,   3.f,   6.f, 1 },
+		{ TEXT("ножовка"),       TEXT("SM_HP_Saw"),    1000.f, 0.6f, 0.50f, 1.6f, 260.f, -300.f, 150.f,   8.f,  40.f, 2 },
+		{ TEXT("топорик"),       TEXT("SM_HP_Cleaver"), 640.f, 0.9f, 0.50f, 1.6f, 260.f, -550.f, 200.f,  30.f,  90.f, 2 },
+		{ TEXT("молоток"),       TEXT("SM_HP_Hammer"),  600.f, 0.8f, 0.50f, 1.6f, 240.f, -600.f, 200.f,  45.f, 120.f, 2 },
 	};
 
 	struct FAiState
@@ -327,6 +330,9 @@ void AntWeapons::SpawnAll(UWorld* World)
 		{ Slipper,    TEXT("SM_K_Shoe|SM_L_ShoeRack"),       0.f, 0.f, false, true },
 		{ Knife,      TEXT("SM_K_KnifeBlock"), 260.f, -120.f, false, false },
 		{ Fork,       TEXT("SM_K_Table"),      -420.f, 120.f, false, false },
+		{ Cleaver,    TEXT("SM_K_KnifeBlock"), -300.f, -160.f, false, false },
+		{ Saw,        TEXT("SM_K_WashingMachine|SM_K_Fridge|SM_K_Table"), 0.f, 0.f, false, false },
+		{ Hammer,     TEXT("SM_K_Microwave|SM_K_Table"), 380.f, -200.f, false, false },
 	};
 	int32 N = 0;
 	for (const FPlace& Pl : Places)

@@ -23,8 +23,8 @@ class UStaticMeshComponent;
  */
 namespace AntWeapons
 {
-	enum EKind : uint8 { None = 0, Slipper, Ladle, Spatula, Book, RollingPin, Pan, Broom, Bat, Sausage, Knife, Fork, Count };
-	inline bool Sharp(uint8 K) { return K == Knife || K == Fork; }
+	enum EKind : uint8 { None = 0, Slipper, Ladle, Spatula, Book, RollingPin, Pan, Broom, Bat, Sausage, Knife, Fork, Saw, Cleaver, Hammer, Count };
+	inline bool Sharp(uint8 K) { return K == Knife || K == Fork || K == Saw || K == Cleaver; }
 
 	struct FDef
 	{

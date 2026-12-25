@@ -27,4 +27,8 @@ public:
 	/** Its convex hulls (the UCX_ of the FBX) and whether they are ready for physics. */
 	UFUNCTION(BlueprintCallable, Category = "AntArt")
 	static int32 ConvexCount(UStaticMesh* Mesh);
+
+	/** v15.17: its triangles stay readable in the game (HumanCarve.cpp cuts them). */
+	UFUNCTION(BlueprintCallable, Category = "AntArt")
+	static int32 KeepTriangles(class USkeletalMesh* Mesh);
 };

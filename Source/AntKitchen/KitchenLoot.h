@@ -79,6 +79,8 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_Visual) uint8 Part = 0;
 	UPROPERTY(ReplicatedUsing = OnRep_Visual) uint8 PartFig = 0;
 	UPROPERTY(ReplicatedUsing = OnRep_Visual) bool bPartSkin = false;
+	/** v15.17: Part 50, a piece cut out of a body (HumanCarve.cpp). */
+	UPROPERTY(ReplicatedUsing = OnRep_Visual) int32 CarveId = 0;
 	void TickPart(float Dt);
 	UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> PartMid;
 	bool bPartBuilt = false;

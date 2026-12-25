@@ -218,7 +218,7 @@ void AHumanCharacter::SwingHands(float Dt)
 		// a blade: the whole edge counts, from where it was to where it is
 		const FVector A1 = Wp->GetActorLocation(), B1 = Wp->Tip();
 		const bool bLed = (HandBits >> h) & 1;
-		if (bLed && !BladeB[h].IsZero() && Now > SwCool[h] && !IsDown() && FVector::Dist(BladeB[h], B1) / Dt > 1700.f && FVector::Dist(BladeB[h], B1) < 2500.f && Now - SwSince[h] > 0.12f && BladeHit(Wp, BladeA[h], BladeB[h], A1, B1, Dt)) { SwCool[h] = Now + 0.22f; Rig.Rag.V[FHumanRag::WrL + h] *= 0.3f; }
+		if (bLed && !BladeB[h].IsZero() && Now > SwCool[h] && !IsDown() && FVector::Dist(BladeB[h], B1) / Dt > (Wp->Kind == AntWeapons::Saw ? 520.f : 1700.f) && FVector::Dist(BladeB[h], B1) < 2500.f && Now - SwSince[h] > 0.12f && BladeHit(Wp, BladeA[h], BladeB[h], A1, B1, Dt)) { SwCool[h] = Now + (Wp->Kind == AntWeapons::Saw ? 0.14f : 0.22f); Rig.Rag.V[FHumanRag::WrL + h] *= Wp->Kind == AntWeapons::Saw ? 0.8f : 0.3f; }
 		BladeA[h] = A1; BladeB[h] = B1;
 	}
 	else { BladeB[h] = FVector::ZeroVector; }

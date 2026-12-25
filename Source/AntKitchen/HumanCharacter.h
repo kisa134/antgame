@@ -257,6 +257,22 @@ public:
 	bool BladeHit(class AHumanWeapon* Wp, const FVector& A0, const FVector& B0, const FVector& A1, const FVector& B1, float Dt);
 	void CutAt(int32 Seg, const FVector& At, const FVector& Dir, const FVector& Along, float S, bool bStab, AController* By);
 	bool HasSeg(int32 Seg) const;
+	// ---- v15.17 (HumanCarve.cpp): cut anywhere
+	TSharedPtr<struct FHumanCarve> Carve;
+	UPROPERTY() TObjectPtr<class UProceduralMeshComponent> CarveMesh;
+	bool CarveReady();
+	void CarvePose(bool bForce);
+	bool CarveLocal(const FVector& At, const FVector& N, uint8 Reg, int32 BaseId);
+	void CarveReset();
+	void TakeSkirt(const TArray<FTransform>& C);
+	UFUNCTION(NetMulticast, Reliable) void MulticastCarve(FVector_NetQuantize10 At, FVector_NetQuantizeNormal N, uint8 Reg, int32 BaseId);
+	bool CarveAt(uint8 Reg, const FVector& At, const FVector& N, const FVector& Dir, AController* By);
+	bool KerfAt(int32 Seg, const FVector& At, const FVector& N, const FVector& Dir, float Cm, AController* By);
+	void AfterLimbs(uint8 New, const FVector& At, const FVector& Dir);
+	static void HairOn(AActor* Owner, USceneComponent* Parent, uint8 InFig, const TArray<FTransform>& Pose, const FTransform& Rel);
+	/** The blade that is in him: how deep it went (cm), across what. */
+	float CutCm = 0.f;
+	FVector CutN = FVector::UpVector;
 	UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> FleshMid;
 	struct FRun { TWeakObjectPtr<class UMaterialInstanceDynamic> Mid; float Start = 0.f, Time = 4.f; };
 	TArray<FRun> Runs;
