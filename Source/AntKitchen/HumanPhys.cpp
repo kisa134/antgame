@@ -1,4 +1,5 @@
 #include "HumanCharacter.h"
+#include "KitchenSlick.h"
 #include "HumanAIController.h"
 #include "HumanBody.h"
 #include "AntWeapon.h"
@@ -724,7 +725,8 @@ void AHumanCharacter::BodyContacts(float Dt)
 	const float Speed = (float)V.Size();
 	// The momentum he brings: last tick's velocity when this tick's is lower (a blocking hit has already eaten this tick's).
 	// (capped at his top speed: a shove out of an overlap by a woken table is not his momentum)
-	const FVector MV = (PrevBodySpeed > Speed ? PrevBodyVel : V).GetClampedToMaxSize(GetWalkSpeed() * 1.15f + 100.f);
+	// (v15.10: a player is quicker than what the thresholds below were made for)
+	const FVector MV = (PrevBodySpeed > Speed ? PrevBodyVel : V).GetClampedToMaxSize(GetWalkSpeed() * 1.15f + 100.f) * (IsPlayerControlled() ? 0.66f : 1.f);
 	const float MS = (float)MV.Size();
 	const float DropK = PrevBodySpeed > 1.f ? Speed / PrevBodySpeed : 1.f;
 	PrevBodyVel = V;
@@ -926,7 +928,7 @@ void AHumanCharacter::BodyContacts(float Dt)
 		NextStaggerAt = Now + 1.2f;
 		const float K = FMath::Clamp((MSb - 850.f) / 700.f, 0.f, 1.f);
 		Jolt(-Dirb, 0.6f + 0.9f * K, 2);
-		StaggerUntil = Now + 0.4f + 0.5f * K;
+		StaggerUntil = Now + (IsPlayerControlled() ? 0.15f + 0.2f * K : 0.4f + 0.5f * K);
 		const FVector Back = -Dirb * (450.f + 650.f * K);
 		if (IsPlayerControlled() && !IsLocallyControlled()) { ClientStagger(Back, 0.4f + 0.5f * K); }
 		else { LaunchCharacter(Back, true, false); }
@@ -999,7 +1001,7 @@ void AHumanCharacter::TickHeavyBody(float Dt)
 	const float Speed = (float)GetVelocity().Size2D();
 	// The sprint winds up: it takes a second and a half of running to reach its top speed (every machine, from the replicated flag).
 	const bool bRun = bSprinting && Speed > 200.f && !IsDown() && !bKnockedOut && !bStunned && !IsStaggered() && !IsRooted();
-	SprintRamp = FMath::FInterpConstantTo(SprintRamp, bRun ? 1.f : 0.f, Dt, bRun ? 0.7f : 1.8f);
+	SprintRamp = FMath::FInterpConstantTo(SprintRamp, bRun ? 1.f : 0.f, Dt, bRun ? (bPlayer ? 2.2f : 0.7f) : (bPlayer ? 3.2f : 1.8f));
 	if (bDad)
 	{
 		if (bPlayer)
@@ -1008,22 +1010,25 @@ void AHumanCharacter::TickHeavyBody(float Dt)
 			// A 90 kg giant: slow to get going, slow to stop (no stopping on a dime), a change of direction carries the old one for a moment.
 			const float MK = FMath::Sqrt(FMath::Max(0.25f, BodyMassK));
 			// (v15.4: livelier off the mark, and he slides: turns and stops cost distance)
-			CM->MaxAcceleration = 2500.f / MK;
-			CM->BrakingDecelerationWalking = 950.f / MK;
-			CM->GroundFriction = 2.3f / MK;
+			// (v15.10: light on his feet: off at once, stops in a step; the load in his hands slows him)
+			const float LK = MK * (1.f + HeldKg / 45.f);
+			CM->MaxAcceleration = 7200.f / LK;
+			CM->BrakingDecelerationWalking = 5200.f / LK;
+			CM->GroundFriction = 6.5f / LK;
+			CM->MaxStepHeight = 420.f;
 			CM->GravityScale = 7.f;
 			CM->AirControl = 0.35f;
 			CM->bUseSeparateBrakingFriction = true;
-			CM->BrakingFriction = 0.4f;
+			CM->BrakingFriction = 1.6f;
 			// The body turns after the camera, not with it: the heavier and the faster, the slower.
 			bUseControllerRotationYaw = false;
 			// He runs where he runs; hands, blows and aiming turn him to the camera.
 			const bool bFree = !IsDown() && !IsStaggered() && Act.Kind != HumanAct::Sit;
-			if ((HandBits & 15) || bCharging || bSpraying || IsBodyBusy() || Now - FMath::Max(PunchAt[0], PunchAt[1]) < 0.8f) { FaceCamUntil = Now + 0.7f; }
+			if ((HandBits & (HoldBits ? 0x30 : 15)) || bCharging || bSpraying || IsBodyBusy() || Now - FMath::Max(PunchAt[0], PunchAt[1]) < 0.8f) { FaceCamUntil = Now + 0.7f; }
 			const bool bFaceCam = bFirstPerson || Now < FaceCamUntil || GetLastMovementInputVector().IsNearlyZero();
 			CM->bOrientRotationToMovement = bFree && !bFaceCam;
 			CM->bUseControllerDesiredRotation = bFree && bFaceCam;
-			CM->RotationRate = FRotator(0.f, FMath::Lerp(430.f, 220.f, SprintRamp) / MK, 0.f);
+			CM->RotationRate = FRotator(0.f, FMath::Lerp(820.f, 480.f, SprintRamp) / LK, 0.f);
 		}
 		else if (!bUseControllerRotationYaw)
 		{
@@ -1118,7 +1123,8 @@ void AHumanCharacter::TickKeyScript()
 		else if (S.Op == TEXT("tool")) { ServerSetTool((uint8)Num(1, 0.f)); }
 		else if (S.Op == TEXT("lhand") || S.Op == TEXT("rhand")) { const int32 Sd = S.Op == TEXT("rhand") ? 1 : 0; if (Num(1, 1.f) > 0.5f) { HandPressed(Sd); } else { HandReleased(Sd); } }
 		else if (S.Op == TEXT("throw")) { OnThrowPressed(); }
-		else if (S.Op == TEXT("eyes")) { ToggleEyes(); }
+		else if (S.Op == TEXT("take")) { const int32 Sd = (int32)Num(1, 0.f) & 1; if (Num(2, 1.f) > 0.5f) { TakePressed(Sd); } else { TakeReleased(Sd); } }
+			else if (S.Op == TEXT("eyes")) { ToggleEyes(); }
 		else if (S.Op == TEXT("mouse")) { DevMouse = FVector2D(Num(1, 0.f), Num(2, 0.f)); DevMouseUntil = Now + Num(3, 0.3f); }
 		else if (S.Op == TEXT("grab")) { OnGrabPressed(); }
 		else if (S.Op == TEXT("aim") && Controller) { Controller->SetControlRotation(FRotator(Num(2, -12.f), Num(1, 0.f), 0.f)); }
@@ -1303,6 +1309,38 @@ bool AHumanCharacter::HeavyDevCommand(AAntKitchenGameMode* GM, const TArray<FStr
 	else if (Op == TEXT("knife") || Op == TEXT("fork"))
 	{
 		if (AHumanWeapon* Wp = W->SpawnActorDeferred<AHumanWeapon>(AHumanWeapon::StaticClass(), H->GetActorTransform(), nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn)) { Wp->Kind = Op == TEXT("knife") ? AntWeapons::Knife : AntWeapons::Fork; Wp->FinishSpawning(H->GetActorTransform()); H->Tool = 1; Wp->PickUp(H); }
+	}
+	else if (Op == TEXT("probe"))
+	{
+		// heavy probe x y ztop zbottom (metres of the flat): the shelves one under another at that point
+		FVector P(60000.f + Num(2) * 1900.f, Num(3) * 1900.f, Num(4) * 1900.f);
+		const float Zb = Num(5) * 1900.f;
+		FString Out;
+		FCollisionQueryParams Qp(SCENE_QUERY_STAT(DevProbe), true);
+		for (TActorIterator<APawn> It(W); It; ++It) { Qp.AddIgnoredActor(*It); }
+		for (int32 i = 0; i < 24 && P.Z > Zb; ++i)
+		{
+			FHitResult Hp;
+			if (!W->LineTraceSingleByChannel(Hp, P, FVector(P.X, P.Y, Zb), ECC_Visibility, Qp)) { break; }
+			if (!Hp.bStartPenetrating && Hp.ImpactNormal.Z > 0.7f) { Out += FString::Printf(TEXT(" %.3f"), Hp.ImpactPoint.Z / 1900.f); }
+			P.Z = FMath::Min((float)Hp.ImpactPoint.Z, (float)P.Z) - 55.f;
+		}
+		UE_LOG(LogTemp, Display, TEXT("ANTFLOOR probe %.2f %.2f:%s"), Num(2), Num(3), *Out);
+	}
+	else if (Op == TEXT("floor"))
+	{
+		// what lies on the floor within his way: pieces of the flat, food, props, weapons
+		const float Fz = H->FeetZ();
+		int32 N = 0;
+		auto Say = [&](const TCHAR* What, const FString& Name, const FBox& B) { if (B.Min.Z > Fz + 90.f || B.Min.Z < Fz - 200.f || B.GetSize().GetMax() > 1500.f || B.GetSize().Z > 1100.f) { return; } ++N; UE_LOG(LogTemp, Display, TEXT("ANTFLOOR %s %s at %.2f %.2f size %.0f %.0f %.0f cm"), What, *Name, (B.GetCenter().X - 60000.f) / 1900.f, B.GetCenter().Y / 1900.f, B.GetSize().X / 19.f, B.GetSize().Y / 19.f, B.GetSize().Z / 19.f); };
+		const TConstArrayView<FKitchenArtInst> All = KitchenArt::Instances();
+		for (const AntWreck::FPiece& Pc : AntWreck::Pieces(W)) { if (Pc.Carcass < 0) { Say(Pc.bFixed ? TEXT("fixed") : TEXT("piece"), All.IsValidIndex(Pc.Inst) ? FString(All[Pc.Inst].Name) : FString::FromInt(Pc.Inst), Pc.Box); } }
+		for (TActorIterator<AAntWreckBody> It(W); It; ++It) { if (It->Root) { Say(TEXT("awake"), All.IsValidIndex(It->Inst) ? FString(All[It->Inst].Name) : FString(TEXT("shard")), It->Root->Bounds.GetBox()); } }
+		for (TActorIterator<AKitchenLoot> It(W); It; ++It) { Say(TEXT("food"), It->LootName, It->GetComponentsBoundingBox()); }
+		for (TActorIterator<AKitchenProp> It(W); It; ++It) { Say(TEXT("prop"), It->PropName, It->GetComponentsBoundingBox()); }
+		for (TActorIterator<AHumanWeapon> It(W); It; ++It) { if (!It->Holder) { Say(TEXT("weapon"), It->D().Name, It->GetComponentsBoundingBox()); } }
+		for (TActorIterator<AKitchenSpillBottle> It(W); It; ++It) { Say(TEXT("bottle"), It->GetName(), It->GetComponentsBoundingBox()); }
+		UE_LOG(LogTemp, Display, TEXT("ANTFLOOR total %d"), N);
 	}
 	else if (Op == TEXT("part"))
 	{

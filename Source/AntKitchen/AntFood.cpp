@@ -815,7 +815,7 @@ static void SlowTick(AKitchenLoot* L, FAntFoodServer& S, float T, EAntFoodKind K
 				const FVector Sole = H->GetSoleLocation(Leg);
 				if (FVector::Dist2D(Sole, P) < 60.f + L->GetRadius() && FMath::Abs(Sole.Z - P.Z) < 120.f)
 				{
-					const bool bFell = H->TrySlip(P, 0.55f, false, L->LastCarrier.Get());
+					const bool bFell = !H->IsPlayerControlled() && H->TrySlip(P, 0.55f, false, L->LastCarrier.Get());
 					L->Kick(H->GetVelocity().GetSafeNormal2D() * 900.f + FVector(0.f, 0.f, 150.f), P);
 					UE_LOG(LogTemp, Display, TEXT("ANTFOOD «%s» under the Human's foot: %s"), *L->LootName, bFell ? TEXT("he slips and falls") : TEXT("it shoots away"));
 					break;

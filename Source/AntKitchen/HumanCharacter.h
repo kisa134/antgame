@@ -87,7 +87,7 @@ public:
 
 	void SetRage(uint8 NewRage);
 	float GetSprayRange() const { return SprayRange * (1.f + 0.25f * Rage); }
-	float GetWalkSpeed() const { return (bStunned || IsDown()) ? 1.f : bKnockedOut ? (Fig == HumanFig::Kid ? 1000.f : 260.f) : HumanBody::Style(Fig).WalkSpeed * ((Fig == HumanFig::Dad && IsPlayerControlled()) ? 1.25f : 1.f) * (1.f + 0.12f * Rage) * (HasBackAche() ? 0.5f : 1.f) * (LostLegs() == 0 ? 1.f : LostLegs() == 1 ? 0.45f : 0.2f) / (1.f + HeldKg / 55.f) * (1.f + (SprintMax - 1.f) * SprintRamp); }
+	float GetWalkSpeed() const { return (bStunned || IsDown()) ? 1.f : bKnockedOut ? (Fig == HumanFig::Kid ? 1000.f : 260.f) : HumanBody::Style(Fig).WalkSpeed * ((Fig == HumanFig::Dad && IsPlayerControlled()) ? 1.6f : 1.f) * (1.f + 0.12f * Rage) * (HasBackAche() ? 0.5f : 1.f) * (LostLegs() == 0 ? 1.f : LostLegs() == 1 ? 0.45f : 0.2f) / (1.f + HeldKg / 55.f) * (1.f + (SprintMax - 1.f) * SprintRamp); }
 
 	// ---- The heavy body (HumanPhys.cpp): mass and inertia, momentum that shoves the flat about, the semi-ragdoll, the player's keys ----
 	/** kg: what his momentum is made of (x BodyMassK, the admin's "масса тела"). */
@@ -145,6 +145,8 @@ public:
 		uint8 Type = None;
 		int32 Inst = -1;
 		float Since = 0.f, NextTug = 0.f;
+		bool bTaken = false;
+		float Half = 0.f;
 	};
 	FGrip Grips[2];
 	// ---- wounds, limbs, death (HumanGore.cpp). The kid has none of it.
@@ -169,6 +171,28 @@ public:
 	struct FFeelState { FVector Rot = FVector::ZeroVector, RotV = FVector::ZeroVector, Off = FVector::ZeroVector, OffV = FVector::ZeroVector, Socket = FVector::ZeroVector; float Fov = 0.f, FovV = 0.f, FovBase = 0.f, StopUntil = -1.f, Strain = 0.f, NextRumble = 0.f, Close = 0.f, Arm = 0.f; };
 	FFeelState Fl;
 	float StrainFor = 0.f;
+	// ---- v15.10 (HumanTake.cpp)
+	struct FTakeFocus { enum EKind : uint8 { None, Take, Use }; uint8 Kind = None; TWeakObjectPtr<AActor> A; FVector At = FVector::ZeroVector, BO = FVector::ZeroVector, BE = FVector::ZeroVector; FString Name; float Kg = 0.f; };
+	FTakeFocus Focus;
+	static constexpr float TakeReach = 2300.f;
+	/** Bit per hand: what it holds was taken with its key and stays in it. */
+	UPROPERTY(Replicated) uint8 HoldBits = 0;
+	bool HandFull(int32 Side) const;
+	void TickFocus();
+	void TakePressed(int32 Side);
+	void TakeReleased(int32 Side);
+	void OnTakeLeft() { TakePressed(0); }
+	void OnTakeLeftUp() { TakeReleased(0); }
+	void OnTakeRight() { TakePressed(1); }
+	void OnTakeRightUp() { TakeReleased(1); }
+	UFUNCTION(Server, Reliable) void ServerTake(uint8 Side, FVector_NetQuantize At, bool bUse);
+	UFUNCTION(Server, Reliable) void ServerPut(uint8 Side, float Throw, FVector_NetQuantize At, FVector_NetQuantizeNormal Dir);
+	FVector CarryGoal(int32 Side, const FVector& Shoulder) const;
+	/** The nearest thing a hand can take by Look (1e9: nothing). bTake: with the key (no walls, no weight added). */
+	float FindThing(const FVector& Look, float R, int32 Side, bool bTake, FGrip& B) const;
+	bool GripThing(int32 Side, FGrip B);
+	float NextFocus = 0.f, TakeDownAt[2] = { -1.f, -1.f }, JabUntil[2] = { -1.f, -1.f };
+	bool bTakeDone[2] = { true, true };
 	// ---- v15.9 (HumanHeart.cpp)
 	UPROPERTY(Replicated) FHumanMoodNet MoodNet;
 	struct FBeat { EHumanMood Mood; float Secs; bool bLoud; };
@@ -200,7 +224,7 @@ public:
 	UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> FleshMid;
 	struct FRun { TWeakObjectPtr<class UMaterialInstanceDynamic> Mid; float Start = 0.f, Time = 4.f; };
 	TArray<FRun> Runs;
-	FVector CutAlong = FVector::UpVector, BladeA = FVector::ZeroVector, BladeB = FVector::ZeroVector;
+	FVector CutAlong = FVector::UpVector, BladeA[2] = { FVector::ZeroVector, FVector::ZeroVector }, BladeB[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	float NextFlesh = 0.f, NextIgnite = 0.f, BurnFor = 0.f, FlameAcc = 0.f, FleshDry = 0.f;
 	/** [V]: out of his own eyes. */
 	bool bFirstPerson = false;

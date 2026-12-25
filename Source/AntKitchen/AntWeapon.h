@@ -50,7 +50,9 @@ namespace AntWeapons
 	/** Server, from the Human's grab key: picks up the weapon aimed at, or drops the one in hand. True if it did. */
 	ANTKITCHEN_API bool TryPickOrDrop(AHumanCharacter* H, const FVector& Point);
 	/** Server: drops whatever he holds (bitten hand, stun, a fall). */
-	ANTKITCHEN_API void Drop(AHumanCharacter* H, const TCHAR* Why);
+	ANTKITCHEN_API void Drop(AHumanCharacter* H, const TCHAR* Why, int32 Side = -1);   // -1: both hands
+	/** v15.10: the weapon in this hand (0 left, 1 right). */
+	ANTKITCHEN_API class AHumanWeapon* InHand(const AHumanCharacter* H, int32 Side);
 	/** Server, AI: going for a weapon or taking it out on the furniture. True: the AI does this now (Goal: where to walk, zero: stand). */
 	ANTKITCHEN_API bool AiTick(AHumanCharacter* H, class AAntCharacter* Target, float Dt, FVector& Goal, FVector& Face);
 	/** Server: the weapons of a raid in their places (the bat in the living room by the toy box). */
@@ -78,6 +80,8 @@ public:
 
 	UPROPERTY(ReplicatedUsing = OnRep_Kind) uint8 Kind = AntWeapons::Bat;
 	UPROPERTY(ReplicatedUsing = OnRep_Holder) AHumanCharacter* Holder = nullptr;
+	/** v15.10: the hand it is in (0 left, 1 right). */
+	UPROPERTY(ReplicatedUsing = OnRep_Holder) uint8 Side = 1;
 	/** Lying: where (replicated as a pose; it does not move on its own). */
 	UPROPERTY(ReplicatedUsing = OnRep_Holder) FTransform LiePose;
 	/** Hidden away by the ants (under the sofa...). */
@@ -104,7 +108,7 @@ public:
 
 	const AntWeapons::FDef& D() const { return AntWeapons::Def(Kind); }
 	/** Server. */
-	void PickUp(AHumanCharacter* H);
+	void PickUp(AHumanCharacter* H, uint8 InSide = 1);
 	void LayDown(const FVector& At, float Yaw, bool bLean = false);
 	FVector Tip() const;
 

@@ -666,22 +666,27 @@ FVector AHumanCharacter::HandNow(int32 Side) const
 
 bool AHumanCharacter::TryGrip(int32 Side, const FVector& Goal)
 {
-	UWorld* W = GetWorld();
 	const FVector P = HandNow(Side);
 	const FVector Look = FVector::Dist(P, Goal) < (bGripAnts ? 760.f : 520.f) ? Goal : P;
+	FGrip B;
+	return FindThing(Look, 230.f, Side, false, B) < 1.e8f && GripThing(Side, B);
+}
+
+float AHumanCharacter::FindThing(const FVector& Look, float R, int32 Side, bool bTake, FGrip& B) const
+{
+	UWorld* W = GetWorld();
 	TArray<FOverlapResult> Hits;
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(HumanGrip), false, this);
 	FCollisionObjectQueryParams OQ;
 	OQ.AddObjectTypesToQuery(ECC_WorldStatic); OQ.AddObjectTypesToQuery(ECC_WorldDynamic); OQ.AddObjectTypesToQuery(ECC_PhysicsBody); OQ.AddObjectTypesToQuery(ECC_Pawn);
-	W->OverlapMultiByObjectType(Hits, Look, FQuat::Identity, OQ, FCollisionShape::MakeSphere(230.f), Q);
+	W->OverlapMultiByObjectType(Hits, Look, FQuat::Identity, OQ, FCollisionShape::MakeSphere(R), Q);
 	float Best = 1.e9f;
-	FGrip B;
 	for (const FOverlapResult& O : Hits)
 	{
 		UPrimitiveComponent* C = O.GetComponent();
 		AActor* A = O.GetActor();
 		if (bGripAnts && !Cast<AAntCharacter>(A)) { continue; }
-		if (!C || !A || A == this || C->ComponentHasTag(TEXT("AntsOnly")) || A == Grips[1 - Side].A.Get()) { continue; }
+		if (!C || !A || A == this || C->ComponentHasTag(TEXT("AntsOnly")) || (!bTake && A == Grips[1 - Side].A.Get()) || (bTake && (A == Grips[0].A.Get() || A == Grips[1].A.Get() || A->IsA<AHumanWeapon>()))) { continue; }
 		FVector Pt;
 		if (C->GetClosestPointOnCollision(Look, Pt) <= 0.f) { Pt = C->Bounds.GetBox().GetClosestPointTo(Look); if (FVector::Dist(Pt, Look) < 1.f) { Pt = Look; } }
 		float D = (float)FVector::Dist(Pt, Look);
@@ -697,12 +702,19 @@ bool AHumanCharacter::TryGrip(int32 Side, const FVector& Goal)
 		{
 			Inst = AntWreck::PieceOfComponent(W, C);
 			const AntWreck::FPiece* Pc = Inst >= 0 ? AntWreck::PieceOf(W, Inst) : nullptr;
-			if (Pc && !Pc->bFixed) { Type = FGrip::Wreck; }
+			if (Pc && !Pc->bFixed && Pc->Carcass < 0) { Type = FGrip::Wreck; if (bTake && Pc->Mass > 30.f) { continue; } }
+			else if (bTake) { continue; }
 			else { if (C->GetCollisionResponseToChannel(ECC_Pawn) != ECR_Block || Pt.Z < FeetZ() + 260.f || C->Bounds.GetBox().Max.Z < FeetZ() + 500.f) { continue; } Type = FGrip::Fixed; D += 160.f; }
 		}
 		if (D < Best) { Best = D; B.A = A; B.C = C; B.Type = Type; B.Inst = Inst; B.At = Pt; }
 	}
-	if (Best > 1.e8f) { return false; }
+	return Best;
+}
+
+bool AHumanCharacter::GripThing(int32 Side, FGrip B)
+{
+	UWorld* W = GetWorld();
+	const FVector P = HandNow(Side);
 	FGrip& G = Grips[Side];
 	if (B.Type == FGrip::Wreck)
 	{
@@ -770,8 +782,10 @@ void AHumanCharacter::ReleaseGrip(int32 Side, const FVector& Fling)
 			}
 		}
 	}
+	if (G.bTaken) { if (AActor* Was = G.A.Get()) { TWeakObjectPtr<AActor> Wk(Was); FTimerHandle Th; GetWorldTimerManager().SetTimer(Th, FTimerDelegate::CreateWeakLambda(this, [this, Wk]() { if (Wk.IsValid() && Grips[0].A != Wk && Grips[1].A != Wk) { GetCapsuleComponent()->IgnoreActorWhenMoving(Wk.Get(), false); } }), 0.8f, false); } }
 	G = FGrip();
 	HandBits &= ~(uint8)(4 << Side);
+	if ((HoldBits >> Side) & 1) { HoldBits &= ~(uint8)(1 << Side); HandBits &= ~(uint8)(1 << Side); NextGripTry[Side] = GetWorld()->GetTimeSeconds() + 0.5f; }
 }
 
 float AHumanCharacter::GripKg(const AActor* A) const
@@ -792,13 +806,16 @@ void AHumanCharacter::TickHands(float Dt)
 	// ---- the owner's machine: the mouse
 	if (IsLocallyControlled() && IsPlayerControlled() && DevHandUntil < 0.f)
 	{
+		TickFocus();
 		const float RT = W->GetRealTimeSeconds();
 		uint8 Bits = 0;
 		FVector P, D;
 		const bool bAim = AimPoint(P, D);
 		for (int32 s = 0; s < 2; ++s)
 		{
-			if (HandDownAt[s] >= 0.f && RT - HandDownAt[s] > 0.16f) { Bits |= 1 << s; }
+			if (HandDownAt[s] >= 0.f && RT - HandDownAt[s] > 0.16f) { Bits |= (1 << s) | (16 << s); }
+			else if (RT < JabUntil[s]) { Bits |= (1 << s) | (16 << s); }
+			else if ((HoldBits >> s) & 1) { Bits |= 1 << s; }
 		}
 		FVector Goal[2] = { FVector::ZeroVector, FVector::ZeroVector };
 		if (bAim)
@@ -807,6 +824,9 @@ void AHumanCharacter::TickHands(float Dt)
 			{
 				const FVector Sh = Segs[s == 0 ? HumanSeg::UpperArmL : HumanSeg::UpperArmR]->GetComponentLocation();
 				const bool bGrip = (HandBits >> (s + 2)) & 1;
+				const bool bLed = (Bits >> (s + 4)) & 1;
+				if (((HoldBits >> s) & 1) && !bLed) { Goal[s] = CarryGoal(s, Sh); continue; }
+				if (RT < JabUntil[s]) { Goal[s] = Sh + D * 1080.f + FVector(0.f, 0.f, 60.f); continue; }
 				if (HandAim.SizeSquared() > 36.f)
 				{
 					// led by the mouse
@@ -858,7 +878,7 @@ void AHumanCharacter::TickHands(float Dt)
 		if (G.Type != FGrip::None && (!bReach || !G.A.IsValid() || (G.Type != FGrip::Ant && G.Type != FGrip::Person && !G.C.IsValid()))) { ReleaseGrip(s, FVector::ZeroVector); }
 		if (!bReach) { continue; }
 		const FVector Goal = s == 0 ? HandGoalL : HandGoalR;
-		if (s == 1 && Tool == 1 && AntWeapons::Held(this)) { continue; }   // the hand is taken
+		if (AntWeapons::InHand(this, s)) { continue; }   // the hand is taken
 		if (G.Type == FGrip::None)
 		{
 			if (Now >= NextGripTry[s]) { NextGripTry[s] = Now + 0.06f; if (!TryGrip(s, Goal)) { continue; } }
@@ -917,7 +937,7 @@ void AHumanCharacter::TickHands(float Dt)
 			const float Kg = GripKg(G.A.Get());
 			const float Str = StrengthK * (Grips[1 - s].A == G.A ? 0.8f : 1.f);
 			// the hand's strength: a light thing keeps up with the hand, a wardrobe comes along slowly
-			const FVector Vd = ((Want - Gp) * 11.f + GetVelocity()).GetClampedToMaxSize(FMath::Lerp(1300.f, 8500.f, FMath::Clamp(10.f * Str / Kg, 0.f, 1.f)));
+			const FVector Vd = ((Want - Gp) * (G.bTaken ? 16.f : 11.f) + GetVelocity()).GetClampedToMaxSize(FMath::Lerp(1300.f, 8500.f, FMath::Clamp(10.f * Str / Kg, 0.f, 1.f)));
 			const FVector Vp = C->GetPhysicsLinearVelocityAtPoint(Gp);
 			const float AMax = FMath::Clamp(26000.f * 18.f * Str / Kg, 12000.f, 90000.f);
 			const FVector Dv = (Vd - Vp).GetClampedToMaxSize(AMax * Dt);
@@ -934,7 +954,7 @@ void AHumanCharacter::TickHands(float Dt)
 				if (Away > 0.f) { CM->Velocity += Dir * Away * FMath::Clamp(Kg / 90.f, 0.1f, 0.9f) * FMath::Min(1.f, 14.f * Dt); }
 			}
 		}
-		if (FVector::Dist(Gp, Sh) > 2100.f) { ReleaseGrip(s, FVector::ZeroVector); continue; }
+		if (FVector::Dist(Gp, Sh) > (G.bTaken && Now - G.Since < 1.2f ? 4600.f : 2100.f)) { ReleaseGrip(s, FVector::ZeroVector); continue; }
 		(s == 0 ? GripAtL : GripAtR) = Gp;
 	}
 	SwingHands(Dt);
@@ -942,7 +962,7 @@ void AHumanCharacter::TickHands(float Dt)
 
 void AHumanCharacter::ApplyHands(uint8 Bits, const FVector& L, const FVector& R, const FVector& In)
 {
-	HandBits = (HandBits & 0xC) | (Bits & 3);
+	HandBits = (HandBits & 0xC) | (Bits & 0x33) | (HoldBits & 3);
 	HandGoalL = L; HandGoalR = R;
 	RagInput = In;
 }
@@ -1010,7 +1030,7 @@ void AHumanCharacter::MulticastPunch_Implementation(uint8 Side, FVector_NetQuant
 void AHumanCharacter::HandPressed(int32 Side)
 {
 	if (Side == 1 && Tool == 2) { ServerSetSpray(true); return; }
-	if (Side == 1 && Tool == 1 && !AntWeapons::Held(this)) { FireDownAt = GetWorld()->GetRealTimeSeconds(); ServerCharge(true); return; }   // the newspaper or the weapon: a blow, held: charged
+	if (Side == 1 && Tool == 1 && !AntWeapons::Held(this) && !HandFull(1)) { FireDownAt = GetWorld()->GetRealTimeSeconds(); ServerCharge(true); return; }   // the newspaper or the weapon: a blow, held: charged
 	HandDownAt[Side] = GetWorld()->GetRealTimeSeconds();
 	Rig.PTwistV += (Side ? 1.f : -1.f) * 110.f;   // the shoulder goes back with the fist
 }
@@ -1021,6 +1041,8 @@ void AHumanCharacter::HandReleased(int32 Side)
 	if (Side == 1 && FireDownAt >= 0.f) { OnFireReleased(); return; }
 	const float Was = HandDownAt[Side];
 	HandDownAt[Side] = -1.f;
+	if (AntWeapons::InHand(this, Side) && Side == 0) { if (Was >= 0.f && GetWorld()->GetRealTimeSeconds() - Was <= 0.18f) { JabUntil[0] = GetWorld()->GetRealTimeSeconds() + 0.24f; } return; }
+	if ((HoldBits >> Side) & 1) { if (Was >= 0.f && GetWorld()->GetRealTimeSeconds() - Was <= 0.18f) { JabUntil[Side] = GetWorld()->GetRealTimeSeconds() + 0.24f; } return; }
 	if (Side == 1 && Tool == 1 && AntWeapons::Held(this))
 	{
 		// a click: the old blow; held, the weapon went where the mouse led it (SwingHands)
@@ -1045,7 +1067,7 @@ void AHumanCharacter::OnToolPrev() { ServerSetTool((uint8)((Tool + 2) % 3)); }
 void AHumanCharacter::ServerSetTool_Implementation(uint8 New)
 {
 	New %= 3;
-	if (New != 1 && AntWeapons::Held(this)) { AntWeapons::Drop(this, TEXT("сменил")); }
+	if (New != 1 && AntWeapons::Held(this)) { AntWeapons::Drop(this, TEXT("сменил"), 1); }
 	if (New != 2) { SetSpraying(false); }
 	bCharging = false;
 	Tool = New;

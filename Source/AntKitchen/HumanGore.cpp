@@ -359,7 +359,8 @@ void AHumanCharacter::Sever(int32 Limb, const FVector& Dir, AController* By)
 		G->Body->SetPhysicsAngularVelocityInDegrees(FMath::VRand() * 500.f);
 	}
 	if (Limb < 2) { ReleaseGrip(Limb, FVector::ZeroVector); }
-	if (Limb == HumanGore::ArmR) { AntWeapons::Drop(this, TEXT("оторвало руку")); SetSpraying(false); }
+	if (Limb == HumanGore::ArmR) { AntWeapons::Drop(this, TEXT("оторвало руку"), 1); SetSpraying(false); }
+	if (Limb == HumanGore::ArmL) { AntWeapons::Drop(this, TEXT("оторвало руку"), 0); }
 	OnRep_LostLimbs();
 	ForceNetUpdate();
 	MulticastBlood(Joint, (Joint - GetActorLocation()).GetSafeNormal2D() + FVector(0.f, 0.f, 0.6f), 40);

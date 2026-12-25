@@ -155,6 +155,7 @@ void AHumanCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	DOREPLIFETIME_CONDITION(AHumanCharacter, HeldKg, COND_OwnerOnly);
 	DOREPLIFETIME(AHumanCharacter, FleshNet);
 	DOREPLIFETIME(AHumanCharacter, MoodNet);
+	DOREPLIFETIME(AHumanCharacter, HoldBits);
 	DOREPLIFETIME(AHumanCharacter, SprayFuel);
 	DOREPLIFETIME(AHumanCharacter, ShakeReadyTime);
 	DOREPLIFETIME(AHumanCharacter, bSpraying);
@@ -494,8 +495,12 @@ void AHumanCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 	Input->BindAction("Sprint", IE_Released, this, &AHumanCharacter::OnSprintReleased);
 	Input->BindAction("AltFire", IE_Pressed, this, &AHumanCharacter::OnRightPressed);
 	Input->BindAction("AltFire", IE_Released, this, &AHumanCharacter::OnRightReleased);
-	Input->BindAction("Interact", IE_Pressed, this, &AHumanCharacter::OnGrabPressed);
-	Input->BindKey(EKeys::Q, IE_Pressed, this, &AHumanCharacter::OnThrowPressed);
+	// v15.10 (HumanTake.cpp): a key per hand
+	Input->BindAction("Interact", IE_Pressed, this, &AHumanCharacter::OnTakeRight);
+	Input->BindAction("Interact", IE_Released, this, &AHumanCharacter::OnTakeRightUp);
+	Input->BindKey(EKeys::Q, IE_Pressed, this, &AHumanCharacter::OnTakeLeft);
+	Input->BindKey(EKeys::Q, IE_Released, this, &AHumanCharacter::OnTakeLeftUp);
+	Input->BindKey(EKeys::G, IE_Pressed, this, &AHumanCharacter::OnThrowPressed);
 	Input->BindKey(EKeys::F, IE_Pressed, this, &AHumanCharacter::OnShakePressed);
 }
 
@@ -1175,7 +1180,7 @@ float AHumanCharacter::TakeDamage(float DamageAmount, FDamageEvent const& Damage
 	}
 	if (DamageCauser && FVector::Dist(DamageCauser->GetActorLocation(), GetPalmLocation(1)) < 450.f && FMath::FRand() < 0.35f)
 	{
-		AntWeapons::Drop(this, TEXT("укусили за руку"));
+		AntWeapons::Drop(this, TEXT("укусили за руку"), 1);
 	}
 	if (Health <= 0.f)
 	{
@@ -1237,7 +1242,7 @@ void AHumanCharacter::ResetHuman(const FVector& Location)
 	StickyK = 1.f;
 	GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 	Act = FHumanActState();
-	Revive(); HandBits = 0; Tool = 1;
+	Revive(); HandBits = 0; HoldBits = 0; Tool = 1;
 	for (TActorIterator<AHumanCharacter> It(GetWorld()); It; ++It)
 	{
 		// and grandma, if she had it

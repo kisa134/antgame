@@ -1013,6 +1013,57 @@ void AAntHUD::DrawHuman(AHumanCharacter* H, AAntGameState* GS)
 
 	Crosshair();
 
+	// v15.10: what the two hand keys will act on: a frame round it, and which key does what
+	{
+		const AHumanCharacter::FTakeFocus& F = H->Focus;
+		const bool bL = H->HandFull(0), bR = H->HandFull(1);
+		if (F.Kind != AHumanCharacter::FTakeFocus::None && F.A.IsValid())
+		{
+			const bool bUse = F.Kind == AHumanCharacter::FTakeFocus::Use;
+			const FLinearColor FC = bUse ? FLinearColor(0.55f, 1.f, 0.9f, 0.95f) : FLinearColor(1.f, 0.86f, 0.35f, 0.95f);
+			float X0 = 1.e9f, Y0 = 1.e9f, X1 = -1.e9f, Y1 = -1.e9f;
+			bool bOk = !F.BE.IsNearlyZero();
+			for (int32 c = 0; c < 8 && bOk; ++c)
+			{
+				const FVector P = Canvas->Project(F.BO + F.BE * FVector((c & 1) ? 1.f : -1.f, (c & 2) ? 1.f : -1.f, (c & 4) ? 1.f : -1.f));
+				if (P.Z <= 0.f) { bOk = false; break; }
+				X0 = FMath::Min(X0, (float)P.X); Y0 = FMath::Min(Y0, (float)P.Y); X1 = FMath::Max(X1, (float)P.X); Y1 = FMath::Max(Y1, (float)P.Y);
+			}
+			if (bOk && X1 - X0 < W * 0.8f && Y1 - Y0 < Hh * 0.8f)
+			{
+				const float Pad = 5.f * S, Cx = (X0 + X1) * 0.5f, Cy = (Y0 + Y1) * 0.5f;
+				const float HW = FMath::Max((X1 - X0) * 0.5f, 12.f * S) + Pad, HH = FMath::Max((Y1 - Y0) * 0.5f, 12.f * S) + Pad;
+				const float Len = FMath::Clamp(FMath::Min(HW, HH) * 0.5f, 7.f * S, 26.f * S), Th = FMath::Max(2.f, 2.4f * S);
+				for (int32 q = 0; q < 4; ++q)
+				{
+					const float SX = (q & 1) ? 1.f : -1.f, SY = (q & 2) ? 1.f : -1.f, PX2 = Cx + SX * HW, PY2 = Cy + SY * HH;
+					DrawLine(PX2, PY2, PX2 - SX * Len, PY2, FC, Th);
+					DrawLine(PX2, PY2, PX2, PY2 - SY * Len, FC, Th);
+				}
+			}
+			if (bUse) { Txt(FString::Printf(TEXT("[Q] [E]  %s"), *F.Name), W * 0.5f, Hh * 0.5f + 62.f * S, FC, GEngine->GetMediumFont(), 1.05f * S, true); }
+			else
+			{
+				const FString Nm = F.Name.IsEmpty() ? FString(TEXT("предмет")) : F.Name;
+				const FString Kg = F.Kg >= 0.95f ? FString::Printf(TEXT("   %.0f кг"), F.Kg) : F.Kg > 0.f ? FString::Printf(TEXT("   %.0f г"), FMath::Max(5.f, F.Kg * 1000.f)) : FString();
+				Txt(Nm + Kg, W * 0.5f, Hh * 0.5f + 58.f * S, FC, GEngine->GetMediumFont(), 1.05f * S, true);
+				if (!bL || !bR) { Txt(FString::Printf(TEXT("%s%s%s"), bL ? TEXT("") : TEXT("[Q] в левую"), (!bL && !bR) ? TEXT("     ") : TEXT(""), bR ? TEXT("") : TEXT("[E] в правую")), W * 0.5f, Hh * 0.5f + 88.f * S, White, Small, 1.15f * S, true); }
+			}
+		}
+		if (bL || bR)
+		{
+			const float RT = GetWorld()->GetRealTimeSeconds();
+			for (int32 s = 0; s < 2; ++s)
+			{
+				if (!H->HandFull(s)) { continue; }
+				const float K = H->TakeDownAt[s] >= 0.f && !H->bTakeDone[s] ? FMath::Clamp((RT - H->TakeDownAt[s] - 0.25f) / 0.65f, 0.f, 1.f) : 0.f;
+				const float Px = W * 0.5f + (s == 0 ? -1.f : 1.f) * 260.f * S;
+				Txt(K > 0.f ? FString(TEXT("отпусти: бросок")) : FString::Printf(TEXT("[%s] положить · держать: бросить"), s == 0 ? TEXT("Q") : TEXT("E")), Px, Hh - 64.f * S, K > 0.f ? Gold : Grey, Small, 1.1f * S, true);
+				if (K > 0.f) { Bar(Px - 80.f * S, Hh - 40.f * S, 160.f * S, 8.f * S, K, Gold); }
+			}
+		}
+	}
+
 	const float X = 30.f * S, Y = Hh - 170.f * S;
 	Txt(TEXT("ТЫ — ЧЕЛОВЕК"), X, Y - 40.f * S, Red, GEngine->GetMediumFont(), 1.2f * S);
 	Txt(FString::Printf(TEXT("Нервы: %d / %d"), FMath::CeilToInt(H->Health), FMath::CeilToInt(H->MaxHealth)), X, Y, White, Small, 1.2f * S);
@@ -1037,8 +1088,8 @@ void AAntHUD::DrawHuman(AHumanCharacter* H, AAntGameState* GS)
 			{ TEXT("ПРОБЕЛ"), FString(TEXT("прыжок · держать — рухнуть двумя ногами")), true },
 			{ TEXT("X"), FString(H->IsDown() ? TEXT("ВСТАТЬ") : TEXT("нырок на бегу · стоя — обмякнуть")), true },
 			{ TEXT("C / CTRL"), FString(TEXT("топот / пинок")), bStompReady && bKickReady },
-			{ TEXT("Q"), FString(H->IsGripping() || (H->HandBits & 12) || H->Held ? TEXT("ШВЫРНУТЬ, что держишь") : TEXT("бросить оружие")), true },
-			{ TEXT("E"), FString(TEXT("взять еду / оружие")), true },
+			{ TEXT("Q"), FString(H->HandFull(0) ? TEXT("левая: положить · держать: бросить") : TEXT("взять в ЛЕВУЮ · открыть")), true },
+			{ TEXT("E"), FString(H->HandFull(1) ? TEXT("правая: положить · держать: бросить") : TEXT("взять в ПРАВУЮ · открыть")), true },
 			{ TEXT("SHIFT"), H->SprintRamp > 0.05f ? FString::Printf(TEXT("бег %d%%"), FMath::RoundToInt(H->SprintRamp * 100.f)) : FString(TEXT("бег")), true },
 			{ TEXT("ПКМ"), FString(TEXT("дихлофос")), true },
 			{ TEXT("F"), FString(TEXT("стряхнуть муравьёв")), true },
@@ -1275,7 +1326,7 @@ void AAntHUD::DrawHelp(APawn* Me)
 	FString Help;
 	if (Cast<AHumanCharacter>(Me))
 	{
-		Help = TEXT("WASD — ходить | Shift — бег | ЛКМ/ПКМ — левая/правая рука: клик — удар, держать — хватать и тянуть | Колесо/R — что в правой руке | Пробел — прыжок (держать — двумя ногами) | X — нырок/встать | C — топот | Ctrl — пинок | Q — швырнуть | E — взять | F — стряхнуть | H — снова муравей");
+		Help = TEXT("WASD — ходить | Shift — бег | ЛКМ/ПКМ — левая/правая рука: клик — удар, держать — хватать и тянуть | Колесо/R — что в правой руке | Пробел — прыжок (держать — двумя ногами) | X — нырок/встать | C — топот | Ctrl — пинок | Q / E — взять в левую / правую, ещё раз — положить, держать — бросить | F — стряхнуть | H — снова муравей");
 	}
 	else if (const AAntCharacter* C = Cast<AAntCharacter>(Me); C && C->Creature == 1)
 	{

@@ -52,12 +52,12 @@ namespace
 	};
 	TMap<TWeakObjectPtr<AHumanCharacter>, FAiState> GAi;
 
-	AHumanWeapon* HeldBy(const AHumanCharacter* H)
+	AHumanWeapon* HeldBy(const AHumanCharacter* H, uint8 Side = 1)
 	{
 		if (!H) { return nullptr; }
 		for (TActorIterator<AHumanWeapon> It(H->GetWorld()); It; ++It)
 		{
-			if (It->Holder == H && !It->IsActorBeingDestroyed()) { return *It; }
+			if (It->Holder == H && It->Side == Side && !It->IsActorBeingDestroyed()) { return *It; }
 		}
 		return nullptr;
 	}
@@ -77,6 +77,8 @@ namespace
 
 const AntWeapons::FDef& AntWeapons::Def(uint8 Kind) { return GDefs[FMath::Min<int32>(Kind, UE_ARRAY_COUNT(GDefs) - 1)]; }
 const AntWeapons::FDef& AntWeapons::Paper() { return GPaper; }
+
+AHumanWeapon* AntWeapons::InHand(const AHumanCharacter* H, int32 Side) { return HeldBy(H, (uint8)Side); }
 
 const AntWeapons::FDef* AntWeapons::Held(const AHumanCharacter* H)
 {
@@ -122,14 +124,15 @@ void AntWeapons::OnSwingLanded(AHumanCharacter* H, const FVector& Point)
 	UE_LOG(LogTemp, Display, TEXT("ANTWEAPON swing %s landed at %s (rage %d, radius %.0f)"), D.Name, *Point.ToCompactString(), (int32)H->Rage, D.Radius * R);
 }
 
-void AntWeapons::Drop(AHumanCharacter* H, const TCHAR* Why)
+void AntWeapons::Drop(AHumanCharacter* H, const TCHAR* Why, int32 Side)
 {
-	AHumanWeapon* W = HeldBy(H);
+	if (Side < 0) { Drop(H, Why, 0); Side = 1; }
+	AHumanWeapon* W = HeldBy(H, (uint8)Side);
 	if (!W || !W->HasAuthority())
 	{
 		return;
 	}
-	const FVector At = H->GetPalmLocation(1);
+	const FVector At = H->GetPalmLocation(Side);
 	W->LayDown(At + H->GetActorForwardVector() * 300.f, (float)H->GetActorRotation().Yaw + 70.f);
 	UE_LOG(LogTemp, Display, TEXT("ANTWEAPON %s dropped %s (%s)"), *H->GetDisplayName(), W->D().Name, Why ? Why : TEXT("-"));
 	if (AAntKitchenGameMode* GM = GMOf(H->GetWorld()))
@@ -158,7 +161,7 @@ bool AntWeapons::TryPickOrDrop(AHumanCharacter* H, const FVector& Point)
 	}
 	if (Best)
 	{
-		Drop(H, TEXT("взял другое"));
+		Drop(H, TEXT("взял другое"), 1);
 		Best->PickUp(H);
 		return true;
 	}
@@ -221,7 +224,7 @@ bool AntWeapons::AiTick(AHumanCharacter* H, AAntCharacter* Target, float Dt, FVe
 			Face = G->GetActorLocation();
 			if (D < 1500.f)
 			{
-				Drop(H, TEXT("взял другое"));
+				Drop(H, TEXT("взял другое"), 1);
 				G->PickUp(H);
 				S.GoingFor = nullptr;
 				Goal = FVector::ZeroVector;
@@ -315,25 +318,31 @@ void AntWeapons::SpawnAll(UWorld* World)
 	const FPlace Places[] =
 	{
 		{ Bat,        TEXT("SM_V3_ToyBox"),    0.f, 0.f, true, true },    // the kid's bat, leaning by the toy box
-		{ RollingPin, TEXT("SM_K_RollingPin"), 0.f, -260.f, false, false },
-		{ Pan,        TEXT("SM_K_Range"),      350.f, -400.f, false, false },
-		{ Ladle,      TEXT("SM_K_Ladle"),      0.f, -300.f, false, false },
-		{ Spatula,    TEXT("SM_K_Spatula"),    0.f, -250.f, false, false },
+		{ RollingPin, TEXT("SM_K_RollingPin|SM_K_CuttingBoard|SM_K_Microwave"), 0.f, -260.f, false, false },
+		{ Pan,        TEXT("SM_K_Range"),      -330.f, -330.f, false, false },
+		{ Ladle,      TEXT("SM_K_Ladle|SM_K_Toaster"),      0.f, -300.f, false, false },
+		{ Spatula,    TEXT("SM_K_Spatula|SM_K_Kettle"),    0.f, -250.f, false, false },
 		{ Book,       TEXT("SM_L_Bookshelf"),  0.f, 0.f, false, true },
-		{ Broom,      TEXT("SM_K_Mop"),        0.f, 0.f, true, true },
-		{ Slipper,    TEXT("SM_K_Shoe"),       0.f, 0.f, false, true },
+		{ Broom,      TEXT("SM_K_Mop|SM_K_Bin"),        0.f, 0.f, true, true },
+		{ Slipper,    TEXT("SM_K_Shoe|SM_L_ShoeRack"),       0.f, 0.f, false, true },
 		{ Knife,      TEXT("SM_K_KnifeBlock"), 260.f, -120.f, false, false },
-		{ Fork,       TEXT("SM_K_Table"),      0.f, 200.f, false, false },
+		{ Fork,       TEXT("SM_K_Table"),      -420.f, 120.f, false, false },
 	};
 	int32 N = 0;
 	for (const FPlace& Pl : Places)
 	{
-		const int32 Inst = AntWreck::FindPiece(World, Pl.Near);
+		// the first of the names that is in this flat (v15.10: the flats lack some of the kitchen's things)
+		TArray<FString> Names;
+		FString(Pl.Near).ParseIntoArray(Names, TEXT("|"));
+		int32 Inst = -1, Which = 0;
+		for (; Which < Names.Num() && Inst < 0; ++Which) { Inst = AntWreck::FindPiece(World, Names[Which]); }
+		if (Inst < 0) { UE_LOG(LogTemp, Warning, TEXT("ANTWEAPON no place for %s (%s)"), GDefs[Pl.Kind].Name, Pl.Near); continue; }
 		const AntWreck::FPiece* P = AntWreck::PieceOf(World, Inst);
 		const FKitchenArtInst* Row = KitchenArt::Instances().IsValidIndex(Inst) ? &KitchenArt::Instances()[Inst] : nullptr;
 		FVector At = P ? P->Box.GetCenter() : Row ? FVector(Row->Loc) : FVector(0.f, 0.f, 200.f);
 		const float TopZ = P ? (float)P->Box.Max.Z + 200.f : (float)At.Z + 400.f;
-		At += FVector(Pl.Dx, Pl.Dy, 0.f);
+		if (Which <= 1) { At += FVector(Pl.Dx, Pl.Dy, 0.f); }
+		else if (Pl.Kind == Ladle || Pl.Kind == Spatula) { At += FVector(480.f, 0.f, 0.f); }   // on the worktop in front of it
 		At.Z = TopZ;
 		if (Pl.bFloor)
 		{
@@ -463,6 +472,7 @@ void AHumanWeapon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AHumanWeapon, Kind);
 	DOREPLIFETIME(AHumanWeapon, Holder);
+	DOREPLIFETIME(AHumanWeapon, Side);
 	DOREPLIFETIME(AHumanWeapon, StuckIn);
 	DOREPLIFETIME(AHumanWeapon, StuckSeg);
 	DOREPLIFETIME(AHumanWeapon, StuckRel);
@@ -683,14 +693,14 @@ void AHumanWeapon::Attach()
 	}
 	if (Holder)
 	{
-		USceneComponent* Hand = Holder->GetSegment(HumanSeg::HandR);
+		USceneComponent* Hand = Holder->GetSegment(Side == 0 ? HumanSeg::HandL : HumanSeg::HandR);
 		if (!Hand)
 		{
 			return;
 		}
 		const float K = 1.f / HumanBody::Scale;
 		AttachToComponent(Hand, FAttachmentTransformRules::KeepRelativeTransform);
-		SetActorRelativeTransform(FTransform(FRotator::ZeroRotator, FVector(10.f, -35.f, -150.f) * K, FVector(K)));
+		SetActorRelativeTransform(FTransform(FRotator::ZeroRotator, FVector(10.f, Side == 0 ? 35.f : -35.f, -150.f) * K, FVector(K)));
 	}
 	else if (StuckIn && StuckIn->GetSegment(StuckSeg))
 	{
@@ -736,13 +746,15 @@ FString AHumanWeapon::GetPrompt(const AAntCharacter* Ant) const
 		: FString::Printf(TEXT("Утащить и спрятать: %s — держать [E] вместе%s"), D().Name, *Pct);
 }
 
-void AHumanWeapon::PickUp(AHumanCharacter* H)
+void AHumanWeapon::PickUp(AHumanCharacter* H, uint8 InSide)
 {
 	if (!HasAuthority() || !H)
 	{
 		return;
 	}
 	Holder = H;
+	Side = InSide;
+	StuckIn = nullptr;
 	bStashed = false;
 	Progress = 0.f;
 	Attach();

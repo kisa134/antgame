@@ -264,11 +264,10 @@ def make(L):
 
     import flat_props as FP
     save = (FP.SURFACES, FP.FLOOR, FP.DOORS)
-    FP.SURFACES = [s for s in FP.SURFACES if s[0] in ('ktable', 'ksill', 'tvstand', 'ftable', 'sofa', 'washer')] + [
+    FP.SURFACES = [s for s in FP.SURFACES if s[0].startswith('in_') or s[0] in ('ktable', 'ktable2', 'kwtA', 'ftop', 'ksill', 'tvstand', 'ftable', 'sofa', 'washer')] + [
         ('deck1', 0.75, 3.9, 5.0, 6.2, DECK, ['SM_L_ToyTrain', 'SM_L_TrainTrack', 'SM_L_ToyArch', 'SM_V31_BoardBooks', 'SM_V3_GiftBox', 'SM_K_TennisBall', 'SM_L_ToyCar', 'SM_L_YarnBall']),
         ('dresser', 1.40, 2.10, 6.50, 6.86, L.hero_top('SM_B_Dresser', (1.75, 6.9), 180)[2] + DECK + 0.004, ['SM_V3_JamJar', 'SM_K_JarJam', 'SM_V3_PickleJar'])]
-    FP.FLOOR = {'kitchen': FP.FLOOR['kitchen'], 'living': ['SM_L_ToyCar', 'SM_L_Sock', 'SM_L_Coin', 'SM_L_SodaCan', 'SM_V3_GiftBox', 'SM_L_PowerStrip', 'SM_K_TennisBall'],
-                'bedroom': ['SM_K_CarTrack', 'SM_L_Sock', 'SM_V3_KidDrawing', 'SM_L_Coin'], 'hall': ['SM_V3_ColaBottle', 'SM_K_GroceryBag'], 'bath': ['SM_K_PaperTowel']}
+    FP.FLOOR = {'kitchen': FP.FLOOR['kitchen'], 'living': ['SM_V3_GiftBox', 'SM_L_ToyCar'], 'bedroom': ['SM_K_CarTrack', 'SM_V3_KidDrawing'], 'hall': ['SM_K_GroceryBag']}
     FP.DOORS = [(2.66, 4.6), (3.65, 6.9), (3.06, 3.2), (4.59, 3.8), (0.3, 2.82), (3.6, 3.7)]
     try:
         FP.flat_props(F, L.mesh_bbox)

@@ -140,7 +140,7 @@ void AHumanCharacter::TickFeel(float Dt)
 	if (!LeadsHand()) { HandAim = FMath::Vector2DInterpTo(HandAim, FVector2D::ZeroVector, Dt, 14.f); }
 	if (DevMouseUntil > Now) { TurnWeighted((float)DevMouse.X * Dt); LookWeighted((float)DevMouse.Y * Dt); }
 	// ---- hands up: the camera comes in over his shoulder
-	const bool bHands = (HandBits & 15) != 0 || bCharging || Now - FMath::Max(PunchAt[0], PunchAt[1]) < 1.2f || HandDownAt[0] >= 0.f || HandDownAt[1] >= 0.f;
+	const bool bHands = (HandBits & (HoldBits ? 0x30 : 15)) != 0 || bCharging || Now - FMath::Max(PunchAt[0], PunchAt[1]) < 1.2f || HandDownAt[0] >= 0.f || HandDownAt[1] >= 0.f;
 	Fl.Close = FMath::FInterpTo(Fl.Close, bHands && Act.Kind != HumanAct::Rag ? 1.f : 0.f, Dt, bHands ? 6.f : 1.8f);
 }
 
@@ -153,7 +153,7 @@ FVector AHumanCharacter::FeelShakeRot() const
 float AHumanCharacter::MouseWeight() const
 {
 	if (FeelOff()) { return 1.f; }
-	const float Load = FMath::Max(0.34f, 1.f / (1.f + HeldKg / 24.f));
+	const float Load = FMath::Max(0.38f, 1.f / (1.f + HeldKg / 34.f));
 	return Load * FMath::Lerp(1.f, 0.72f, SprintRamp) * (InHitStop() ? 0.25f : 1.f) * (bCharging ? 0.8f : 1.f);
 }
 
@@ -200,29 +200,33 @@ void AHumanCharacter::SwingHands(float Dt)
 	if (!IsPlayerControlled() || Dt < 1.e-4f || !Rig.Rag.bInit) { return; }
 	UWorld* W = GetWorld();
 	const float Now = W->GetTimeSeconds();
-	AHumanWeapon* Wp = nullptr;
-	if (Tool == 1) { for (TActorIterator<AHumanWeapon> It(W); It; ++It) { if (It->Holder == this) { Wp = *It; break; } } }
+	AHumanWeapon* Wps[2] = { AntWeapons::InHand(this, 0), Tool == 1 ? AntWeapons::InHand(this, 1) : nullptr };
+	for (int32 h = 0; h < 2; ++h)
+	{
+	AHumanWeapon* Wp = Wps[h];
 	if (Wp && AntWeapons::Sharp(Wp->Kind))
 	{
 		// a blade: the whole edge counts, from where it was to where it is
 		const FVector A1 = Wp->GetActorLocation(), B1 = Wp->Tip();
-		const bool bLed = (HandBits >> 1) & 1;
-		if (bLed && !BladeB.IsZero() && Now > SwCool[1] && !IsDown() && FVector::Dist(BladeB, B1) / Dt > 1700.f && FVector::Dist(BladeB, B1) < 2500.f && Now - SwSince[1] > 0.12f && BladeHit(Wp, BladeA, BladeB, A1, B1, Dt)) { SwCool[1] = Now + 0.22f; Rig.Rag.V[FHumanRag::WrR] *= 0.3f; }
-		BladeA = A1; BladeB = B1;
+		const bool bLed = (HandBits >> h) & 1;
+		if (bLed && !BladeB[h].IsZero() && Now > SwCool[h] && !IsDown() && FVector::Dist(BladeB[h], B1) / Dt > 1700.f && FVector::Dist(BladeB[h], B1) < 2500.f && Now - SwSince[h] > 0.12f && BladeHit(Wp, BladeA[h], BladeB[h], A1, B1, Dt)) { SwCool[h] = Now + 0.22f; Rig.Rag.V[FHumanRag::WrL + h] *= 0.3f; }
+		BladeA[h] = A1; BladeB[h] = B1;
 	}
-	else { BladeB = FVector::ZeroVector; }
+	else { BladeB[h] = FVector::ZeroVector; }
+	}
 	for (int32 s = 0; s < 2; ++s)
 	{
 		const FGrip& G = Grips[s];
+		AHumanWeapon* Wp = Wps[s];
 		FVector X = HandNow(s);
 		float Kg = 0.f;
 		if ((G.Type == FGrip::Phys || G.Type == FGrip::Wreck) && G.C.IsValid()) { X = G.C->Bounds.Origin; Kg = GripKg(G.A.Get()); }
-		else if (s == 1 && Wp) { X = Wp->Tip(); Kg = Wp->D().Kg * 4.f; }
+		else if (Wp) { X = Wp->Tip(); Kg = Wp->D().Kg * 4.f; }
 		const FVector V = SwPrev[s].IsZero() ? FVector::ZeroVector : ((X - SwPrev[s]) / Dt - GetVelocity());
 		SwPrev[s] = X;
-		if (!((HandBits >> s) & 1) || G.Type == FGrip::Person || G.Type == FGrip::Fixed) { SwPrev[s] = FVector::ZeroVector; SwSince[s] = -1.f; continue; }
+		if (!((HandBits >> s) & 1) || (((HoldBits >> s) & 1) && !((HandBits >> (s + 4)) & 1)) || G.Type == FGrip::Person || G.Type == FGrip::Fixed) { SwPrev[s] = FVector::ZeroVector; SwSince[s] = -1.f; continue; }
 		if (SwSince[s] < 0.f) { SwSince[s] = Now; }
-		if (s == 1 && Wp && AntWeapons::Sharp(Wp->Kind)) { continue; }
+		if (Wp && AntWeapons::Sharp(Wp->Kind)) { continue; }
 		const float Sp = (float)V.Size();
 		if (Sp < 2400.f || Sp > 40000.f || Now < SwCool[s] || IsDown()) { continue; }
 		const FVector D = V / Sp;

@@ -1025,7 +1025,7 @@ void AAntReactNet::TickRollers(float Dt)
 			{
 				const bool bRun = H->GetVelocity().Size2D() > 900.f;
 				AAntReactProp* Bowl = AAntReactProp::Find(W, AntProp::PeaBowl);
-				if (H->TrySlip(P, bRun ? 1.f : 0.7f, false, Bowl ? (AActor*)Bowl->By.Get() : nullptr))
+				if (!H->IsPlayerControlled() && H->TrySlip(P, bRun ? 1.f : 0.7f, false, Bowl ? (AActor*)Bowl->By.Get() : nullptr))
 				{
 					UE_LOG(LogTemp, Display, TEXT("ANTREACT the Dad stepped on %s at %s and went down"), *L->LootName, *P.ToCompactString());
 					ChainLog(TEXT("C11"), FString::Printf(TEXT("the Dad steps on %s and falls like on marbles"), *L->LootName));
