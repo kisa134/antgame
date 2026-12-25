@@ -1421,6 +1421,17 @@ bool AHumanCharacter::HeavyDevCommand(AAntKitchenGameMode* GM, const TArray<FStr
 	else if (Op == TEXT("rag")) { H->StartRag(H->GetActorRotation().RotateVector(FVector(Num(2, 1500.f), Num(3), Num(4, 900.f))), Num(5, 1.f), (uint8)Num(6, 0.f), TEXT("dev")); }
 	else if (Op == TEXT("mind")) { if (AHumanAIController* AI = Cast<AHumanAIController>(H->GetController())) { AI->DevMind((int32)Num(2)); } }
 	else if (Op == TEXT("shock")) { H->Shock(Num(2, 700.f), TEXT("dev")); }
+	else if (Op == TEXT("granhit"))
+	{
+		// heavy granhit seg damage yaw: a fist
+		for (TActorIterator<AHumanCharacter> It(W); It; ++It)
+		{
+			if (It->Fig != HumanFig::Grandma) { continue; }
+			const FVector Dr = Fwd.RotateAngleAxis(Num(4), FVector::UpVector);
+			It->HurtAt(It->Segs[FMath::Clamp((int32)Num(2), 0, HumanSeg::Count - 1)]->Bounds.Origin - Dr * 150.f, Dr, Num(3, 200.f), 1, H->GetController());
+			It->Topple(Dr, TEXT("dev"));
+		}
+	}
 	else if (Op == TEXT("carve"))
 	{
 		// heavy carve region along(0..1 of the bone) tilt spin: grandma; heavy carve -1 n: every piece about, n times

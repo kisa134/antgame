@@ -3,6 +3,7 @@
 // a lost limb is shrunk to nothing on the body's skin and flies off as a piece of its own.
 #include "HumanGore.h"
 #include "HumanCarve.h"
+#include "HumanWeight.h"
 #include "HumanCharacter.h"
 #include "HumanBody.h"
 #include "AntGibs.h"
@@ -280,6 +281,12 @@ void AHumanCharacter::HurtAt(const FVector& At, const FVector& Dir, float Damage
 {
 	if (!HasAuthority() || Fig == HumanFig::Kid || Damage <= 0.f || !bNewBody) { return; }
 	const float Now = GetWorld()->GetTimeSeconds();
+	if (Kind == 1 || Kind == 3)
+	{
+		// v15.18: the blow is remembered: if he goes down, he goes the way it sent him; if he lies, it moves what it met
+		BlowAt = At; BlowDir = Dir.GetSafeNormal(); BlowTime = Now; BlowHard = FMath::GetMappedRangeValueClamped(FVector2D(20.f, 400.f), FVector2D(700.f, 3600.f), Damage) * (Kind == 3 ? 0.45f : 1.f);
+		if (Bodies) { Bodies->Push(At, BlowDir * BlowHard * 0.8f); }
+	}
 	if (Fig == HumanFig::Grandma && MaxHealth > 2000.f) { MaxHealth = 1300.f; Health = FMath::Min(Health, MaxHealth); }
 	int32 Seg = HumanSeg::Chest;
 	float Best = 1.e12f;

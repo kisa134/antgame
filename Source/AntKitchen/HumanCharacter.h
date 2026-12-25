@@ -60,6 +60,7 @@ UCLASS()
 class ANTKITCHEN_API AHumanCharacter : public ACharacter
 {
 	GENERATED_BODY()
+	friend class AHumanBodies;
 	friend class AHumanAIController;   // his head works his hands (HumanMind.cpp)
 
 public:
@@ -257,6 +258,19 @@ public:
 	bool BladeHit(class AHumanWeapon* Wp, const FVector& A0, const FVector& B0, const FVector& A1, const FVector& B1, float Dt);
 	void CutAt(int32 Seg, const FVector& At, const FVector& Dir, const FVector& Along, float S, bool bStab, AController* By);
 	bool HasSeg(int32 Seg) const;
+	// ---- v15.18 (HumanWeight.cpp): rigid bodies while he is down
+	UPROPERTY() TObjectPtr<class AHumanBodies> Bodies;
+	/** The last blow: where it met him and which way, for the fall that may follow. */
+	FVector BlowAt = FVector::ZeroVector, BlowDir = FVector::ZeroVector;
+	float BlowTime = -10.f, BlowHard = 0.f;
+	void RagBodies(float Dt);
+	void EndBodies();
+	FVector RagLastV[FHumanRag::N];
+	/** Getting up: how he lay (every part from the one it hangs on), the pelvis in the world; through one knee to his feet. */
+	FQuat LayLocal[HumanSeg::Count];
+	FTransform LayPel;
+	bool bLay = false;
+	void RiseLayer(const FTransform& Body, const FVector* S0, const FQuat* Q0);
 	// ---- v15.17 (HumanCarve.cpp): cut anywhere
 	TSharedPtr<struct FHumanCarve> Carve;
 	UPROPERTY() TObjectPtr<class UProceduralMeshComponent> CarveMesh;

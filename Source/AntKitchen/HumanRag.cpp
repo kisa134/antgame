@@ -7,6 +7,8 @@
 // Server-authoritative: the server decides when he falls and gets up, what is gripped and what a blow does. -AntNoRag: the old body.
 #include "HumanCharacter.h"
 #include "HumanBody.h"
+#include "HumanWeight.h"
+#include "HumanCarve.h"
 #include "AntWeapon.h"
 #include "HumanGore.h"
 #include "AntWreck.h"
@@ -43,7 +45,7 @@ using namespace NpcRig;
 namespace
 {
 	constexpr float RagGravity = 7600.f;
-	constexpr float RagUpDur = 0.95f;
+	constexpr float RagUpDur = 1.55f;
 	using RP = FHumanRag;
 
 	struct FLink { uint8 A, B; };
@@ -206,6 +208,7 @@ void AHumanCharacter::RagLayer(float Dt)
 	const FVector ToeL(255.f * FK, 0.f, -90.f * FK);
 	T0[RP::ToL] = S0[FootL] + Q0[FootL].RotateVector(ToeL); T0[RP::ToR] = S0[FootR] + Q0[FootR].RotateVector(ToeL);
 
+	if (bUp && bLay) { RiseLayer(Body, S0, Q0); return; }
 	const bool bJump = G.bInit && FVector::DistSquared(T0[RP::Pel], G.T[RP::Pel]) > FMath::Square(1500.f) && !bRag && !bUp;
 	if (!G.bInit || bJump)
 	{
@@ -228,6 +231,7 @@ void AHumanCharacter::RagLayer(float Dt)
 		G.StillFor = 0.f;
 		RagFrom = GetActorLocation();
 		G.Floor = FeetZ();
+		bLay = false;
 		const FVector RV = FVector(RagVel);
 		for (int32 p = 0; p < RP::N; ++p)
 		{
@@ -247,7 +251,25 @@ void AHumanCharacter::RagLayer(float Dt)
 		Cap->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 		CM->StopMovementImmediately();
 		if (bAuth || IsLocallyControlled()) { CM->DisableMovement(); }
+		static const bool bOldRag = FParse::Param(FCommandLine::Get(), TEXT("AntOldRag"));
+		if (!bOldRag)
+		{
+			// v15.18: from here on he is fifteen bodies of the engine (HumanWeight.cpp)
+			EndBodies();
+			FTransform Sg[HumanSeg::Count];
+			for (int32 i = 0; i < HumanSeg::Count; ++i) { Sg[i] = FTransform(Segs[i]->GetComponentQuat(), Segs[i]->GetComponentLocation()); }
+			FActorSpawnParameters SP; SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn; SP.ObjectFlags |= RF_Transient;
+			Bodies = W->SpawnActor<AHumanBodies>(AHumanBodies::StaticClass(), FTransform::Identity, SP);
+			if (Bodies)
+			{
+				Bodies->Begin(this, Sg, G.V);
+				if (W->GetTimeSeconds() - BlowTime < 0.25f) { Bodies->Push(BlowAt, BlowDir * BlowHard); }
+				for (int32 p = 0; p < RP::N; ++p) { RagLastV[p] = G.V[p]; }
+			}
+		}
 	}
+	if (bRag && Bodies) { RagBodies(Dt); return; }
+	if (!bRag && Bodies) { EndBodies(); }
 	if (!bRag && !bUp && G.bDown) { EndRag(); }
 
 	// ---- the muscles: 1 on his feet, 0 loose, coming back while he gets up
@@ -334,7 +356,7 @@ void AHumanCharacter::RagLayer(float Dt)
 	G.CapVel = CapV;
 	G.Acc = FMath::Lerp(G.Acc, AccRaw, FMath::Min(1.f, Dt * 12.f));
 	const bool bStrike = !bRag && !bUp && IsBodyBusy();   // a stomp, a swing, a kick: the limbs go exactly where they must
-	const float Flop = 0.55f * (bStrike ? 0.5f : 1.f);   // (v15.12: weight, not rubber)
+	const float Flop = 0.22f * (bStrike ? 0.5f : 1.f);   // (v15.18: hardly any, he is not made of rubber)
 
 	float Rest[UE_ARRAY_COUNT(GLinks)];
 	for (int32 i = 0; i < (int32)UE_ARRAY_COUNT(GLinks); ++i)
@@ -595,8 +617,161 @@ void AHumanCharacter::RagLayer(float Dt)
 	}
 }
 
+/** v15.18: up from the floor: he gathers himself on one knee, a hand on the floor, then straightens. Every joint turns, nothing stretches. */
+void AHumanCharacter::RiseLayer(const FTransform& Body, const FVector* S0, const FQuat* Q0)
+{
+	using namespace HumanSeg;
+	FHumanRag& G = Rig.Rag;
+	const TConstArrayView<FHumanSegDef> D = HumanBody::Segs(Fig);
+	const float FK = FigScale, T = FMath::Clamp(ActTime() / RagUpDur, 0.f, 1.f);
+	auto Bend = [](float Deg) { return FQuat(FVector(0.f, 1.f, 0.f), FMath::DegreesToRadians(Deg)); };
+	auto Ease = [](float a, float b, float x) { return FMath::SmoothStep(a, b, x); };
+	FQuat Kn[HumanSeg::Count];
+	for (FQuat& q : Kn) { q = FQuat::Identity; }
+	Kn[Belly] = Bend(16.f); Kn[Chest] = Bend(14.f); Kn[Neck] = Bend(-14.f); Kn[Head] = Bend(-12.f);
+	Kn[UpperArmL] = Bend(-34.f); Kn[ForearmL] = Bend(-62.f); Kn[UpperArmR] = Bend(-70.f); Kn[ForearmR] = Bend(-16.f); Kn[HandR] = Bend(-40.f);
+	Kn[ThighL] = Bend(-112.f); Kn[ShinL] = Bend(96.f); Kn[ThighR] = Bend(-30.f); Kn[ShinR] = Bend(112.f); Kn[FootR] = Bend(38.f);
+	const float a = Ease(0.f, 0.56f, T), b = Ease(0.46f, 1.f, T);
+	FQuat W[HumanSeg::Count]; FVector P[HumanSeg::Count];
+	const FQuat Yaw = FRotator(0.f, Body.Rotator().Yaw, 0.f).Quaternion();
+	for (int32 i = 0; i < HumanSeg::Count; ++i)
+	{
+		const int32 Pa = D[i].Parent;
+		if (Pa < 0)
+		{
+			W[i] = FQuat::Slerp(FQuat::Slerp(LayPel.GetRotation(), Yaw * Bend(34.f), a), Q0[i], b).GetNormalized();
+			P[i] = FVector::ZeroVector;
+			continue;
+		}
+		// the trunk comes up first, the limbs a moment later
+		const bool bLimb = i >= UpperArmL;
+		const float ai = bLimb ? Ease(0.06f, 0.56f, T) : a;
+		const FQuat L1 = (Q0[Pa].Inverse() * Q0[i]).GetNormalized();
+		W[i] = (W[Pa] * FQuat::Slerp(FQuat::Slerp(LayLocal[i], Kn[i], ai), L1, b)).GetNormalized();
+		P[i] = P[Pa] + W[Pa].RotateVector((D[i].Joint - D[Pa].Joint) * FK);
+	}
+	// what is lowest stands on the floor
+	float Low = 1.e9f;
+	auto Under = [&](int32 i, const FVector& Off, float R) { if (HasSeg(i)) { Low = FMath::Min(Low, (float)(P[i] + W[i].RotateVector(Off * FK)).Z - R * FK); } };
+	Under(FootL, FVector(250.f, 0.f, -100.f), 45.f); Under(FootL, FVector(-70.f, 0.f, -100.f), 45.f); Under(FootR, FVector(250.f, 0.f, -100.f), 45.f); Under(FootR, FVector(-70.f, 0.f, -100.f), 45.f);
+	Under(ShinL, FVector::ZeroVector, 105.f); Under(ShinR, FVector::ZeroVector, 105.f); Under(Pelvis, FVector::ZeroVector, 180.f); Under(Chest, FVector(0.f, 0.f, 200.f), 190.f); Under(Head, FVector(0.f, 0.f, 150.f), 180.f);
+	Under(HandL, FVector(0.f, 0.f, -120.f), 50.f); Under(HandR, FVector(0.f, 0.f, -120.f), 50.f); Under(ForearmL, FVector::ZeroVector, 70.f); Under(ForearmR, FVector::ZeroVector, 70.f);
+	const float Zf = FeetZ() - Low;
+	const FVector Pel(FMath::Lerp(LayPel.GetLocation().X, S0[Pelvis].X, Ease(0.05f, 0.9f, T)), FMath::Lerp(LayPel.GetLocation().Y, S0[Pelvis].Y, Ease(0.05f, 0.9f, T)),
+		FMath::Lerp(FMath::Lerp((float)LayPel.GetLocation().Z, Zf, Ease(0.f, 0.25f, T)), (float)S0[Pelvis].Z, Ease(0.8f, 1.f, T)));
+	for (int32 i = 0; i < HumanSeg::Count; ++i)
+	{
+		const FVector At = P[i] + Pel;
+		if (At.ContainsNaN() || W[i].ContainsNaN()) { return; }
+		Rig.SegPos[i] = Body.InverseTransformPosition(At);
+		Rig.SegRot[i] = (Body.GetRotation().Inverse() * W[i]).GetNormalized();
+		Segs[i]->SetRelativeLocationAndRotation(Rig.SegPos[i], Rig.SegRot[i]);
+	}
+	G.bInit = false;   // on his feet the muscles start from the pose he has come to
+}
+
+void AHumanCharacter::EndBodies() { if (Bodies) { Bodies->Destroy(); Bodies = nullptr; } }
+
+/** v15.18: he is down: the engine's bodies carry him, the points and the segments follow them. */
+void AHumanCharacter::RagBodies(float Dt)
+{
+	using namespace HumanSeg;
+	UWorld* W = GetWorld();
+	FHumanRag& G = Rig.Rag;
+	const float Now = W->GetTimeSeconds(), Ta = ActTime();
+	const bool bAuth = HasAuthority();
+	// what somebody did to the points since the last frame goes to the bodies
+	FVector Dv[AHumanBodies::NumParts]; int32 Nv[AHumanBodies::NumParts] = {};
+	for (FVector& d : Dv) { d = FVector::ZeroVector; }
+	for (int32 p = 0; p < RP::N; ++p) { const FVector d = G.V[p] - RagLastV[p]; if (d.SizeSquared() > 400.f) { const int32 b = AHumanBodies::PartOfPoint(p); Dv[b] += d; ++Nv[b]; } }
+	for (int32 b = 0; b < AHumanBodies::NumParts; ++b) { if (Nv[b] > 0 && Bodies->Has(b)) { Bodies->Part(b)->SetPhysicsLinearVelocity(Dv[b] / Nv[b], true); } }
+	if (Carve.IsValid())
+	{
+		for (int32 s = 0; s < HumanSeg::Count; ++s) { const int32 b = AHumanBodies::PartOfSeg(s); if (b != AHumanBodies::Pelvis && Bodies->Has(b) && s != HumanSeg::Neck && !HasSeg(s)) { Bodies->Drop(b); } }
+	}
+	// ---- the muscles: the legs give, the hands go out, then he lets go
+	const bool bAwake = !bManDead && !bKnockedOut;
+	float Tone; uint8 Pose;
+	const bool bTouched = Now - G.TouchAt < 0.4f;
+	if (bManDead) { Tone = FMath::Max(0.f, 0.45f - Ta * 1.1f); Pose = AHumanBodies::Crouch; }
+	else if (!bAwake) { Tone = FMath::Max(0.04f, 0.55f - Ta * 1.0f); Pose = Ta < 0.5f ? AHumanBodies::Crouch : AHumanBodies::Limp; }
+	else if (Act.Arg == 3 && Ta < 0.30f) { Tone = 0.75f; Pose = AHumanBodies::Crouch; }
+	else if (!bTouched || Ta < 0.35f) { Tone = Act.Arg == 2 ? 0.8f : 0.62f; Pose = AHumanBodies::Brace; }
+	else if ((EHumanMood)MoodNet.Mood == EHumanMood::Pain || (EHumanMood)MoodNet.Mood == EHumanMood::Fear) { Tone = 0.34f; Pose = AHumanBodies::Curl; }
+	else { Tone = FMath::Max(0.16f, 0.5f - Ta * 0.25f); Pose = AHumanBodies::Limp; }
+	Tone = FMath::RoundToFloat(Tone * 20.f) / 20.f;
+	Bodies->Drive(Dt, Tone, Pose, FVector(RagVel));
+	// ---- held by somebody, crawling, squirming, the last throes
+	if (G.PinPoint >= 0 && Now < G.PinUntil)
+	{
+		const int32 b = AHumanBodies::PartOfPoint(G.PinPoint);
+		if (Bodies->Has(b))
+		{
+			const FVector D = G.PinAt - G.X[G.PinPoint];
+			const FVector Want = (D * 9.f).GetClampedToMaxSize(4200.f);
+			UPrimitiveComponent* C = Bodies->Part(b);
+			C->WakeAllRigidBodies();
+			C->AddForceAtLocation((Want - G.V[G.PinPoint]) * 46.f * FMath::Min(30.f, C->GetMass() * 3.f), G.X[G.PinPoint]);
+		}
+	}
+	const FVector In = FVector(RagInput).GetClampedToMaxSize(1.f);
+	const bool bCrawl = !bManDead && (CantStand() || (bKnockedOut && Fig == HumanFig::Grandma)) && !In.IsNearlyZero();
+	if (!bManDead && !In.IsNearlyZero())
+	{
+		const float Pull = 0.35f + 0.65f * FMath::Max(0.f, FMath::Sin(Now * 5.f));
+		for (int32 b : { (int32)AHumanBodies::Pelvis, (int32)AHumanBodies::Belly, (int32)AHumanBodies::Chest })
+		{
+			if (!Bodies->Has(b)) { continue; }
+			UPrimitiveComponent* C = Bodies->Part(b);
+			C->WakeAllRigidBodies();
+			if (bCrawl) { if (bTouched) { const FVector Go = In * 2300.f * Pull; const FVector V = C->GetPhysicsLinearVelocity(); C->AddForce(FVector((Go.X - V.X) * 14.f, (Go.Y - V.Y) * 14.f, 0.f), NAME_None, true); } }
+			else { C->AddForce(In * (bTouched ? 7000.f : 1700.f), NAME_None, true); }
+		}
+	}
+	if (!bManDead) { DeadSince = -1.f; } else if (DeadSince < 0.f) { DeadSince = Now; }
+	if (bManDead && Now - DeadSince < 4.f && HasSeg(HumanSeg::Head))
+	{
+		const float Th = FMath::Square(1.f - (Now - DeadSince) / 4.f) * (FMath::PerlinNoise1D(Now * 2.3f) > 0.1f ? 1.f : 0.f);
+		if (Th > 0.f) { for (int32 b : { (int32)AHumanBodies::FArmL, (int32)AHumanBodies::FArmR, (int32)AHumanBodies::ShinL, (int32)AHumanBodies::ShinR }) { if (Bodies->Has(b)) { Bodies->Part(b)->AddTorqueInRadians(FVector(FMath::PerlinNoise1D(Now * 11.f + b * 7.f), FMath::PerlinNoise1D(Now * 11.f + b * 3.f + 40.f), 0.f) * 60.f * Th, NAME_None, true); } } }
+	}
+	// ---- read them
+	Bodies->Points(G.X, G.V);
+	for (int32 p = 0; p < RP::N; ++p) { if (G.X[p].ContainsNaN() || G.V[p].ContainsNaN()) { EndBodies(); G.bInit = false; return; } RagLastV[p] = G.V[p]; G.T[p] = G.X[p]; }
+	FTransform Sg[HumanSeg::Count];
+	Bodies->Read(Sg);
+	if (bAuth) { RagPos = G.X[RP::Pel]; }
+	else if (!FVector(RagPos).IsZero())
+	{
+		const FVector E = FVector(RagPos) - G.X[RP::Pel];
+		if (E.Size() > 1500.f) { Bodies->MoveAll(E); }
+		else if (E.Size() > 160.f) { for (int32 b = 0; b < AHumanBodies::NumParts; ++b) { if (Bodies->Has(b)) { Bodies->Part(b)->WakeAllRigidBodies(); Bodies->Part(b)->SetPhysicsLinearVelocity(E * FMath::Min(1.f, Dt * 6.f), true); } } }
+	}
+	if (bAuth || IsLocallyControlled()) { SetActorLocation(FVector(G.X[RP::Pel].X, G.X[RP::Pel].Y, GetActorLocation().Z), false, nullptr, ETeleportType::TeleportPhysics); }
+	Rig.Feet[0].bInit = Rig.Feet[1].bInit = false;
+	const FTransform B2 = BodyFrame();
+	{
+		const TConstArrayView<FHumanSegDef> Df = HumanBody::Segs(Fig);
+		for (int32 i = 0; i < HumanSeg::Count; ++i) { LayLocal[i] = Df[i].Parent >= 0 ? (Sg[Df[i].Parent].GetRotation().Inverse() * Sg[i].GetRotation()).GetNormalized() : Sg[i].GetRotation(); }
+		LayPel = Sg[Pelvis]; bLay = true;
+	}
+	for (int32 i = 0; i < HumanSeg::Count; ++i)
+	{
+		Rig.SegPos[i] = B2.InverseTransformPosition(Sg[i].GetLocation());
+		Rig.SegRot[i] = (B2.GetRotation().Inverse() * Sg[i].GetRotation()).GetNormalized();
+		Segs[i]->SetRelativeLocationAndRotation(Rig.SegPos[i], Rig.SegRot[i]);
+	}
+	if (bAuth)
+	{
+		const bool bStill = G.V[RP::Pel].Size() < 500.f && G.V[RP::Chs].Size() < 600.f;
+		G.StillFor = bStill ? G.StillFor + Dt : 0.f;
+		const bool bWish = IsPlayerControlled() ? (G.StillFor > 0.12f && Ta > 0.9f && (!In.IsNearlyZero() || bRagWish || Ta > 3.5f)) : (G.StillFor > (Fig == HumanFig::Grandma ? 1.6f : 0.9f) && Ta > (Fig == HumanFig::Grandma ? 4.5f : 2.2f));
+		if (!bManDead && Now >= RagMin && !CantStand() && (bWish || Ta > 9.f + (RagMin - Act.Start))) { bRagWish = false; RagGetUp(); }
+	}
+}
+
 void AHumanCharacter::EndRag()
 {
+	EndBodies();
 	Rig.Rag.bDown = false;
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 	if (HasAuthority() || IsLocallyControlled()) { GetCharacterMovement()->SetMovementMode(MOVE_Walking); }
