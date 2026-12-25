@@ -4,7 +4,7 @@
    <zip>.sha256                  "<hex>  <filename>"
    version.json                  tag, date, size, sha256, notes (+ parts, see below)
    AntKitchenLauncher.exe + launcher-version.txt   (the launcher itself, for self-update / landing page)
- GitHub refuses release assets of 2 GiB and more. A zip over -MaxAsset bytes (default 1.9 GB) is therefore uploaded
+ GitHub refuses release assets of 2 GiB and more. A zip over -MaxAsset bytes (default 0.5 GB) is therefore uploaded
  in pieces AntKitchen-<tag>.zip.001, .002 ... instead of the zip itself; version.json then lists them in "parts"
  (name, size, sha256 of each) next to the size and sha256 of the whole zip. Launcher 1.0.3+ downloads the pieces,
  checks them and joins them; a zip under the limit is published as one file, as before.
@@ -23,7 +23,7 @@ param(
   [string]$Target = '',
   [string]$Launcher = (Join-Path $PSScriptRoot '..\launcher\dist'),
   [string]$Out = (Join-Path $env:TEMP 'ak_release'),
-  [long]$MaxAsset = 1900000000,
+  [long]$MaxAsset = 500000000,
   [switch]$SkipZip,
   [switch]$PackOnly
 )
@@ -89,16 +89,30 @@ if ($PackOnly) {
 }
 # gh writes to stderr (e.g. 'release not found'): with Stop that would end the script, exit codes are checked instead
 $ErrorActionPreference = 'Continue'
+# The release is made as a draft, the files go up one by one with retries (one broken connection used to fail everything with
+# HTTP 422), their sizes are checked, and only then it is published: the launcher never sees half a release.
 gh release view $Tag -R $Repo 2>&1 | Out-Null
-if ($LASTEXITCODE -eq 0) {
-  gh release upload $Tag @files -R $Repo --clobber
-} else {
+$isNew = $LASTEXITCODE -ne 0
+if ($isNew) {
   if (-not $Title) { $Title = $Tag }
-  $args2 = @('release', 'create', $Tag) + $files + @('-R', $Repo, '--prerelease', '--title', $Title, '-F', $Notes)
+  $args2 = @('release', 'create', $Tag, '-R', $Repo, '--draft', '--prerelease', '--title', $Title, '-F', $Notes)
   if ($Target) { $args2 += @('--target', $Target) }
   gh @args2
+  if ($LASTEXITCODE -ne 0) { throw 'gh release create failed' }
 }
-if ($LASTEXITCODE -ne 0) { throw 'gh failed' }
+foreach ($f in $files) {
+  $name = Split-Path $f -Leaf; $len = (Get-Item $f).Length; $done = $false
+  for ($try = 1; $try -le 8 -and -not $done; $try++) {
+    gh release upload $Tag $f -R $Repo --clobber 2>&1 | Out-String | Write-Output
+    $have = gh release view $Tag -R $Repo --json assets --jq (".assets[] | select(.name==\`"$name\`") | .size")
+    $done = "$have" -eq "$len"
+    "{0} {1} try {2}: {3}" -f $(if ($done) { 'UP' } else { 'AGAIN' }), $name, $try, $have
+    if (-not $done) { Start-Sleep 5 }
+  }
+  if (-not $done) { throw "upload failed: $name" }
+}
+gh release edit $Tag -R $Repo --draft=false --prerelease
+if ($LASTEXITCODE -ne 0) { throw 'gh release edit failed' }
 # keep the stable launcher link (release 'launcher-latest') in sync with the newest exe
 $le = Join-Path $Launcher 'AntKitchenLauncher.exe'; $lv = Join-Path $Launcher 'launcher-version.txt'
 if ((Test-Path $le) -and (Test-Path $lv)) { gh release upload launcher-latest $le $lv -R $Repo --clobber }
