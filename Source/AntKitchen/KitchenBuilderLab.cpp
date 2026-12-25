@@ -1,4 +1,4 @@
-﻿#include "KitchenBuilder.h"
+#include "KitchenBuilder.h"
 #include "AntLook.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "HAL/IConsoleManager.h"
@@ -281,7 +281,7 @@ void AKitchenBuilder::ApplyFlatLight()
 		{
 			// (no window there: the bulb burns all day)
 			const bool bInner = AntLook::Real() && LampInner.IsValidIndex(i) && LampInner[i] != 0;
-			L->SetIntensity((MainLampBase.IsValidIndex(i) ? MainLampBase[i] : 18.f) * (bInner ? FMath::Max(A.Lamp, 0.045f) : A.Lamp));
+			L->SetIntensity((MainLampBase.IsValidIndex(i) ? MainLampBase[i] : 18.f) * (bInner ? FMath::Max(A.Lamp, 0.013f) : A.Lamp));
 			// (the bathroom and the toilet have a cold tube: rooms of one flat never share one light)
 			L->SetLightColor(bInner && LampInner[i] == 2 ? FLinearColor(0.80f, 0.95f, 1.f) : A.LampC);
 		}

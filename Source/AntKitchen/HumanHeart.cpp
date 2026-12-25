@@ -136,7 +136,7 @@ namespace
 			}
 		}
 	};
-	FFaceRig& FaceRig() { static FFaceRig R; return R; }
+	FFaceRig& FaceRig(bool bGran) { static FFaceRig R[2]; return R[bGran ? 1 : 0]; }
 
 	FFace Mix(const FFace& A, const FFace& B, float K)
 	{
@@ -151,7 +151,8 @@ USkinnedMeshComponent* AHumanCharacter::MakeFaceLead(AActor* Owner, USkinnedMesh
 	static const bool bOff = FParse::Param(FCommandLine::Get(), TEXT("AntStillFace"));
 	USkeletalMesh* Face = FaceC ? FaceC->GetSkeletalMeshAsset() : nullptr;
 	const USkeletalMesh* Body = BodySkin ? Cast<USkeletalMesh>(BodySkin->GetSkinnedAsset()) : nullptr;
-	if (bOff || !Face || !Body || !(FaceRig().bOk || FaceRig().Init(Face, Body))) { return nullptr; }
+	const bool bGran = Face && Face->GetName().Contains(TEXT("Babka"));
+	if (bOff || !Face || !Body || !(FaceRig(bGran).bOk || FaceRig(bGran).Init(Face, Body))) { return nullptr; }
 	UHumanSkinComponent* L = NewObject<UHumanSkinComponent>(Owner, Fixed ? TEXT("LimbFaceLead") : TEXT("MetaFaceLead"));
 	L->SetupAttachment(BodySkin);
 	L->SetSkinnedAssetAndUpdate(Face);
@@ -161,9 +162,16 @@ USkinnedMeshComponent* AHumanCharacter::MakeFaceLead(AActor* Owner, USkinnedMesh
 	L->SetVisibility(false);
 	L->RegisterComponent();
 	Owner->AddInstanceComponent(L);
-	if (Fixed) { FaceRig().Pose(*Fixed, GFace[(int32)EHumanMood::Dead], FVector2D(6.f, 8.f), L->Comp); L->RefreshBoneTransforms(); }
+	if (Fixed) { FaceRig(bGran).Pose(*Fixed, GFace[(int32)EHumanMood::Dead], FVector2D(6.f, 8.f), L->Comp); L->RefreshBoneTransforms(); }
 	FaceC->SetLeaderPoseComponent(L);
 	return L;
+}
+
+bool AHumanCharacter::FaceEyes(FVector* Out) const
+{
+	const FFaceRig& R = FaceRig(Fig == HumanFig::Grandma);
+	Out[0] = R.EyeAt[0]; Out[1] = R.EyeAt[1];
+	return R.bOk;
 }
 
 void AHumanCharacter::PoseFace(const TArray<FTransform>& BodyComp)
@@ -200,7 +208,7 @@ void AHumanCharacter::PoseFace(const TArray<FTransform>& BodyComp)
 	}
 	F.Jaw = FMath::Clamp(F.Jaw, 0.f, 27.f);
 	EyeLook = FMath::Lerp(EyeLook, Glance, FMath::Min(1.f, Dt * 22.f));
-	FaceRig().Pose(BodyComp, F, EyeLook, L->Comp);
+	FaceRig(Fig == HumanFig::Grandma).Pose(BodyComp, F, EyeLook, L->Comp);
 	L->RefreshBoneTransforms();
 }
 

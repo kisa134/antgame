@@ -301,7 +301,7 @@ public:
 	bool HasArm(int32 Side) const { return !((LostLimbs >> Side) & 1) && !((OpenBreak >> Side) & 1); }
 	int32 LostLegs() const { return ((LostLimbs >> 2) & 1) + ((LostLimbs >> 3) & 1); }
 	/** The piece of the MetaHuman's skin that goes with a limb, hung on Parent (HumanMeta.cpp). */
-	static void BuildMetaLimb(AActor* Owner, USceneComponent* Parent, uint8 Limb, const FQuat& Q, const FVector& Mid);
+	static void BuildMetaLimb(AActor* Owner, USceneComponent* Parent, uint8 Limb, uint8 InFig, const FQuat& Q, const FVector& Mid);
 	void TryPunch(int32 Side, const FVector& Point);
 	void ReleaseGrip(int32 Side, const FVector& Fling);
 	bool IsGripping() const { return Grips[0].Type != FGrip::None || Grips[1].Type != FGrip::None; }
@@ -627,6 +627,12 @@ private:
 	/** The Dad's skinned MetaHuman body that is drawn over the hidden segments (HumanMeta.cpp). Cosmetic, local. */
 	void SetupMetaBody();
 	void PoseMetaBody();
+	/** v15.14: Grandma's housecoat and glasses over the MetaHuman body. */
+	void BuildGranWear();
+	void PoseGranWear(const TArray<FTransform>& C);
+	bool FaceEyes(FVector* Out) const;
+	UPROPERTY() class UProceduralMeshComponent* GranSkirt = nullptr;
+	UPROPERTY() class UProceduralMeshComponent* GranGlasses = nullptr;
 	UPROPERTY() UPoseableMeshComponent* MetaBody = nullptr;
 	UPROPERTY() TArray<USkeletalMeshComponent*> MetaParts;
 	UPROPERTY() TArray<UPrimitiveComponent*> MetaHair;

@@ -224,7 +224,7 @@ FVector HumanGore::BuildPart(AActor* Owner, USceneComponent* Parent, uint8 Limb,
 		C->ComponentTags.Add(TEXT("Part"));
 		C->RegisterComponent();
 	}
-	if (bSkin) { AHumanCharacter::BuildMetaLimb(Owner, Parent, Limb, Q, Mid); }
+	if (bSkin) { AHumanCharacter::BuildMetaLimb(Owner, Parent, Limb, Fig, Q, Mid); }
 	// the cut: meat, and the bone in it
 	const float Cut = (Limb == HeadOff ? 165.f : Limb >= LegL ? 165.f : 118.f) * FK;
 	const FVector At = Q.RotateVector(J - Mid) * FK;
