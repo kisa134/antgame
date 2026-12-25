@@ -259,6 +259,7 @@ void AHumanCharacter::RagLayer(float Dt)
 	for (int32 p = 0; p < RP::N; ++p) { T[p] = T0[p]; }
 	bool bPin[2] = { false, false };
 	bool bArm[2] = { false, false };
+	bool bWind[2] = { false, false };   // the button is down, it is not a reach yet: the fist goes back (HumanFeel.cpp)
 	const float LU = (float)FVector::Dist(G.Rest[RP::ShL], G.Rest[RP::ElL]), LF = (float)FVector::Dist(G.Rest[RP::ElL], G.Rest[RP::WrL]);
 	const FVector Fwd = Body.GetUnitAxis(EAxis::X), Right = Body.GetUnitAxis(EAxis::Y);
 	const float Now = W->GetTimeSeconds();
@@ -269,6 +270,8 @@ void AHumanCharacter::RagLayer(float Dt)
 		const bool bReach = (HandBits >> s) & 1, bGrip = (HandBits >> (s + 2)) & 1;
 		const float PT = Now - PunchAt[s];
 		const bool bPunch = PT >= 0.f && PT < 0.30f;
+		bWind[s] = !bPunch && !bReach && !bGrip && !bRag && HandDownAt[s] >= 0.f && IsLocallyControlled();
+		if (bWind[s]) { bArm[s] = true; continue; }
 		if ((!bReach && !bGrip && !bPunch) || bRag) { continue; }
 		const FVector Sh = T0[RP::ShL + s];
 		const FVector Goal = bPunch ? PunchTo[s] : bGrip ? FVector(s == 0 ? GripAtL : GripAtR) : FVector(s == 0 ? HandGoalL : HandGoalR);
@@ -277,7 +280,7 @@ void AHumanCharacter::RagLayer(float Dt)
 		const float Far = (float)D.Size(), Reach = (LU + LF) * 0.97f;
 		// too far for the arm alone: the shoulders go after it; low: he bends and squats
 		const float Over = FMath::Clamp(Far - Reach * 0.85f, 0.f, 900.f * FK) * (bPunch ? 0.5f : 0.75f);
-		Lean += D.GetSafeNormal() * Over;
+		Lean += D.GetSafeNormal() * Over * (bReach && !bGrip && HandAim.SizeSquared() > 36.f ? 0.45f : 1.f);
 		Down = FMath::Max(Down, FMath::Clamp((float)(Sh.Z - Goal.Z) - Reach * 0.9f, 0.f, 800.f * FK));
 		bArm[s] = true;
 		bPin[s] = bGrip;
@@ -309,6 +312,7 @@ void AHumanCharacter::RagLayer(float Dt)
 		const bool bPunch = PT >= 0.f && PT < 0.30f;
 		FVector Goal = bPunch ? PunchTo[s] : bPin[s] ? FVector(s == 0 ? GripAtL : GripAtR) : FVector(s == 0 ? HandGoalL : HandGoalR);
 		if (bPunch && PT < 0.06f) { Goal = T[RP::ShL + s] - Fwd * 260.f * FK - FVector(0.f, 0.f, 150.f * FK); }   // a short wind-up
+		if (bWind[s]) { Goal = T[RP::ShL + s] - Fwd * 230.f * FK - FVector(0.f, 0.f, 170.f * FK) + Right * (s == 0 ? -170.f : 170.f) * FK; }
 		FVector Pole;
 		T[RP::ElL + s] = TwoBone(T[RP::ShL + s], Goal, LU, LF, FVector(0.f, 0.f, -0.8f) + Right * (s == 0 ? -0.6f : 0.6f) - Fwd * 0.2f, -FVector::UpVector, Pole);
 		T[RP::WrL + s] = Goal;
@@ -348,8 +352,16 @@ void AHumanCharacter::RagLayer(float Dt)
 	const FVector Squirm = bRag && !bManDead ? FVector(RagInput).GetClampedToMaxSize(1.f) * (Now - G.TouchAt < 0.12f ? 6200.f : 1700.f) : FVector::ZeroVector;
 
 	const float DtC = FMath::Min(Dt, 0.05f);
-	const int32 Sub = FMath::Clamp(FMath::CeilToInt(DtC * 120.f), 1, 6);
-	const float h = DtC / Sub;
+	// the blow sticks in what it hit: for a blink nothing of him moves (the points only go along with the capsule)
+	const bool bStuck = !bLoose && InHitStop();
+	if (bStuck)
+	{
+		const FVector Mv = GetVelocity() * Dt;
+		for (int32 p = 0; p < RP::N; ++p) { G.X[p] += Mv; }
+		for (int32 s = 0; s < 2; ++s) { PunchAt[s] += Dt; }
+	}
+	const int32 Sub = bStuck ? 0 : FMath::Clamp(FMath::CeilToInt(DtC * 120.f), 1, 6);
+	const float h = DtC / FMath::Max(1, Sub);
 	const FVector TPrevPel = G.T[RP::Pel];
 	FVector TV[RP::N];
 	for (int32 p = 0; p < RP::N; ++p) { TV[p] = ((T[p] - G.T[p]) / Dt).GetClampedToMaxSize(7000.f); }
@@ -371,7 +383,7 @@ void AHumanCharacter::RagLayer(float Dt)
 				if (Side >= 0 && bArm[Side])
 				{
 					const bool bPunch = Now - PunchAt[Side] < 0.30f;
-					Mu.W = bPunch ? 38.f : 17.f; Mu.Z = 0.7f; Mu.Throw = 1.f;
+					Mu.W = bPunch ? 38.f : bWind[Side] ? 26.f : 22.f; Mu.Z = 0.7f; Mu.Throw = 1.f;
 				}
 				else
 				{
@@ -575,6 +587,7 @@ void AHumanCharacter::RagImpact(int32 P, const FHitResult& Hit, const FVector& V
 		HeadBang(Vn, N);
 	}
 	AntAudio::Everyone(this, EAntSfx::SoftThud, At, FMath::Clamp(Vn / 2600.f * (Kg > 30.f ? 1.3f : 0.7f), 0.25f, 1.7f));
+	if (Vn > 1000.f) { Feel(EHumanFeel::Land, FMath::Clamp(Vn / 4200.f * (Kg > 14.f ? 1.f : 0.35f), 0.1f, 1.3f), At, -N); }
 	// The trunk comes down: whoever is under it, the floor jumps.
 	if ((P == RP::Pel || P == RP::Chs) && Vn > 1300.f && Now - G.SlamAt > 0.45f)
 	{
@@ -604,6 +617,7 @@ void AHumanCharacter::RagImpact(int32 P, const FHitResult& Hit, const FVector& V
 		for (TActorIterator<ACritter> It(W); It; ++It) { if (FVector::Dist2D(It->GetActorLocation(), At) < 5000.f) { It->Scare(At, TEXT("грохот")); } }
 		AntSfx::Everyone(this, AntSfx::Stomp, At, FMath::Lerp(0.8f, 0.6f, FMath::Min(1.f, K)));
 		MulticastSlam(At, K);
+		AntAudio::Everyone(this, EAntSfx::BodyFall, At, FMath::Clamp(0.6f + 0.6f * K, 0.6f, 1.5f));
 		if (AAntKitchenGameMode* GM = W->GetAuthGameMode<AAntKitchenGameMode>()) { GM->MakeNoise(At, FMath::Min(1.f, K), AntNoise::Crash, this, nullptr); }
 		UE_LOG(LogTemp, Display, TEXT("ANTRAG slam at %s vn %.0f k %.2f: %d ants under him"), *At.ToCompactString(), Vn, K, Dead);
 	}
@@ -636,6 +650,7 @@ void AHumanCharacter::Landed(const FHitResult& Hit)
 	}
 	Shockwave(P, 1800.f, 0.7f, TEXT("прыжок"));
 	Jolt(FVector::DownVector, 0.5f, 0);
+	Feel(EHumanFeel::Land, FMath::Clamp(Vz / 3000.f, 0.4f, 1.5f), P, FVector::DownVector);
 	AntSfx::Everyone(this, AntSfx::Stomp, P, 0.85f);
 	MulticastSlam(P, 0.5f);
 }
@@ -653,7 +668,7 @@ bool AHumanCharacter::TryGrip(int32 Side, const FVector& Goal)
 {
 	UWorld* W = GetWorld();
 	const FVector P = HandNow(Side);
-	const FVector Look = FVector::Dist(P, Goal) < 520.f ? Goal : P;
+	const FVector Look = FVector::Dist(P, Goal) < (bGripAnts ? 760.f : 520.f) ? Goal : P;
 	TArray<FOverlapResult> Hits;
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(HumanGrip), false, this);
 	FCollisionObjectQueryParams OQ;
@@ -665,6 +680,7 @@ bool AHumanCharacter::TryGrip(int32 Side, const FVector& Goal)
 	{
 		UPrimitiveComponent* C = O.GetComponent();
 		AActor* A = O.GetActor();
+		if (bGripAnts && !Cast<AAntCharacter>(A)) { continue; }
 		if (!C || !A || A == this || C->ComponentHasTag(TEXT("AntsOnly")) || A == Grips[1 - Side].A.Get()) { continue; }
 		FVector Pt;
 		if (C->GetClosestPointOnCollision(Look, Pt) <= 0.f) { Pt = C->Bounds.GetBox().GetClosestPointTo(Look); if (FVector::Dist(Pt, Look) < 1.f) { Pt = Look; } }
@@ -717,7 +733,8 @@ bool AHumanCharacter::TryGrip(int32 Side, const FVector& Goal)
 	G = B;
 	G.Since = W->GetTimeSeconds();
 	if (B.C.IsValid()) { G.Local = B.C->GetComponentTransform().InverseTransformPosition(B.At); }
-	AntAudio::Everyone(this, EAntSfx::SlipperSlap, B.At, 0.5f);
+	AntAudio::Everyone(this, EAntSfx::GripHand, B.At, 0.9f);
+	Feel(EHumanFeel::Grip, FMath::Clamp(0.5f + GripKg(B.A.Get()) / 40.f, 0.5f, 1.4f), B.At, B.At - P);
 	UE_LOG(LogTemp, Display, TEXT("ANTHAND %d grips %s (type %d)"), Side, *GetNameSafe(B.A.Get()), (int32)B.Type);
 	return true;
 }
@@ -727,6 +744,7 @@ void AHumanCharacter::ReleaseGrip(int32 Side, const FVector& Fling)
 	FGrip& G = Grips[Side];
 	if (G.Type == FGrip::None) { return; }
 	const FVector HV = Rig.Rag.bInit ? Rig.Rag.V[RP::WrL + Side] : GetVelocity();
+	if (!Fling.IsNearlyZero()) { Feel(EHumanFeel::Throw, FMath::Clamp(0.6f + GripKg(G.A.Get()) / 40.f, 0.6f, 1.4f), HandNow(Side), Fling); AntAudio::Everyone(this, EAntSfx::EffortGrunt, GetActorLocation() + FVector(0.f, 0.f, 1000.f), 1.f); }
 	if (AActor* A = G.A.Get())
 	{
 		if (G.Type == FGrip::Ant)
@@ -788,6 +806,13 @@ void AHumanCharacter::TickHands(float Dt)
 			{
 				const FVector Sh = Segs[s == 0 ? HumanSeg::UpperArmL : HumanSeg::UpperArmR]->GetComponentLocation();
 				const bool bGrip = (HandBits >> (s + 2)) & 1;
+				if (HandAim.SizeSquared() > 36.f)
+				{
+					// led by the mouse
+					const FRotator CR = Controller->GetControlRotation();
+					Goal[s] = Sh + FRotator(FMath::Clamp((float)FRotator::NormalizeAxis(CR.Pitch) + (float)HandAim.Y, -80.f, 85.f), (float)(CR.Yaw + HandAim.X), 0.f).Vector() * 960.f + FVector(0.f, 0.f, 90.f);
+					continue;
+				}
 				Goal[s] = (!bGrip && FVector::Dist(P, Sh) < 2300.f) ? P : Sh + D * 1150.f + FVector(0.f, 0.f, 130.f);
 			}
 		}
@@ -810,6 +835,21 @@ void AHumanCharacter::TickHands(float Dt)
 
 	// ---- the server: what the hands hold
 	const bool bCan = !IsDown() && !bKnockedOut && !bStunned && Act.Kind != HumanAct::Sit;
+	{
+		// the load he has now, and the groan when it does not want to come
+		float Kg = 0.f, Pull = 0.f;
+		for (int32 s = 0; s < 2; ++s)
+		{
+			const FGrip& G = Grips[s];
+			if (G.Type == FGrip::None || (s == 1 && Grips[0].A == G.A)) { continue; }
+			Kg += G.Type == FGrip::Person ? 60.f : G.Type == FGrip::Fixed ? 40.f : G.Type == FGrip::Ant ? 0.1f : GripKg(G.A.Get());
+			const FVector Sh0 = Segs[s == 0 ? HumanSeg::UpperArmL : HumanSeg::UpperArmR]->GetComponentLocation();
+			Pull = FMath::Max(Pull, (float)FVector::Dist(Sh0 + (FVector(s == 0 ? HandGoalL : HandGoalR) - Sh0).GetClampedToMaxSize(1080.f), FVector(s == 0 ? GripAtL : GripAtR)));
+		}
+		HeldKg = Kg;
+		StrainFor = (Kg > 9.f && Pull > 420.f) ? StrainFor + Dt : 0.f;
+		if (StrainFor > 0.45f) { StrainFor = -2.4f; AntAudio::Everyone(this, EAntSfx::StrainGroan, GetActorLocation() + FVector(0.f, 0.f, 1000.f), 1.f); }
+	}
 	for (int32 s = 0; s < 2; ++s)
 	{
 		FGrip& G = Grips[s];
@@ -895,6 +935,7 @@ void AHumanCharacter::TickHands(float Dt)
 		if (FVector::Dist(Gp, Sh) > 2100.f) { ReleaseGrip(s, FVector::ZeroVector); continue; }
 		(s == 0 ? GripAtL : GripAtR) = Gp;
 	}
+	SwingHands(Dt);
 }
 
 void AHumanCharacter::ApplyHands(uint8 Bits, const FVector& L, const FVector& R, const FVector& In)
@@ -923,7 +964,8 @@ void AHumanCharacter::TryPunch(int32 Side, const FVector& Point)
 	const float Run = 1.f + FMath::Clamp((float)FVector::DotProduct(GetVelocity(), D) / 1500.f, 0.f, 0.8f);
 	const float S = StrengthK * Run;
 	if (GetCharacterMovement()->MovementMode == MOVE_Walking && IsLocallyControlled()) { GetCharacterMovement()->Velocity += D.GetSafeNormal2D() * 260.f; }
-	AntAudio::Everyone(this, EAntSfx::BatWhoosh, To, 0.5f);
+	AntAudio::Everyone(this, EAntSfx::ArmWhoosh, To, 0.9f);
+	if (FMath::FRand() < 0.45f) { AntAudio::Everyone(this, EAntSfx::EffortGrunt, GetActorLocation() + FVector(0.f, 0.f, 1000.f), 0.8f); }
 	FTimerHandle H;
 	GetWorldTimerManager().SetTimer(H, FTimerDelegate::CreateWeakLambda(this, [this, To, D, S]()
 	{
@@ -943,7 +985,8 @@ void AHumanCharacter::TryPunch(int32 Side, const FVector& Point)
 		for (TActorIterator<AKitchenLoot> It(W); It; ++It) { if (!It->bHeld && FVector::Dist(It->GetActorLocation(), To) < 420.f) { It->Kick(D * 1500.f * S + FVector(0.f, 0.f, 350.f), To); } }
 		for (TActorIterator<AKitchenProp> It(W); It; ++It) { if (FVector::Dist(It->GetActorLocation(), To) < 420.f) { It->Jolt(D * 1500.f * S + FVector(0.f, 0.f, 350.f), this); } }
 		const int32 Folk = HitHousehold(To, 480.f, D, S);
-		if (N + Ants + Folk > 0) { AntAudio::Everyone(this, EAntSfx::SlipperSlap, To, 1.1f); }
+		if (N + Ants + Folk > 0) { AntAudio::Everyone(this, Folk > 0 ? EAntSfx::PunchFlesh : EAntSfx::SlipperSlap, To, 1.1f); }
+		Feel(Folk > 0 ? EHumanFeel::HitFlesh : N + Ants > 0 ? EHumanFeel::HitThing : EHumanFeel::Swing, 0.9f * FMath::Min(S, 1.6f), To, D);
 		UE_LOG(LogTemp, Display, TEXT("ANTHAND punch at %s: %d things, %d ants, %d household"), *To.ToCompactString(), N, Ants, Folk);
 	}), 0.13f, false);
 }
@@ -952,6 +995,7 @@ void AHumanCharacter::ServerPunch_Implementation(uint8 Side, FVector_NetQuantize
 
 void AHumanCharacter::MulticastPunch_Implementation(uint8 Side, FVector_NetQuantize To)
 {
+	if (IsLocallyControlled() && !HasAuthority() && GetWorld()->GetTimeSeconds() - PunchAt[Side & 1] < 0.32f) { return; }   // shown already (HandReleased)
 	PunchAt[Side & 1] = GetWorld()->GetTimeSeconds();
 	PunchTo[Side & 1] = To;
 	Rig.PTwistV += (Side ? -1.f : 1.f) * 260.f;
@@ -966,6 +1010,7 @@ void AHumanCharacter::HandPressed(int32 Side)
 	if (Side == 1 && Tool == 2) { ServerSetSpray(true); return; }
 	if (Side == 1 && Tool == 1) { FireDownAt = GetWorld()->GetRealTimeSeconds(); ServerCharge(true); return; }   // the newspaper or the weapon: a blow, held: charged
 	HandDownAt[Side] = GetWorld()->GetRealTimeSeconds();
+	Rig.PTwistV += (Side ? 1.f : -1.f) * 110.f;   // the shoulder goes back with the fist
 }
 
 void AHumanCharacter::HandReleased(int32 Side)
@@ -979,7 +1024,9 @@ void AHumanCharacter::HandReleased(int32 Side)
 	if (AimPoint(P, D))
 	{
 		const FVector Sh = Segs[Side == 0 ? HumanSeg::UpperArmL : HumanSeg::UpperArmR]->GetComponentLocation();
-		ServerPunch((uint8)Side, FVector::Dist(P, Sh) < 2600.f ? P : Sh + D * 1600.f);
+		const FVector To = FVector::Dist(P, Sh) < 2600.f ? P : Sh + D * 1600.f;
+		if (!HasAuthority() && !IsDown() && !IsBodyBusy() && HasArm(Side)) { MulticastPunch_Implementation((uint8)Side, Sh + (To - Sh).GetSafeNormal() * FMath::Clamp((float)FVector::Dist(To, Sh), 700.f, 1650.f)); }   // at once here
+		ServerPunch((uint8)Side, To);
 	}
 }
 
@@ -1025,6 +1072,8 @@ void AHumanCharacter::HeadBang(float Vn, const FVector& N)
 {
 	// head first into something hard
 	if (bManDead) { return; }
+	Feel(EHumanFeel::HeadBang, FMath::Clamp(Vn / 5000.f, 0.5f, 1.4f), GetActorLocation(), N);
+	AntAudio::Everyone(this, EAntSfx::HurtGrunt, GetActorLocation() + FVector(0.f, 0.f, 1000.f), 1.f);
 	UGameplayStatics::ApplyDamage(this, (Vn - 2300.f) * 0.06f, nullptr, this, UDamageType::StaticClass());
 	UE_LOG(LogTemp, Display, TEXT("ANTRAG head bang at %.0f uu/s"), Vn);
 }

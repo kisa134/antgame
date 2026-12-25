@@ -342,6 +342,7 @@ void AHumanCharacter::DoJumpImpact()
 	AntAudio::Excite(this, 0.8f, P);
 	AntSfx::Everyone(this, AntSfx::Drop, P, 0.5f);
 	MulticastJolt(FVector::DownVector, 1.2f, 5);
+	Feel(EHumanFeel::Land, 1.5f, P, FVector::DownVector);
 	if (AAntKitchenGameMode* GM = W->GetAuthGameMode<AAntKitchenGameMode>())
 	{
 		GM->MakeNoise(P, 1.f, AntNoise::Crash, this, nullptr);
@@ -392,6 +393,7 @@ int32 AHumanCharacter::HitHousehold(const FVector& P, float Radius, const FVecto
 		}
 		H->Jolt(D2, FMath::Clamp(1.2f * S, 0.8f, 2.5f), 2);
 		H->HurtAt(P, D2, 130.f * S, 1, GetController());
+		AntAudio::Everyone(this, EAntSfx::PunchFlesh, P, FMath::Clamp(S, 0.8f, 1.8f));
 		if (H->IsDown()) { H->StartRag(D2 * 1300.f * S + FVector(0.f, 0.f, 700.f), 0.5f, 2, TEXT("лежачего")); ++N; continue; }
 		H->Topple(D2, TEXT("ударили"));
 		++N;
@@ -443,7 +445,8 @@ void AHumanCharacter::DoKickImpact()
 			++Ants;
 		}
 	}
-	HitHousehold(P, 650.f, Fwd, S);
+	const int32 KickFolk = HitHousehold(P, 650.f, Fwd, S);
+	Feel(KickFolk > 0 ? EHumanFeel::HitFlesh : N + Ants > 0 ? EHumanFeel::HitThing : EHumanFeel::Swing, 0.9f * FMath::Min(S, 1.6f), P, Fwd + FVector(0.f, 0.f, 0.3f));
 	// A punt into something that does not give: the foot stops dead and the body lurches back.
 	FHitResult Hit;
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(HumanKick), false, this);
@@ -590,6 +593,7 @@ void AHumanCharacter::MulticastJolt_Implementation(FVector_NetQuantizeNormal Dir
 	FHumanRig& R = Rig;
 	const FVector DB = GetActorTransform().InverseTransformVectorNoScale(FVector(Dir));
 	const float S = Strength;
+	if (Kind <= 2) { FeelNow(EHumanFeel::Bump, FMath::Min(1.2f, S * (Kind == 2 ? 0.9f : 0.5f)), Dir); }
 	if (Kind == 3 || Kind == 4)
 	{
 		// A bitten hand jerks away (and the arm shakes a little).
@@ -1016,7 +1020,7 @@ void AHumanCharacter::TickHeavyBody(float Dt)
 			// He runs where he runs; hands, blows and aiming turn him to the camera.
 			const bool bFree = !IsDown() && !IsStaggered() && Act.Kind != HumanAct::Sit;
 			if ((HandBits & 15) || bCharging || bSpraying || IsBodyBusy() || Now - FMath::Max(PunchAt[0], PunchAt[1]) < 0.8f) { FaceCamUntil = Now + 0.7f; }
-			const bool bFaceCam = Now < FaceCamUntil || GetLastMovementInputVector().IsNearlyZero();
+			const bool bFaceCam = bFirstPerson || Now < FaceCamUntil || GetLastMovementInputVector().IsNearlyZero();
 			CM->bOrientRotationToMovement = bFree && !bFaceCam;
 			CM->bUseControllerDesiredRotation = bFree && bFaceCam;
 			CM->RotationRate = FRotator(0.f, FMath::Lerp(430.f, 220.f, SprintRamp) / MK, 0.f);
@@ -1114,6 +1118,8 @@ void AHumanCharacter::TickKeyScript()
 		else if (S.Op == TEXT("tool")) { ServerSetTool((uint8)Num(1, 0.f)); }
 		else if (S.Op == TEXT("lhand") || S.Op == TEXT("rhand")) { const int32 Sd = S.Op == TEXT("rhand") ? 1 : 0; if (Num(1, 1.f) > 0.5f) { HandPressed(Sd); } else { HandReleased(Sd); } }
 		else if (S.Op == TEXT("throw")) { OnThrowPressed(); }
+		else if (S.Op == TEXT("eyes")) { ToggleEyes(); }
+		else if (S.Op == TEXT("mouse")) { DevMouse = FVector2D(Num(1, 0.f), Num(2, 0.f)); DevMouseUntil = Now + Num(3, 0.3f); }
 		else if (S.Op == TEXT("grab")) { OnGrabPressed(); }
 		else if (S.Op == TEXT("aim") && Controller) { Controller->SetControlRotation(FRotator(Num(2, -12.f), Num(1, 0.f), 0.f)); }
 		else if (S.Op == TEXT("shot"))
@@ -1139,16 +1145,37 @@ void AHumanCharacter::TickCamera(float Dt)
 	const float WalkK = FMath::Clamp(Speed / 700.f, 0.f, 1.6f);
 	// A heavy stride: the view sways side to side with the steps and dips on each footfall; it lurches with the body.
 	CamBob += Dt * (1.1f + 0.7f * SprintRamp) * 2.f * PI * FMath::Min(1.f, Speed / 250.f);
-	const FVector Bob(0.f, FMath::Sin(CamBob * 0.5f) * 30.f * WalkK, -FMath::Abs(FMath::Sin(CamBob)) * 40.f * WalkK);
+	TickFeel(Dt);
+	const FVector Bob(0.f, FMath::Sin(CamBob * 0.5f) * 22.f * WalkK, 0.f);   // (v15.7: the dips come from the real footfalls, OnFootfall)
 	const FVector Lurch(-Rig.POff.X * 0.5f, -Rig.POff.Y * 0.5f, -FMath::Abs(Rig.PLean) * 4.f);
-	SpringArm->SocketOffset = FMath::VInterpTo(SpringArm->SocketOffset, BaseSocket + Bob + Lurch, Dt, 12.f);
+	if (Fl.Arm <= 0.f) { Fl.Arm = SpringArm->TargetArmLength; Fl.Socket = SpringArm->SocketOffset; Fl.FovBase = Camera->FieldOfView; }
+	Fl.Socket = FMath::VInterpTo(Fl.Socket, BaseSocket + Bob + Lurch + FVector(0.f, 430.f, -60.f) * Fl.Close, Dt, 12.f);
+	SpringArm->SocketOffset = Fl.Socket + Fl.Off;
+	SpringArm->TargetArmLength = Fl.Arm * FMath::Lerp(1.f, 0.70f, Fl.Close);
 	// loose: the camera comes down to him
 	const float ArmZ = (Act.Kind == HumanAct::Rag && Rig.Rag.bInit) ? FMath::Clamp((float)Rig.Rag.X[FHumanRag::Pel].Z - (float)GetActorLocation().Z + 700.f, -900.f, 1600.f) : 1400.f;
-	const FVector ArmAt = SpringArm->GetRelativeLocation();
-	SpringArm->SetRelativeLocation(FVector(ArmAt.X, ArmAt.Y, FMath::FInterpTo((float)ArmAt.Z, ArmZ, Dt, 5.f)));
-	const float FovT = BaseFov + 10.f * SprintRamp * FMath::Min(1.f, Speed / 1000.f);
-	Camera->SetFieldOfView(FMath::FInterpTo(Camera->FieldOfView, FovT, Dt, 3.f));
-	Camera->SetRelativeRotation(FRotator(0.f, 0.f, Rig.PSide * 0.35f + FMath::Sin(CamBob * 0.5f) * 0.7f * WalkK));
+	CamArmZ = FMath::FInterpTo(CamArmZ, ArmZ, Dt, 5.f);
+	SpringArm->SetRelativeLocation(FVector(0.f, 0.f, CamArmZ));
+	EyesK = FMath::FInterpConstantTo(EyesK, bFirstPerson ? 1.f : 0.f, Dt, 5.f);
+	if (EyesK > 0.f && Controller)
+	{
+		// out of his eyes: the lens goes with the head, eased in the frame of the body, so that a step is a step and not a shake
+		const bool bLoose = Act.Kind == HumanAct::Rag && Rig.Rag.bInit;
+		const FVector HeadAt = Rig.Rag.bInit ? Rig.Rag.X[FHumanRag::Hed] : Segs[HumanSeg::Head]->Bounds.Origin;
+		const FVector Loc = GetActorTransform().InverseTransformPositionNoScale(HeadAt);
+		EyeLocal = EyeLocal.IsZero() ? Loc : FMath::VInterpTo(EyeLocal, Loc, Dt, bLoose ? 16.f : 8.f);
+		const FVector Fw = FRotator(0.f, Controller->GetControlRotation().Yaw, 0.f).Vector();
+		const FVector Eye = GetActorTransform().TransformPositionNoScale(EyeLocal) + Fw * 170.f + FVector(0.f, 0.f, 40.f);
+		const float K = FMath::SmoothStep(0.f, 1.f, EyesK);
+		SpringArm->SetWorldLocation(FMath::Lerp(SpringArm->GetComponentLocation(), Eye, K));
+		SpringArm->SocketOffset = FMath::Lerp(SpringArm->SocketOffset, Fl.Off * 0.22f, K);
+		SpringArm->TargetArmLength *= 1.f - K;
+	}
+	const float FovT = BaseFov + 10.f * SprintRamp * FMath::Min(1.f, Speed / 1000.f) + 8.f * EyesK;
+	Fl.FovBase = FMath::FInterpTo(Fl.FovBase, FovT - 6.f * Fl.Strain, Dt, 3.f);
+	Camera->SetFieldOfView(Fl.FovBase + Fl.Fov);
+	const FVector FR = FeelShakeRot();
+	Camera->SetRelativeRotation(FRotator((float)FR.X, (float)FR.Y, Rig.PSide * 0.35f + FMath::Sin(CamBob * 0.5f) * 0.5f * WalkK + (float)FR.Z));
 }
 
 // ---------------------------------------------------------------------------------------------

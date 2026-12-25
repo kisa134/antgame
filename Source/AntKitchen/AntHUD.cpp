@@ -1031,7 +1031,7 @@ void AAntHUD::DrawHuman(AHumanCharacter* H, AAntGameState* GS)
 		struct FRow { const TCHAR* Key; FString What; bool bReady; };
 		const FRow Rows[] =
 		{
-			{ TEXT("ЛКМ"), FString((H->HandBits & 4) ? TEXT("ЛЕВАЯ ДЕРЖИТ · мышь — тянуть · отпусти — выронить") : TEXT("левая рука: удар · держать — тянуться и хватать")), true },
+			{ TEXT("ЛКМ"), FString((H->HandBits & 4) ? TEXT("ЛЕВАЯ ДЕРЖИТ · мышь — тянуть · отпусти — выронить") : TEXT("левая рука: тычок · держи и ВЕДИ МЫШЬЮ — махнуть, схватить")), true },
 			{ TEXT("ПКМ"), H->Tool == 2 ? FString(TEXT("дихлофос")) : H->Tool == 1 ? FString(H->bCharging ? TEXT("ЗАМАХ... отпусти — сильный удар") : TEXT("удар тем, что в руке · держать — сильный")) : FString((H->HandBits & 8) ? TEXT("ПРАВАЯ ДЕРЖИТ") : TEXT("правая рука: удар · держать — хватать")), H->Tool != 1 || bSwatReady || H->bCharging },
 			{ TEXT("КОЛЕСО / R"), FString::Printf(TEXT("в правой: %s"), H->Tool == 0 ? TEXT("голая рука") : H->Tool == 2 ? TEXT("дихлофос") : TEXT("газета / оружие")), true },
 			{ TEXT("ПРОБЕЛ"), FString(TEXT("прыжок · держать — рухнуть двумя ногами")), true },
@@ -1042,6 +1042,7 @@ void AAntHUD::DrawHuman(AHumanCharacter* H, AAntGameState* GS)
 			{ TEXT("SHIFT"), H->SprintRamp > 0.05f ? FString::Printf(TEXT("бег %d%%"), FMath::RoundToInt(H->SprintRamp * 100.f)) : FString(TEXT("бег")), true },
 			{ TEXT("ПКМ"), FString(TEXT("дихлофос")), true },
 			{ TEXT("F"), FString(TEXT("стряхнуть муравьёв")), true },
+			{ TEXT("V"), FString(H->bFirstPerson ? TEXT("вид со стороны") : TEXT("вид из глаз")), true },
 		};
 		const int32 N = UE_ARRAY_COUNT(Rows);
 		const float RowH = 26.f * S, PW = 500.f * S, PH = RowH * N + 52.f * S;

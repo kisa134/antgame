@@ -189,6 +189,21 @@ namespace
 		D(SlingTwang,  "A_SlingTwang*2",                  1.0f, 0.08f, AttLarge,  KSfx, 2, 0.20f, Count, 0.f, 0.2f),
 		D(StaticCrackle,"A_StaticCrackle*2",              0.8f, 0.10f, AttMedium, KSfx, 3, 0.10f, Count, 0.f, 0.f),
 		D(IceClink,    "A_IceClink*2",                    0.9f, 0.08f, AttMedium, KSfx, 2, 0.10f, Count, 0.f, 0.f),
+		// ---- flesh and effort (v15.7)
+		D(PunchFlesh, "A_PunchFlesh*3", 1.10f, 0.07f, AttHuge, KSfx, 3, 0.05f, Count, 0.f, 0.1f),
+		D(GripHand, "A_GripHand*1", 0.80f, 0.10f, AttLarge, KSfx, 2, 0.08f, Count, 0.f, 0.1f),
+		D(HeavyStep, "A_HeavyStep*2", 0.80f, 0.06f, AttLarge, KSfx, 3, 0.08f, Count, 0.f, 0.1f),
+		D(StabIn, "A_StabIn*1", 1.00f, 0.08f, AttLarge, KSfx, 3, 0.05f, Count, 0.f, 0.1f),
+		D(StabOut, "A_StabOut*1", 1.00f, 0.08f, AttLarge, KSfx, 3, 0.08f, Count, 0.f, 0.1f),
+		D(SliceFlesh, "A_SliceFlesh*1", 1.00f, 0.08f, AttLarge, KSfx, 3, 0.05f, Count, 0.f, 0.1f),
+		D(ChopBone, "A_ChopBone*1", 1.10f, 0.06f, AttHuge, KSfx, 2, 0.10f, Count, 0.f, 0.1f),
+		D(BodyFall, "A_BodyFall*1", 1.00f, 0.06f, AttHuge, KSfx, 2, 0.20f, Count, 0.f, 0.1f),
+		D(MeatDrop, "A_MeatDrop*1", 0.90f, 0.10f, AttLarge, KSfx, 3, 0.08f, Count, 0.f, 0.1f),
+		D(EffortGrunt, "A_EffortGrunt*2", 0.90f, 0.05f, AttHuge, KVoice, 1, 0.45f, Count, 0.f, 0.1f),
+		D(StrainGroan, "A_StrainGroan*1", 0.85f, 0.05f, AttHuge, KVoice, 1, 2.20f, Count, 0.f, 0.1f),
+		D(BloodSpurt, "A_BloodSpurt*1", 0.80f, 0.12f, AttMedium, KSfx, 3, 0.15f, Count, 0.f, 0.1f),
+		D(ArmWhoosh, "A_ArmWhoosh*1", 0.80f, 0.10f, AttLarge, KSfx, 2, 0.10f, Count, 0.f, 0.1f),
+		D(HurtGrunt, "A_HurtGrunt*1", 1.00f, 0.06f, AttHuge, KVoice, 1, 0.60f, Count, 0.f, 0.1f),
 	};
 #undef D
 	static_assert(UE_ARRAY_COUNT(Table) == (int32)EAntSfx::Count, "one AntAudio table row per EAntSfx, in order");
@@ -208,7 +223,8 @@ namespace
 		TEXT("CatPurr"), TEXT("CatHiss"), TEXT("CatPounce"), TEXT("DogSnort"), TEXT("DogBark"), TEXT("DogSniff"), TEXT("DogEat"), TEXT("Broom"), TEXT("KidGiggle"), TEXT("KidShout"),
 		TEXT("SpiderSkitter"), TEXT("AmbFridge"), TEXT("AmbClock"), TEXT("AmbDrip"), TEXT("AmbDay"), TEXT("AmbEvening"), TEXT("AmbNight"),
 		TEXT("Sneeze"), TEXT("EarSlap"), TEXT("PocketRustle"), TEXT("Heartbeat"),
-		TEXT("PowerDown"), TEXT("PowerUp"), TEXT("BreakerClick"), TEXT("MicroBeep"), TEXT("FlourWhoosh"), TEXT("SlingTwang"), TEXT("StaticCrackle"), TEXT("IceClink") };
+		TEXT("PowerDown"), TEXT("PowerUp"), TEXT("BreakerClick"), TEXT("MicroBeep"), TEXT("FlourWhoosh"), TEXT("SlingTwang"), TEXT("StaticCrackle"), TEXT("IceClink"),
+		TEXT("PunchFlesh"), TEXT("GripHand"), TEXT("HeavyStep"), TEXT("StabIn"), TEXT("StabOut"), TEXT("SliceFlesh"), TEXT("ChopBone"), TEXT("BodyFall"), TEXT("MeatDrop"), TEXT("EffortGrunt"), TEXT("StrainGroan"), TEXT("BloodSpurt"), TEXT("ArmWhoosh"), TEXT("HurtGrunt") };
 	static_assert(UE_ARRAY_COUNT(Names) == (int32)EAntSfx::Count, "one name per EAntSfx");
 
 	/** "A_Name*N S_Old" -> package paths (no probing for files that may not exist: a packaged build logs every miss). */

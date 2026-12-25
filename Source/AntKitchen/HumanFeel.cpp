@@ -3,7 +3,12 @@
 // Server: Feel() from wherever something landed; the owner's machine: ClientFeel, TickFeel. -AntNoFeel: none of it.
 #include "HumanCharacter.h"
 #include "AntAudio.h"
+#include "AntWreck.h"
+#include "KitchenLoot.h"
+#include "KitchenInteractables.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Misc/CommandLine.h"
@@ -130,6 +135,8 @@ void AHumanCharacter::TickFeel(float Dt)
 		Fl.NextRumble = Now + 0.12f;
 		if (APlayerController* PC = Cast<APlayerController>(GetController())) { PC->PlayDynamicForceFeedback(0.35f * Fl.Strain, 0.13f, true, false, true, false); }
 	}
+	if (!LeadsHand()) { HandAim = FMath::Vector2DInterpTo(HandAim, FVector2D::ZeroVector, Dt, 14.f); }
+	if (DevMouseUntil > Now) { TurnWeighted((float)DevMouse.X * Dt); LookWeighted((float)DevMouse.Y * Dt); }
 	// ---- hands up: the camera comes in over his shoulder
 	const bool bHands = (HandBits & 15) != 0 || bCharging || Now - FMath::Max(PunchAt[0], PunchAt[1]) < 1.2f || HandDownAt[0] >= 0.f || HandDownAt[1] >= 0.f;
 	Fl.Close = FMath::FInterpTo(Fl.Close, bHands && Act.Kind != HumanAct::Rag ? 1.f : 0.f, Dt, bHands ? 6.f : 1.8f);
@@ -148,5 +155,72 @@ float AHumanCharacter::MouseWeight() const
 	return Load * FMath::Lerp(1.f, 0.72f, SprintRamp) * (InHitStop() ? 0.25f : 1.f) * (bCharging ? 0.8f : 1.f);
 }
 
-void AHumanCharacter::TurnWeighted(float V) { AddControllerYawInput(V * MouseWeight()); }
-void AHumanCharacter::LookWeighted(float V) { AddControllerPitchInput(V * MouseWeight()); }
+void AHumanCharacter::ToggleEyes()
+{
+	bFirstPerson = !bFirstPerson;
+	// his own head is not in his way (its shadow stays)
+	auto Hide = [this](UPrimitiveComponent* C) { if (C) { C->SetOwnerNoSee(bFirstPerson); C->bCastHiddenShadow = true; } };
+	Hide(Segs[HumanSeg::Head]);
+	if (MetaParts.Num() > 0) { Hide(MetaParts[0]); }
+	for (UPrimitiveComponent* H : MetaHair) { Hide(H); }
+	EyeLocal = FVector::ZeroVector;
+}
+
+bool AHumanCharacter::LeadsHand() const
+{
+	const float RT = GetWorld()->GetRealTimeSeconds();
+	return Act.Kind != HumanAct::Rag && ((HandDownAt[0] >= 0.f && RT - HandDownAt[0] > 0.16f) || (HandDownAt[1] >= 0.f && RT - HandDownAt[1] > 0.16f));
+}
+
+// A button held: the mouse leads the hand and the view only follows a little; at the edge of its reach the hand takes the view along.
+void AHumanCharacter::TurnWeighted(float V)
+{
+	const float K = MouseWeight();
+	if (FeelOff() || !LeadsHand()) { AddControllerYawInput(V * K); return; }
+	const float Want = (float)HandAim.X + V * 2.5f * 1.7f * K;
+	const float Edge = bFirstPerson ? 42.f : 58.f;   // (out of his eyes the hand stays in sight)
+	HandAim.X = FMath::Clamp(Want, -Edge, Edge);
+	AddControllerYawInput(V * K * 0.28f + (Want - (float)HandAim.X) / (2.5f * 1.7f));
+}
+
+void AHumanCharacter::LookWeighted(float V)
+{
+	const float K = MouseWeight();
+	if (FeelOff() || !LeadsHand()) { AddControllerPitchInput(V * K); return; }
+	const float Want = (float)HandAim.Y - V * 2.5f * 1.7f * K;
+	HandAim.Y = FMath::Clamp(Want, bFirstPerson ? -30.f : -55.f, bFirstPerson ? 32.f : 65.f);
+	AddControllerPitchInput(V * K * 0.22f - (Want - (float)HandAim.Y) / (2.5f * 1.7f));
+}
+
+/** Server: a hand (and what is in it) thrown fast enough is a blow: as hard as it is fast. */
+void AHumanCharacter::SwingHands(float Dt)
+{
+	if (!IsPlayerControlled() || Dt < 1.e-4f || !Rig.Rag.bInit) { return; }
+	UWorld* W = GetWorld();
+	const float Now = W->GetTimeSeconds();
+	for (int32 s = 0; s < 2; ++s)
+	{
+		const FGrip& G = Grips[s];
+		FVector X = HandNow(s);
+		float Kg = 0.f;
+		if ((G.Type == FGrip::Phys || G.Type == FGrip::Wreck) && G.C.IsValid()) { X = G.C->Bounds.Origin; Kg = GripKg(G.A.Get()); }
+		const FVector V = SwPrev[s].IsZero() ? FVector::ZeroVector : ((X - SwPrev[s]) / Dt - GetVelocity());
+		SwPrev[s] = X;
+		if (!((HandBits >> s) & 1) || G.Type == FGrip::Person || G.Type == FGrip::Fixed) { SwPrev[s] = FVector::ZeroVector; SwSince[s] = -1.f; continue; }
+		if (SwSince[s] < 0.f) { SwSince[s] = Now; }
+		const float Sp = (float)V.Size();
+		if (Sp < 2400.f || Sp > 40000.f || Now < SwCool[s] || IsDown()) { continue; }
+		const FVector D = V / Sp;
+		const float S = FMath::Clamp(FMath::Square(Sp / 7600.f), 0.12f, 2.2f) * StrengthK * (1.f + FMath::Min(1.2f, Kg / 5.f)) * FMath::Clamp((Now - SwSince[s]) / 0.4f, 0.08f, 1.f);   // (the hand just coming up is not a blow)
+		const float R = Kg > 0.f ? 320.f : 230.f;
+		const int32 Folk = HitHousehold(X, R - 200.f, D, S);
+		int32 N = 0;
+		if (G.Type != FGrip::Wreck) { N = AntWreck::Hit(W, X, R, D * 13.f * S, 14.f * S, this, TEXT("взмах")); }
+		if (Folk + N == 0) { continue; }
+		SwCool[s] = Now + 0.32f;
+		Rig.Rag.V[FHumanRag::WrL + s] *= -0.25f;
+		if (Folk == 0) { AntAudio::Everyone(this, EAntSfx::SlipperSlap, X, 0.6f + 0.4f * S); }
+		Feel(Folk > 0 ? EHumanFeel::HitFlesh : EHumanFeel::HitThing, 0.45f + 0.5f * S, X, D);
+		UE_LOG(LogTemp, Display, TEXT("ANTHAND swing %d at %.0f uu/s: x%.2f, %d household, %d things (%.1f kg in hand)"), s, Sp, S, Folk, N, Kg);
+	}
+}

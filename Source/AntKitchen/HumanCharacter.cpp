@@ -152,6 +152,7 @@ void AHumanCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AHumanCharacter, Health);
+	DOREPLIFETIME_CONDITION(AHumanCharacter, HeldKg, COND_OwnerOnly);
 	DOREPLIFETIME(AHumanCharacter, SprayFuel);
 	DOREPLIFETIME(AHumanCharacter, ShakeReadyTime);
 	DOREPLIFETIME(AHumanCharacter, bSpraying);
@@ -468,8 +469,8 @@ void AHumanCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 	Super::SetupPlayerInputComponent(Input);
 	Input->BindAxis("MoveForward", this, &AHumanCharacter::MoveForward);
 	Input->BindAxis("MoveRight", this, &AHumanCharacter::MoveRight);
-	Input->BindAxis("Turn", this, &APawn::AddControllerYawInput);
-	Input->BindAxis("LookUp", this, &APawn::AddControllerPitchInput);
+	Input->BindAxis("Turn", this, &AHumanCharacter::TurnWeighted);   // v15.7: what he holds slows him
+	Input->BindAxis("LookUp", this, &AHumanCharacter::LookWeighted);
 	Input->BindAxis("TurnRate", this, &AHumanCharacter::TurnRate);
 	Input->BindAxis("LookUpRate", this, &AHumanCharacter::LookUpRate);
 	// The giant's keys (HumanPhys.cpp): LMB a blow (hold: charged), Space a stomp (hold: a jump-stomp), Ctrl/C a kick,
@@ -482,6 +483,7 @@ void AHumanCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 	Input->BindKey(EKeys::MouseScrollDown, IE_Pressed, this, &AHumanCharacter::OnToolPrev);
 	Input->BindKey(EKeys::R, IE_Pressed, this, &AHumanCharacter::OnToolNext);
 	Input->BindKey(EKeys::X, IE_Pressed, this, &AHumanCharacter::OnDivePressed);
+	Input->BindKey(EKeys::V, IE_Pressed, this, &AHumanCharacter::ToggleEyes);
 	Input->BindAction("Jump", IE_Pressed, this, &AHumanCharacter::OnJumpPressed);
 	Input->BindAction("Jump", IE_Released, this, &AHumanCharacter::OnJumpReleased);
 	Input->BindKey(EKeys::LeftControl, IE_Pressed, this, &AHumanCharacter::OnKickPressed);
@@ -1286,6 +1288,7 @@ void AHumanCharacter::Tick(float DeltaSeconds)
 		{
 			bStompPending = false;
 			DoStompImpact();
+			Feel(EHumanFeel::Stomp, 0.75f, GetActorLocation(), FVector::DownVector);
 			AntSfx::Everyone(this, AntSfx::Stomp, StompAim.IsZero() ? GetStompPoint(PendingLeg) : StompAim, FMath::FRandRange(0.9f, 1.1f));
 		}
 

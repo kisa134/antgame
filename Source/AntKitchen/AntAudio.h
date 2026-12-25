@@ -39,6 +39,8 @@ enum class EAntSfx : uint8
 	Sneeze, EarSlap, PocketRustle, Heartbeat,
 	// ---- materials and chain reactions (AntReact.h)
 	PowerDown, PowerUp, BreakerClick, MicroBeep, FlourWhoosh, SlingTwang, StaticCrackle, IceClink,
+	// ---- flesh and effort (v15.7, HumanFeel.cpp)
+	PunchFlesh, GripHand, HeavyStep, StabIn, StabOut, SliceFlesh, ChopBone, BodyFall, MeatDrop, EffortGrunt, StrainGroan, BloodSpurt, ArmWhoosh, HurtGrunt,
 	Count
 };
 

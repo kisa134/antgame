@@ -215,8 +215,7 @@ void AFlyCharacter::Tick(float DeltaSeconds)
 	if (IsLocallyControlled() && Camera && !bBodycam)
 	{
 		BoostFov = FMath::FInterpTo(BoostFov, bBoost ? 1.f : 0.f, DeltaSeconds, 5.f);
-		Camera->SetFieldOfView(95.f + 20.f * BoostFov);
-		if (bBoost) { AddTrauma(0.02f); }
+		Camera->SetFieldOfView(95.f + 10.f * BoostFov);   // (v15.7: no more shaking on the afterburner)
 	}
 	if (!bDead)
 	{

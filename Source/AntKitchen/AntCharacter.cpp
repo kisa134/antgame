@@ -2013,19 +2013,19 @@ void AAntCharacter::ApplyCameraLook()
 	}
 	// A cheap action-camera look: lens fringe, grain, vignette, motion blur, punchy contrast.
 	FPostProcessSettings& P = Camera->PostProcessSettings;
-	P.bOverride_VignetteIntensity = true;      P.VignetteIntensity = bBodycam ? 0.95f : 0.5f;
+	P.bOverride_VignetteIntensity = true;      P.VignetteIntensity = bBodycam ? 0.38f : 0.32f;   // (v15.7: the bodycam is a clean lens now)
 	// The lens fringe (red/cyan edges) belongs to the bodycam only: in the normal view it read as a rendering defect.
-	P.bOverride_SceneFringeIntensity = true;   P.SceneFringeIntensity = bBodycam ? 3.5f : 0.f;
-	P.bOverride_FilmGrainIntensity = true;     P.FilmGrainIntensity = bBodycam ? 0.45f : 0.12f;
-	P.bOverride_MotionBlurAmount = true;       P.MotionBlurAmount = bBodycam ? 0.9f : 0.45f;
+	P.bOverride_SceneFringeIntensity = true;   P.SceneFringeIntensity = bBodycam ? 0.25f : 0.f;
+	P.bOverride_FilmGrainIntensity = true;     P.FilmGrainIntensity = 0.05f;
+	P.bOverride_MotionBlurAmount = true;       P.MotionBlurAmount = bBodycam ? 0.18f : 0.3f;
 	P.bOverride_BloomIntensity = true;         P.BloomIntensity = 1.1f;
-	P.bOverride_ColorSaturation = true;        P.ColorSaturation = FVector4(1.f, 1.f, 1.f, bBodycam ? 0.85f : 1.05f);
+	P.bOverride_ColorSaturation = true;        P.ColorSaturation = FVector4(1.f, 1.f, 1.f, 1.05f);
 	P.bOverride_ColorContrast = true;          P.ColorContrast = FVector4(1.f, 1.f, 1.f, bBodycam ? 1.15f : 1.05f);
 	// Miniature feel: a macro lens. The focus follows what you aim at (UpdateVisuals), only what lies far BEHIND it
 	// goes soft, and the foreground blur is switched off - so the ant, its cargo and the aim point are never blurred.
 	// -AntNoDOF turns it off.
 	static const bool bNoDof = FParse::Param(FCommandLine::Get(), TEXT("AntNoDOF"));
-	bMiniDof = !bNoDof;
+	bMiniDof = !bNoDof && !bBodycam;   // (v15.7: from the head everything is sharp)
 	P.bOverride_DepthOfFieldFocalDistance = true;  P.DepthOfFieldFocalDistance = bMiniDof ? FocusDist : 0.f;
 	P.bOverride_DepthOfFieldFstop = true;          P.DepthOfFieldFstop = 1.2f;
 	P.bOverride_DepthOfFieldSensorWidth = true;    P.DepthOfFieldSensorWidth = 120.f;
@@ -2043,12 +2043,12 @@ void AAntCharacter::ApplyCameraLook()
 		}
 	}
 	Camera->PostProcessBlendWeight = 1.f;
-	Camera->SetFieldOfView(bBodycam ? 112.f : 95.f);
+	Camera->SetFieldOfView(bBodycam ? 104.f : 95.f);
 	SetBodycamNear(bBodycam);   // KAN-44: the lens sits a hair above the head; the project's 2 uu near plane cut the head and the wall in front open
 	// Fisheye-ish lens for the bodycam.
 	if (APlayerController* PC = Cast<APlayerController>(GetController()))
 	{
-		PC->ConsoleCommand(bBodycam ? TEXT("r.Upscale.Panini.D 0.8") : TEXT("r.Upscale.Panini.D 0"), false);
+		PC->ConsoleCommand(bBodycam ? TEXT("r.Upscale.Panini.D 0.3") : TEXT("r.Upscale.Panini.D 0"), false);
 	}
 }
 
@@ -2665,7 +2665,13 @@ void AAntCharacter::UpdateVisuals(float DeltaSeconds)
 		else
 		{
 			SpringArm->bEnableCameraLag = false;
-			SpringArm->TargetOffset = FMath::Lerp(Third, BodycamLens(), FMath::SmoothStep(0.f, 1.f, BodycamAlpha));
+			// v15.7: the lens rides on the head but does not nod with every step: its place in the ant's own frame is eased, and a wall
+			// still pushes it back at once.
+			const FVector Raw = BodycamLens();
+			const FVector Side = FVector::CrossProduct(VisNormal, VisHeading);
+			const FVector Loc(FVector::DotProduct(Raw, VisHeading), FVector::DotProduct(Raw, Side), FVector::DotProduct(Raw, VisNormal));
+			LensLocal = (LensLocal.IsZero() || Loc.SizeSquared() < LensLocal.SizeSquared() * 0.72f) ? Loc : FMath::VInterpTo(LensLocal, Loc, DeltaSeconds, 7.f);
+			SpringArm->TargetOffset = FMath::Lerp(Third, VisHeading * LensLocal.X + Side * LensLocal.Y + VisNormal * LensLocal.Z, FMath::SmoothStep(0.f, 1.f, BodycamAlpha));
 		}
 		const float WantLen = bBodycam ? 0.f : (VisNormal.Z < 0.6f ? 175.f : 125.f) * AntShrink;
 		SpringArm->TargetArmLength = FMath::FInterpTo(SpringArm->TargetArmLength, WantLen, DeltaSeconds, bBodycam ? 12.f : 4.f);
@@ -2703,11 +2709,11 @@ void AAntCharacter::UpdateVisuals(float DeltaSeconds)
 		}
 		LastHealthSeen = Health;
 		Trauma = FMath::Max(0.f, Trauma - DeltaSeconds * 1.4f);
-		const float CamSh = Trauma * Trauma;
-		const float CamWalk = FMath::Min(1.f, Speed / (400.f * SpeedK)) * (bBodycam ? 1.f : 0.35f);
+		const float CamSh = Trauma * Trauma * (bBodycam ? 0.4f : 0.6f);
+		const float CamWalk = (Creature == 1 && !IsCrawling()) ? 0.f : FMath::Min(1.f, Speed / (400.f * SpeedK)) * (bBodycam ? 0.16f : 0.2f);   // (v15.7: calmer; a flying fly does not step)
 		const float CamT = AnimTime;
 		const FRotator Shake(
-			CamSh * 9.f * FMath::PerlinNoise1D(CamT * 23.f) + CamWalk * 1.6f * FMath::Sin(CamT * 21.f) + (bBodycam ? 0.5f * FMath::Sin(CamT * 1.3f) : 0.f),
+			CamSh * 9.f * FMath::PerlinNoise1D(CamT * 23.f) + CamWalk * 1.6f * FMath::Sin(CamT * 21.f) + (bBodycam ? 0.08f * FMath::Sin(CamT * 1.3f) : 0.f),
 			CamSh * 9.f * FMath::PerlinNoise1D(CamT * 23.f + 40.f) + CamWalk * 0.8f * FMath::Sin(CamT * 10.5f),
 			CamSh * 12.f * FMath::PerlinNoise1D(CamT * 23.f + 80.f) + CamWalk * 1.2f * FMath::Sin(CamT * 10.5f + 1.f));
 		Camera->SetRelativeRotation(Shake);

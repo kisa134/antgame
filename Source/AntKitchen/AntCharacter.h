@@ -239,6 +239,8 @@ public:
 	void SetBodycam(bool bOn) { if (bBodycam != bOn) { ToggleBodycam(); } }
 	/** The macro-lens depth of field is on (off with -AntNoDOF). */
 	bool bMiniDof = false;
+	/** The bodycam's lens in the ant's own frame, eased (v15.7). */
+	FVector LensLocal = FVector::ZeroVector;
 	AKitchenLoot* FindNearestLoot(float Radius) const;
 	AKitchenInteractable* FindNearestInteractable(float* OutDistance = nullptr) const;
 	/** (v14.31) How good a target for [E] a thing at Target, Dist away, is: lower wins. A player's look counts: what is under the

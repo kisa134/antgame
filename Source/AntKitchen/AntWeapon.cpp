@@ -106,7 +106,7 @@ void AntWeapons::OnSwingLanded(AHumanCharacter* H, const FVector& Point)
 	{
 		Dir = (H->SwingDir.GetSafeNormal() + FVector(0.f, 0.f, -0.25f)).GetSafeNormal();
 	}
-	AntWreck::Hit(H->GetWorld(), Point, D.Radius * R * (P > 1.2f ? 1.25f : 1.f), Dir * D.Impulse * (1.f + 0.2f * H->Rage) * P, D.WorldDamage * (1.f + 0.25f * H->Rage) * P, H, D.Name);
+	const int32 FeltN = AntWreck::Hit(H->GetWorld(), Point, D.Radius * R * (P > 1.2f ? 1.25f : 1.f), Dir * D.Impulse * (1.f + 0.2f * H->Rage) * P, D.WorldDamage * (1.f + 0.25f * H->Rage) * P, H, D.Name);
 	if (W)
 	{
 		AntAudio::Everyone(H, AntAudio::ForWeapon(W->Kind), Point, (0.6f + 0.25f * D.Tier + 0.1f * H->Rage) * FMath::Min(P, 1.6f));   // the bat's thwack, the pan's clang...
@@ -115,6 +115,7 @@ void AntWeapons::OnSwingLanded(AHumanCharacter* H, const FVector& Point)
 	{
 		AntSfx::Everyone(H, AntSfx::Stomp, Point, FMath::FRandRange(0.6f, 0.75f));
 	}
+	H->Feel(FeltN > 0 ? EHumanFeel::HitThing : EHumanFeel::Swing, (0.5f + 0.25f * D.Tier) * FMath::Min(P, 1.7f), Point, Dir);
 	UE_LOG(LogTemp, Display, TEXT("ANTWEAPON swing %s landed at %s (rage %d, radius %.0f)"), D.Name, *Point.ToCompactString(), (int32)H->Rage, D.Radius * R);
 }
 

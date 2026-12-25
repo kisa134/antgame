@@ -75,6 +75,7 @@ void AHumanAIController::EndMind(AHumanCharacter* H)
 	if (Md == MNone) { return; }
 	if (Md == MAid) { H->EndBusy(); }
 	Md = MNone;
+	H->bGripAnts = false;
 	H->bSprinting = false;
 	H->bWild = false;
 	H->ReleaseGrip(0, FVector::ZeroVector); H->ReleaseGrip(1, FVector::ZeroVector);
@@ -209,6 +210,7 @@ bool AHumanAIController::TickMind(AHumanCharacter* H, AAntCharacter* T, float Dt
 		else if (MdStage == 1)
 		{
 			Face(Ant->GetActorLocation(), -40.f);
+			H->bGripAnts = true;
 			Hand(Ant->GetActorLocation());
 			if (H->Grips[S].Type == AHumanCharacter::FGrip::Ant)
 			{
@@ -455,7 +457,7 @@ bool AHumanAIController::TickMind(AHumanCharacter* H, AAntCharacter* T, float Dt
 			return true;
 		}
 		Face(MdPoint, -20.f);
-		if (FVector::Dist2D(MdPoint, Me) > 1150.f && MdStage == 1) { MoveTowards(H, MdPoint, 1.f); return true; }
+		if (FVector::Dist2D(MdPoint, Me) > 760.f && MdStage == 1 && Age < 2.2f) { MoveTowards(H, MdPoint, 1.f); return true; }
 		if (Age > 0.45f && !H->IsBodyBusy())
 		{
 			Next();
@@ -526,7 +528,7 @@ void AHumanCharacter::TickPlots(float Dt)
 		if (Now > NextSpurt)
 		{
 			NextSpurt = Now + 0.9f;
-			if (HumanGore::Level() > 0) { MulticastBlood(BleedSeg < Segs.Num() ? Segs[BleedSeg]->Bounds.Origin : GetActorLocation(), GetActorForwardVector() + FVector(0.f, 0.f, 0.5f), (uint8)FMath::Clamp(Bleed * 0.5f, 4.f, 14.f)); }
+			if (HumanGore::Level() > 0) { MulticastBlood(BleedSeg < Segs.Num() ? Segs[BleedSeg]->Bounds.Origin : GetActorLocation(), GetActorForwardVector() + FVector(0.f, 0.f, 0.5f), (uint8)FMath::Clamp(Bleed * 0.5f, 4.f, 14.f)); AntAudio::Everyone(this, EAntSfx::BloodSpurt, GetActorLocation(), 0.8f); }
 		}
 		if (Health <= 0.f && !bKnockedOut) { Die(nullptr, TEXT("истёк кровью")); return; }
 	}

@@ -25,6 +25,9 @@ struct FHumanActState
 	UPROPERTY() FVector_NetQuantize Target;
 };
 
+/** What the player of the giant feels (HumanFeel.cpp). */
+enum class EHumanFeel : uint8 { HitFlesh, HitThing, Swing, Grip, Throw, Stomp, Land, Step, Bump, HeadBang };
+
 /**
  * The Human: a giant who stomps ants with slippers and sprays bug spray.
  * Controlled by AHumanAIController, or by a player who pressed H.
@@ -60,7 +63,7 @@ public:
 
 	void SetRage(uint8 NewRage);
 	float GetSprayRange() const { return SprayRange * (1.f + 0.25f * Rage); }
-	float GetWalkSpeed() const { return (bStunned || IsDown()) ? 1.f : bKnockedOut ? (Fig == HumanFig::Kid ? 1000.f : 260.f) : HumanBody::Style(Fig).WalkSpeed * ((Fig == HumanFig::Dad && IsPlayerControlled()) ? 1.25f : 1.f) * (1.f + 0.12f * Rage) * (HasBackAche() ? 0.5f : 1.f) * (LostLegs() == 0 ? 1.f : LostLegs() == 1 ? 0.45f : 0.2f) * (1.f + (SprintMax - 1.f) * SprintRamp); }
+	float GetWalkSpeed() const { return (bStunned || IsDown()) ? 1.f : bKnockedOut ? (Fig == HumanFig::Kid ? 1000.f : 260.f) : HumanBody::Style(Fig).WalkSpeed * ((Fig == HumanFig::Dad && IsPlayerControlled()) ? 1.25f : 1.f) * (1.f + 0.12f * Rage) * (HasBackAche() ? 0.5f : 1.f) * (LostLegs() == 0 ? 1.f : LostLegs() == 1 ? 0.45f : 0.2f) / (1.f + HeldKg / 55.f) * (1.f + (SprintMax - 1.f) * SprintRamp); }
 
 	// ---- The heavy body (HumanPhys.cpp): mass and inertia, momentum that shoves the flat about, the semi-ragdoll, the player's keys ----
 	/** kg: what his momentum is made of (x BodyMassK, the admin's "масса тела"). */
@@ -126,6 +129,39 @@ public:
 	void Sever(int32 Limb, const FVector& Dir, AController* By);
 	void Die(AController* By, const TCHAR* Why);
 	void Revive();
+	// ---- v15.7 (HumanFeel.cpp): the giant in the player's hands
+	/** Server: tell the one who plays him that something landed. */
+	void Feel(EHumanFeel Kind, float Power, const FVector& At, const FVector& Dir);
+	void FeelNow(EHumanFeel Kind, float Power, const FVector& Dir);
+	UFUNCTION(Client, Unreliable) void ClientFeel(uint8 Kind, float Power, FVector_NetQuantize At, FVector_NetQuantizeNormal Dir);
+	bool InHitStop() const;
+	void TickFeel(float Dt);
+	FVector FeelShakeRot() const;
+	float MouseWeight() const;
+	void TurnWeighted(float V);
+	void LookWeighted(float V);
+	/** kg in his hands now. */
+	UPROPERTY(Replicated) float HeldKg = 0.f;
+	struct FFeelState { FVector Rot = FVector::ZeroVector, RotV = FVector::ZeroVector, Off = FVector::ZeroVector, OffV = FVector::ZeroVector, Socket = FVector::ZeroVector; float Fov = 0.f, FovV = 0.f, FovBase = 0.f, StopUntil = -1.f, Strain = 0.f, NextRumble = 0.f, Close = 0.f, Arm = 0.f; };
+	FFeelState Fl;
+	float StrainFor = 0.f;
+	/** [V]: out of his own eyes. */
+	bool bFirstPerson = false;
+	float EyesK = 0.f;
+	float CamArmZ = 1400.f;
+	FVector EyeLocal = FVector::ZeroVector;
+	void ToggleEyes();
+	/** The hand is led by the mouse (a button held): degrees off the view. The faster it is thrown, the harder it lands. */
+	FVector2D HandAim = FVector2D::ZeroVector;
+	bool LeadsHand() const;
+	void SwingHands(float Dt);
+	FVector SwPrev[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	float SwCool[2] = { 0.f, 0.f };
+	float SwSince[2] = { -1.f, -1.f };
+	FVector2D DevMouse = FVector2D::ZeroVector;
+	float DevMouseUntil = -1.f;
+	/** AI: only ants are gripped (HumanMind.cpp). */
+	bool bGripAnts = false;
 	// ---- v15.6 (HumanMind.cpp): what else ants can do to him (server)
 	void TickPlots(float Dt);
 	void BiteSpecials(int32 Seg, const FVector& At, float Damage);

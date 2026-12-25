@@ -294,6 +294,7 @@ void AHumanCharacter::HurtAt(const FVector& At, const FVector& Dir, float Damage
 	}
 	if (bManDead) { return; }
 	LastHurtTime = Now;
+	if (bBig && Fig == HumanFig::Dad) { AntAudio::Everyone(this, EAntSfx::HurtGrunt, GetActorLocation() + FVector(0.f, 0.f, 1000.f), 1.f); }
 	// ankles bitten on the run: over he goes
 	if (Kind == 0 && !IsDown() && GetVelocity().Size2D() > 800.f && At.Z < FeetZ() + 700.f && FMath::FRand() < FMath::Min(0.25f, Damage * 0.012f))
 	{
