@@ -6,6 +6,7 @@
 #include "AntGameState.h"
 #include "AntLab.h"
 #include "AntLabFinish.h"
+#include "AntLabLife.h"
 #include "AntTypes.h"
 #include "Map4.h"
 #include "KitchenArt.h"
@@ -103,6 +104,7 @@ void AKitchenBuilder::BuildLab()
 		AntLabFinish::DressBox(B, C);   // KAN-45: the finish (the structure is hidden behind its panels; collision and tags stay as they are)
 	}
 	AntLabFinish::Build(this, Root, bNoCeiling);   // KAN-45: the panels of walls, floors and ceilings, the joinery
+	AntLabLife::Build(this, Root);   // v15.15: the things and the wear of people who live here
 
 	// KAN-40: the game's own models where the variant has them (the same rows and the same KitchenArt::Add as the kitchen, so
 	// AntWreck's catalog, the movers and the gadgets find them through ArtComponent()).
@@ -174,7 +176,7 @@ void AKitchenBuilder::BuildLab()
 		if (V->Id == TEXT("B")) { LampZ = (R.Id == TEXT("bath") || R.Id == TEXT("hall")) ? 1.75f * V->M : 2.9f * V->M; }   // (the loft: under the mezzanine, or low enough to light the tall ceiling)
 		MainLamps.Add(Lamp(FVector(C.X, C.Y, V->Origin.Z + LampZ) - GetActorLocation(), 18.f, FLinearColor(1.f, 0.95f, 0.88f), Radius, AntRealLight()));
 		MainLampBase.Add(18.f);
-		LampInner.Add((R.Id == TEXT("bath") || R.Id == TEXT("wc")) ? 2 : (R.Id == TEXT("hall") || R.Id == TEXT("corridor")) ? 1 : 0);
+		LampInner.Add((R.Id == TEXT("bath") || R.Id == TEXT("wc")) ? 2 : (R.Id == TEXT("hall") || R.Id == TEXT("corridor")) ? 1 : (V->Id == TEXT("A") && R.Id == TEXT("bedroom")) ? 3 : 0);   // 3: its window looks north, the day comes in grey
 	}
 	if (V->Id == TEXT("B"))   // the mezzanine's own lamp
 	{
@@ -281,9 +283,9 @@ void AKitchenBuilder::ApplyFlatLight()
 		{
 			// (no window there: the bulb burns all day)
 			const bool bInner = AntLook::Real() && LampInner.IsValidIndex(i) && LampInner[i] != 0;
-			L->SetIntensity((MainLampBase.IsValidIndex(i) ? MainLampBase[i] : 18.f) * (bInner ? FMath::Max(A.Lamp, 0.013f) : A.Lamp));
+			L->SetIntensity((MainLampBase.IsValidIndex(i) ? MainLampBase[i] : 18.f) * (bInner ? FMath::Max(A.Lamp, TodIndex == 0 ? (LampInner[i] == 3 ? 0.006f : 0.013f) : LampInner[i] == 3 ? 0.f : 0.045f) : A.Lamp));
 			// (the bathroom and the toilet have a cold tube: rooms of one flat never share one light)
-			L->SetLightColor(bInner && LampInner[i] == 2 ? FLinearColor(0.80f, 0.95f, 1.f) : A.LampC);
+			L->SetLightColor(bInner && (LampInner[i] == 2 || (LampInner[i] == 3 && TodIndex == 0)) ? FLinearColor(0.80f, 0.95f, 1.f) : A.LampC);
 		}
 	}
 	if (TodGrade)

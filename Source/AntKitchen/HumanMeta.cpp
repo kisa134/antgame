@@ -362,7 +362,8 @@ void AHumanCharacter::BuildGranWear()
 	GranSkirt->CreateMeshSection_LinearColor(0, V, T, Nm, UV, Cl, Tn, false);
 	UMaterialInterface* Cloth = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MetaHumans/Babka/Clothing/MI_WI_DefaultGarment_M_DG_bodyShapeB_Shirt.MI_WI_DefaultGarment_M_DG_bodyShapeB_Shirt"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	const int32 Old = Segs[HumanSeg::Pelvis]->GetMaterialIndex(TEXT("Skirt"));
-	GranSkirt->SetMaterial(0, Old != INDEX_NONE ? Segs[HumanSeg::Pelvis]->GetMaterial(Old) : Cloth);
+	UMaterialInterface* Floral = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Home/MI_HM_Floral.MI_HM_Floral"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	GranSkirt->SetMaterial(0, Floral ? Floral : Old != INDEX_NONE ? Segs[HumanSeg::Pelvis]->GetMaterial(Old) : Cloth);
 
 	// the glasses: two rims, a bridge, two temples; in the rest pose of the skin
 	const FMetaRig& R = MetaRig(Fig);
