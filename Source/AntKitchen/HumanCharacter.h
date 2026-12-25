@@ -9,6 +9,8 @@
 class USpringArmComponent;
 class UCameraComponent;
 class UStaticMeshComponent;
+class UPoseableMeshComponent;
+class USkeletalMeshComponent;
 
 /** What the Human's body is doing: HumanAct::EId, since when (server world time), at what. */
 USTRUCT()
@@ -353,6 +355,11 @@ protected:
 private:
 	// ---- the jointed body ----
 	void SetupJointedBody();
+	/** The Dad's skinned MetaHuman body that is drawn over the hidden segments (HumanMeta.cpp). Cosmetic, local. */
+	void SetupMetaBody();
+	void PoseMetaBody();
+	UPROPERTY() UPoseableMeshComponent* MetaBody = nullptr;
+	UPROPERTY() TArray<USkeletalMeshComponent*> MetaParts;
 	void BuildHeldThings();
 	/** Places every segment for this frame. Runs on every machine, the server too: ants ride the same pose. */
 	void PoseBody(float DeltaSeconds);

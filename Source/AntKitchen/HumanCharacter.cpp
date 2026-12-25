@@ -307,6 +307,7 @@ void AHumanCharacter::SetupBody()
 	SetupJointedBody();
 	if (bNewBody)
 	{
+		SetupMetaBody();
 		return;
 	}
 	const AntArt::FPart& Dad = AntArt::Get(TEXT("SM_Human_Dad"));
@@ -564,6 +565,7 @@ void AHumanCharacter::AnimateBody(float DeltaSeconds)
 	if (bNewBody)
 	{
 		PoseBody(DeltaSeconds);
+		PoseMetaBody();
 		return;
 	}
 	const float Now = GetWorld()->GetTimeSeconds();

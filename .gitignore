@@ -29,3 +29,6 @@ DistPlay/
 /SourceArt/Media/tex/
 DistPTK/
 __pycache__/
+
+# KAN-110: MetaHuman source assets. The repo is public, Epic's licence: only inside the packaged game. Kept on disk and in MH_Test.
+/Content/MetaHumans/
