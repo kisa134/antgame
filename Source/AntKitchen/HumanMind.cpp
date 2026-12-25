@@ -65,6 +65,18 @@ bool AHumanAIController::StartMind(AHumanCharacter* H, uint8 Scene, float Secs, 
 	Md = Scene; MdStage = 0; MdAt = Now; MdEnd = Now + Secs; MdAnt = Ant; MdThing = nullptr; MdPoint = FVector::ZeroVector; MdHealth = H->Health;
 	MdSide = H->HasArm(0) ? 0 : 1;
 	H->SetSpraying(false);
+	switch (Scene)
+	{
+	case MPanic: H->SetMood(EHumanMood::Fear, Secs, true); break;
+	case MMourn: H->Beats.Reset(); H->SetMood(EHumanMood::Surprise, 0.8f, true); H->Beats.Add({ EHumanMood::Confused, 2.f, false }); H->Beats.Add({ EHumanMood::Cry, 12.f, true }); H->Beats.Add({ EHumanMood::Rage, 5.f, true }); break;
+	case MTantrum: H->SetMood(EHumanMood::Rage, Secs, true); break;
+	case MRoll: case MSlap: H->SetMood(EHumanMood::Pain, Secs, false); break;
+	case MBackOff: H->SetMood(EHumanMood::Fear, Secs, false); break;
+	case MBlind: H->SetMood(EHumanMood::Pain, Secs, true); break;
+	case MHelp: H->SetMood(EHumanMood::Sad, Secs, false); break;
+	case MGrab: H->SetMood(EHumanMood::Joy, Secs, false); break;
+	default: break;
+	}
 	if (AAntKitchenGameMode* GM = GetWorld()->GetAuthGameMode<AAntKitchenGameMode>()) { GM->SetHumanGoal(AntHumanGoal::Hunt, MindGoal[Scene], H->GetActorLocation()); }
 	UE_LOG(LogTemp, Display, TEXT("ANTMIND dad: %s (health %.0f, rage %d)"), MindName[Scene], H->Health, (int32)H->Rage);
 	return true;

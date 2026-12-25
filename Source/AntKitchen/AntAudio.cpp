@@ -204,6 +204,25 @@ namespace
 		D(BloodSpurt, "A_BloodSpurt*1", 0.80f, 0.12f, AttMedium, KSfx, 3, 0.15f, Count, 0.f, 0.1f),
 		D(ArmWhoosh, "A_ArmWhoosh*1", 0.80f, 0.10f, AttLarge, KSfx, 2, 0.10f, Count, 0.f, 0.1f),
 		D(HurtGrunt, "A_HurtGrunt*1", 1.00f, 0.06f, AttHuge, KVoice, 1, 0.60f, Count, 0.f, 0.1f),
+		// ---- what they feel (v15.9)
+		D(DadScream, "A_DadScream*1", 1.15f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(DadPain, "A_DadPain*1", 1.00f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(DadCry, "A_DadCry*1", 1.00f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(DadGasp, "A_DadGasp*1", 1.00f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(DadHuh, "A_DadHuh*1", 0.80f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(DadLaugh, "A_DadLaugh*1", 1.00f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(DadPanic, "A_DadPanic*1", 1.00f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(DadHum, "A_DadHum*1", 0.55f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(DadSigh, "A_DadSigh*1", 0.70f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(DadFury, "A_DadFury*1", 1.00f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(GranScream, "A_GranScream*1", 1.10f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(GranCry, "A_GranCry*1", 1.00f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(GranGasp, "A_GranGasp*1", 1.00f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(GranLaugh, "A_GranLaugh*1", 1.00f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(GranHuh, "A_GranHuh*1", 0.80f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(GranMoan, "A_GranMoan*1", 1.00f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(GranHum, "A_GranHum*1", 0.55f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		D(GranPanic, "A_GranPanic*1", 1.00f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
 	};
 #undef D
 	static_assert(UE_ARRAY_COUNT(Table) == (int32)EAntSfx::Count, "one AntAudio table row per EAntSfx, in order");
@@ -224,7 +243,8 @@ namespace
 		TEXT("SpiderSkitter"), TEXT("AmbFridge"), TEXT("AmbClock"), TEXT("AmbDrip"), TEXT("AmbDay"), TEXT("AmbEvening"), TEXT("AmbNight"),
 		TEXT("Sneeze"), TEXT("EarSlap"), TEXT("PocketRustle"), TEXT("Heartbeat"),
 		TEXT("PowerDown"), TEXT("PowerUp"), TEXT("BreakerClick"), TEXT("MicroBeep"), TEXT("FlourWhoosh"), TEXT("SlingTwang"), TEXT("StaticCrackle"), TEXT("IceClink"),
-		TEXT("PunchFlesh"), TEXT("GripHand"), TEXT("HeavyStep"), TEXT("StabIn"), TEXT("StabOut"), TEXT("SliceFlesh"), TEXT("ChopBone"), TEXT("BodyFall"), TEXT("MeatDrop"), TEXT("EffortGrunt"), TEXT("StrainGroan"), TEXT("BloodSpurt"), TEXT("ArmWhoosh"), TEXT("HurtGrunt") };
+		TEXT("PunchFlesh"), TEXT("GripHand"), TEXT("HeavyStep"), TEXT("StabIn"), TEXT("StabOut"), TEXT("SliceFlesh"), TEXT("ChopBone"), TEXT("BodyFall"), TEXT("MeatDrop"), TEXT("EffortGrunt"), TEXT("StrainGroan"), TEXT("BloodSpurt"), TEXT("ArmWhoosh"), TEXT("HurtGrunt"),
+		TEXT("DadScream"), TEXT("DadPain"), TEXT("DadCry"), TEXT("DadGasp"), TEXT("DadHuh"), TEXT("DadLaugh"), TEXT("DadPanic"), TEXT("DadHum"), TEXT("DadSigh"), TEXT("DadFury"), TEXT("GranScream"), TEXT("GranCry"), TEXT("GranGasp"), TEXT("GranLaugh"), TEXT("GranHuh"), TEXT("GranMoan"), TEXT("GranHum"), TEXT("GranPanic") };
 	static_assert(UE_ARRAY_COUNT(Names) == (int32)EAntSfx::Count, "one name per EAntSfx");
 
 	/** "A_Name*N S_Old" -> package paths (no probing for files that may not exist: a packaged build logs every miss). */

@@ -173,6 +173,7 @@ void AHumanCharacter::SetupMetaBody()
 	};
 	USkeletalMeshComponent* FaceC = Follow(Face, TEXT("MetaFace"));
 	Follow(Outfit, TEXT("MetaOutfit"));
+	FaceLead = MakeFaceLead(this, MetaBody, FaceC, nullptr);
 	const int32 Hairs = AddDadHair(this, FaceC, &MetaHair);
 	for (int32 i = 0; i < Segs.Num(); ++i)
 	{
@@ -301,6 +302,7 @@ void AHumanCharacter::PoseMetaBody()
 	MetaBody->RefreshBoneTransforms();
 	MetaBody->UpdateBounds();
 	MetaBody->MarkRenderDynamicDataDirty();
+	PoseFace(C);
 	for (USkeletalMeshComponent* S : MetaParts)
 	{
 		if (S) { S->UpdateBounds(); S->MarkRenderDynamicDataDirty(); }
@@ -352,6 +354,7 @@ void AHumanCharacter::BuildMetaLimb(AActor* Owner, USceneComponent* Parent, uint
 		F->ComponentTags.Add(TEXT("Part"));
 		F->RegisterComponent();
 		F->SetLeaderPoseComponent(Skin);
+		MakeFaceLead(Owner, Skin, F, &Skin->Comp);
 		Owner->AddInstanceComponent(F);
 		AddDadHair(Owner, F, nullptr);
 	}

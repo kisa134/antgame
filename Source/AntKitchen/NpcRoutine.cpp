@@ -368,6 +368,7 @@ void Log(const UWorld* W, uint8 Who, const TCHAR* What, int32 Step, const FVecto
 
 void Say(UWorld* W, uint8 Who, const FString& Line)
 {
+	if (W && Who <= 1) { AHumanCharacter::Speaks(W, Who == 0, Line.Len()); }
 	static const TCHAR* const Names[] = { TEXT("Человек"), TEXT("Бабушка"), TEXT("Малыш"), TEXT("Кошка"), TEXT("Бадрик") };
 	if (AAntKitchenGameMode* GM = W ? W->GetAuthGameMode<AAntKitchenGameMode>() : nullptr)
 	{

@@ -487,7 +487,7 @@ bool AGrandmaCharacter::TickHeart(float Dt, float Now)
 				GriefStage = 2; GriefAt = Now;
 				PlayPeer(At, 4.f);
 				NpcRoutine::Say(W, NpcRoutine::Gran, TEXT("Сыночек! Что они с тобой сделали?!"));
-				AntAudio::Everyone(this, EAntSfx::HumanRoar, Me + FVector(0.f, 0.f, 900.f), 0.8f);
+				Beats.Reset(); SetMood(EHumanMood::Cry, 12.f, true);
 			}
 			return true;
 		}
@@ -501,6 +501,8 @@ bool AGrandmaCharacter::TickHeart(float Dt, float Now)
 		if (GriefStage == 3 && Now - GriefAt > 1.f) { GriefStage = 4; UE_LOG(LogTemp, Display, TEXT("ANTMIND gran is done mourning")); }
 		return true;
 	}
+	// she has seen something: she stands and looks at it, whatever she was doing
+	if (IsShaken() && !IsBodyBusy() && !IsSeated() && !IsDown()) { TurnTo(WitnessAt, Dt); FolkLook = WitnessAt; return true; }
 	// ants all over her son: she helps, with the swatter, and the swatter does not choose
 	if (!Son->bManDead && !IsSeated() && Now > NextHelpSwat && !IsBodyBusy() && FVector::Dist2D(At, Me) < 1900.f && !Son->IsDown())
 	{

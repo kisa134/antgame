@@ -1313,6 +1313,7 @@ bool AHumanCharacter::HeavyDevCommand(AAntKitchenGameMode* GM, const TArray<FStr
 			L->FoodNet.Soak = B(6); L->FoodNet.Toast = B(7); L->FoodNet.Burn = B(8); L->FoodNet.Frozen = B(9);
 		}
 	}
+	else if (Op == TEXT("mood")) { for (TActorIterator<AHumanCharacter> It(W); It; ++It) { It->Beats.Reset(); It->SetMood((EHumanMood)FMath::Clamp((int32)Num(2), 0, 8), Num(3, 2.f), true); } }
 	else if (Op == TEXT("ignite")) { H->Ignite(TEXT("dev")); }
 	else if (Op == TEXT("flesh"))
 	{

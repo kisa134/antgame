@@ -25,6 +25,19 @@ struct FHumanActState
 	UPROPERTY() FVector_NetQuantize Target;
 };
 
+/** What he feels (HumanHeart.cpp). */
+enum class EHumanMood : uint8 { Calm, Joy, Surprise, Confused, Fear, Pain, Rage, Sad, Cry, Out, Dead, Count };
+USTRUCT()
+struct FHumanMoodNet
+{
+	GENERATED_BODY()
+	UPROPERTY() uint8 Mood = 0;
+	UPROPERTY() uint8 Voice = 0;
+	UPROPERTY() uint8 VoiceNo = 0;
+	UPROPERTY() uint8 TalkNo = 0;
+	UPROPERTY() uint8 TalkLen = 0;   // tenths of a second
+};
+
 /** What happened to a body besides wounds (HumanFlesh.cpp), 0..255. */
 USTRUCT()
 struct FHumanFlesh
@@ -156,6 +169,27 @@ public:
 	struct FFeelState { FVector Rot = FVector::ZeroVector, RotV = FVector::ZeroVector, Off = FVector::ZeroVector, OffV = FVector::ZeroVector, Socket = FVector::ZeroVector; float Fov = 0.f, FovV = 0.f, FovBase = 0.f, StopUntil = -1.f, Strain = 0.f, NextRumble = 0.f, Close = 0.f, Arm = 0.f; };
 	FFeelState Fl;
 	float StrainFor = 0.f;
+	// ---- v15.9 (HumanHeart.cpp)
+	UPROPERTY(Replicated) FHumanMoodNet MoodNet;
+	struct FBeat { EHumanMood Mood; float Secs; bool bLoud; };
+	TArray<FBeat> Beats;
+	void SetMood(EHumanMood M, float Secs, bool bLoud);
+	void Voice(uint8 V);
+	void Witness(AHumanCharacter* Who, float Bad);
+	void TickMood(float Dt);
+	/** He has just seen something and stands there. */
+	bool IsShaken() const;
+	static void Speaks(UWorld* W, bool bDad, int32 Chars);
+	void PoseFace(const TArray<FTransform>& BodyComp);
+	static class USkinnedMeshComponent* MakeFaceLead(AActor* Owner, class USkinnedMeshComponent* BodySkin, USkeletalMeshComponent* FaceC, const TArray<FTransform>* Fixed);
+	UPROPERTY() TObjectPtr<class USkinnedMeshComponent> FaceLead;
+	FVector WitnessAt = FVector::ZeroVector;
+	FVector2D Glance = FVector2D::ZeroVector, EyeLook = FVector2D::ZeroVector;
+	float FaceNow[6] = { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
+	float MoodHp = -1.f, MoodEnd = 0.f, NextMood = 0.f, NextVoice = 0.f, VoiceFree = 0.f, NextIdle = 0.f, NextPain = 0.f, NextWitness = 0.f, WitnessBad = 0.f;
+	float FaceAt = 0.f, VoiceAt = -99.f, TalkAt = -99.f, NextBlink = 0.f, BlinkAt = -9.f, NextGlance = 0.f;
+	uint8 MoodLost = 0, SeenVoice = 0, SeenTalk = 0;
+	bool bMoodDead = false;
 	// ---- v15.8 (HumanFlesh.cpp)
 	UPROPERTY(Replicated) FHumanFlesh FleshNet;
 	void TickFlesh(float Dt);

@@ -229,6 +229,7 @@ void AHumanCharacter::Ignite(const TCHAR* Why)
 void AHumanCharacter::TickFlesh(float Dt)
 {
 	if (Fig == HumanFig::Kid || !bNewBody) { return; }
+	TickMood(Dt);
 	UWorld* W = GetWorld();
 	const float Now = W->GetTimeSeconds();
 	const bool bLies = IsDown() && Rig.Rag.bInit;

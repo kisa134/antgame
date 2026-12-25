@@ -41,6 +41,8 @@ enum class EAntSfx : uint8
 	PowerDown, PowerUp, BreakerClick, MicroBeep, FlourWhoosh, SlingTwang, StaticCrackle, IceClink,
 	// ---- flesh and effort (v15.7, HumanFeel.cpp)
 	PunchFlesh, GripHand, HeavyStep, StabIn, StabOut, SliceFlesh, ChopBone, BodyFall, MeatDrop, EffortGrunt, StrainGroan, BloodSpurt, ArmWhoosh, HurtGrunt,
+	// ---- what they feel (v15.9, HumanHeart.cpp)
+	DadScream, DadPain, DadCry, DadGasp, DadHuh, DadLaugh, DadPanic, DadHum, DadSigh, DadFury, GranScream, GranCry, GranGasp, GranLaugh, GranHuh, GranMoan, GranHum, GranPanic,
 	Count
 };
 
