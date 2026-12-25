@@ -5,7 +5,7 @@ import unreal, os, glob
 PROJ = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
 AT = unreal.AssetToolsHelpers.get_asset_tools()
 EAL = unreal.EditorAssetLibrary
-files = sorted(glob.glob(os.path.join(PROJ, "SourceArt", "Audio", "SfxHeart", "*.wav")))
+files = sorted(glob.glob(os.path.join(PROJ, "SourceArt", "Audio", "SfxHeart", os.environ.get("ANT_SFX", "*") + ".wav")))
 tasks = []
 for f in files:
     t = unreal.AssetImportTask()

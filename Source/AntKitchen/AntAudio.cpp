@@ -223,6 +223,10 @@ namespace
 		D(GranMoan, "A_GranMoan*1", 1.00f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
 		D(GranHum, "A_GranHum*1", 0.55f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
 		D(GranPanic, "A_GranPanic*1", 1.00f, 0.04f, AttHuge, KVoice, 1, 0.50f, Count, 0.f, 0.3f),
+		// ---- bones (v15.11)
+		D(BoneCrack, "A_BoneCrack*1", 1.10f, 0.05f, AttHuge, KSfx, 2, 0.10f, Count, 0.f, 0.2f),
+		D(BoneSnap, "A_BoneSnap*1", 1.10f, 0.05f, AttHuge, KSfx, 2, 0.10f, Count, 0.f, 0.2f),
+		D(SpineCrunch, "A_SpineCrunch*1", 1.10f, 0.05f, AttHuge, KSfx, 2, 0.10f, Count, 0.f, 0.2f),
 	};
 #undef D
 	static_assert(UE_ARRAY_COUNT(Table) == (int32)EAntSfx::Count, "one AntAudio table row per EAntSfx, in order");
@@ -244,7 +248,8 @@ namespace
 		TEXT("Sneeze"), TEXT("EarSlap"), TEXT("PocketRustle"), TEXT("Heartbeat"),
 		TEXT("PowerDown"), TEXT("PowerUp"), TEXT("BreakerClick"), TEXT("MicroBeep"), TEXT("FlourWhoosh"), TEXT("SlingTwang"), TEXT("StaticCrackle"), TEXT("IceClink"),
 		TEXT("PunchFlesh"), TEXT("GripHand"), TEXT("HeavyStep"), TEXT("StabIn"), TEXT("StabOut"), TEXT("SliceFlesh"), TEXT("ChopBone"), TEXT("BodyFall"), TEXT("MeatDrop"), TEXT("EffortGrunt"), TEXT("StrainGroan"), TEXT("BloodSpurt"), TEXT("ArmWhoosh"), TEXT("HurtGrunt"),
-		TEXT("DadScream"), TEXT("DadPain"), TEXT("DadCry"), TEXT("DadGasp"), TEXT("DadHuh"), TEXT("DadLaugh"), TEXT("DadPanic"), TEXT("DadHum"), TEXT("DadSigh"), TEXT("DadFury"), TEXT("GranScream"), TEXT("GranCry"), TEXT("GranGasp"), TEXT("GranLaugh"), TEXT("GranHuh"), TEXT("GranMoan"), TEXT("GranHum"), TEXT("GranPanic") };
+		TEXT("DadScream"), TEXT("DadPain"), TEXT("DadCry"), TEXT("DadGasp"), TEXT("DadHuh"), TEXT("DadLaugh"), TEXT("DadPanic"), TEXT("DadHum"), TEXT("DadSigh"), TEXT("DadFury"), TEXT("GranScream"), TEXT("GranCry"), TEXT("GranGasp"), TEXT("GranLaugh"), TEXT("GranHuh"), TEXT("GranMoan"), TEXT("GranHum"), TEXT("GranPanic"),
+		TEXT("BoneCrack"), TEXT("BoneSnap"), TEXT("SpineCrunch") };
 	static_assert(UE_ARRAY_COUNT(Names) == (int32)EAntSfx::Count, "one name per EAntSfx");
 
 	/** "A_Name*N S_Old" -> package paths (no probing for files that may not exist: a packaged build logs every miss). */

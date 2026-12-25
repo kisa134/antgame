@@ -156,6 +156,8 @@ void AHumanCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	DOREPLIFETIME(AHumanCharacter, FleshNet);
 	DOREPLIFETIME(AHumanCharacter, MoodNet);
 	DOREPLIFETIME(AHumanCharacter, HoldBits);
+	DOREPLIFETIME(AHumanCharacter, Broken);
+	DOREPLIFETIME(AHumanCharacter, OpenBreak);
 	DOREPLIFETIME(AHumanCharacter, SprayFuel);
 	DOREPLIFETIME(AHumanCharacter, ShakeReadyTime);
 	DOREPLIFETIME(AHumanCharacter, bSpraying);
@@ -1568,6 +1570,7 @@ bool AHumanCharacter::IsDown() const
 
 bool AHumanCharacter::HasBackAche() const
 {
+	if (IsBroken(4)) { return true; }
 	return !IsDown() && NetNow() < BackAcheUntil;
 }
 

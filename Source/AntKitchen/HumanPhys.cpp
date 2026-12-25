@@ -1277,6 +1277,7 @@ bool AHumanCharacter::HeavyDevCommand(AAntKitchenGameMode* GM, const TArray<FStr
 		// heavy move fwd right seconds: as if the keys were held
 		H->DevInput = FVector2D(Num(2, 1.f), Num(3, 0.f));
 		H->DevInputUntil = Now + Num(4, 2.f);
+		H->RagInput = FVector(Num(2, 1.f), Num(3), 0.f);
 	}
 	else if (Op == TEXT("stop")) { H->DevInputUntil = -1.f; H->bSprinting = false; }
 	else if (Op == TEXT("aim") || Op == TEXT("face"))
@@ -1350,6 +1351,11 @@ bool AHumanCharacter::HeavyDevCommand(AAntKitchenGameMode* GM, const TArray<FStr
 			auto B = [&](int32 i) { return (uint8)(255 * FMath::Clamp(Num(i), 0.f, 1.f)); };
 			L->FoodNet.Soak = B(6); L->FoodNet.Toast = B(7); L->FoodNet.Burn = B(8); L->FoodNet.Frozen = B(9);
 		}
+	}
+	else if (Op == TEXT("break"))
+	{
+		// heavy break bone open who(0 him, 1 grandma)
+		for (TActorIterator<AHumanCharacter> It(W); It; ++It) { if ((Num(4) > 0.5f) == (It->Fig == HumanFig::Grandma) && It->Fig != HumanFig::Kid) { It->NextBreak = 0.f; It->BreakBone((int32)Num(2), Num(3) > 0.5f, Fwd); } }
 	}
 	else if (Op == TEXT("mood")) { for (TActorIterator<AHumanCharacter> It(W); It; ++It) { It->Beats.Reset(); It->SetMood((EHumanMood)FMath::Clamp((int32)Num(2), 0, 8), Num(3, 2.f), true); } }
 	else if (Op == TEXT("ignite")) { H->Ignite(TEXT("dev")); }

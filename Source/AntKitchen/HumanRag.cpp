@@ -318,6 +318,16 @@ void AHumanCharacter::RagLayer(float Dt)
 		T[RP::WrL + s] = Goal;
 	}
 
+	for (int32 s = 0; s < 2; ++s)
+	{
+		if (!IsBroken(2 + s) || bRag) { continue; }
+		// the shin gives inwards under him, he keeps his weight off it
+		const float O = IsOpenBreak(2 + s) ? 1.f : 0.55f;
+		T[RP::KnL + s] += (Right * (s == 0 ? 210.f : -210.f) - Fwd * 90.f) * FK * O;
+		const FVector Off = (Right * (s == 0 ? 95.f : -95.f) - FVector(0.f, 0.f, 120.f)) * FK * O;
+		for (int32 p : { (int32)RP::Pel, (int32)RP::HipL, (int32)RP::HipR, (int32)RP::Chs, (int32)RP::Nck, (int32)RP::Hed, (int32)RP::ShL, (int32)RP::ShR }) { T[p] += Off; }
+	}
+
 	// ---- the push of his own acceleration
 	const FVector CapV = bRag ? FVector::ZeroVector : GetVelocity();
 	const FVector AccRaw = ((CapV - G.CapVel) / Dt).GetClampedToMaxSize(7000.f);
@@ -349,8 +359,9 @@ void AHumanCharacter::RagLayer(float Dt)
 		for (const auto& Ig : Cap->GetMoveIgnoreComponents()) { Q.AddIgnoredComponent(Ig); }
 	}
 	// He squirms: the player's keys push the loose body about (more with something under it).
-	const FVector Squirm = bRag && !bManDead ? FVector(RagInput).GetClampedToMaxSize(1.f) * (Now - G.TouchAt < 0.12f ? 6200.f : 1700.f) : FVector::ZeroVector;
+	const FVector Squirm = bRag && !bManDead ? FVector(RagInput).GetClampedToMaxSize(1.f) * (Now - G.TouchAt < 0.12f ? (CantStand() ? 11000.f : 6200.f) : 1700.f) : FVector::ZeroVector;
 
+	const bool bCrawl = bRag && !bManDead && CantStand() && !FVector(RagInput).IsNearlyZero();
 	const float DtC = FMath::Min(Dt, 0.05f);
 	// the blow sticks in what it hit: for a blink nothing of him moves (the points only go along with the capsule)
 	const bool bStuck = !bLoose && InHitStop();
@@ -389,9 +400,27 @@ void AHumanCharacter::RagLayer(float Dt)
 				{
 					Mu.W = FMath::Lerp(32.f, Mu.W, Flop); Mu.Z = FMath::Lerp(1.f, Mu.Z, Flop); Mu.Throw *= Flop;
 				}
+				const int32 Bs = (p == RP::ElL || p == RP::WrL) ? 0 : (p == RP::ElR || p == RP::WrR) ? 1 : -1;
+				if (Bs >= 0 && IsBroken(Bs))
+				{
+					// open: it hangs and swings; closed: weak
+					if (IsOpenBreak(Bs)) { Mu.W = p == RP::ElL || p == RP::ElR ? 5.f : 1.2f; Mu.Z = 0.25f; Mu.Throw *= 1.6f; A.Z -= RagGravity * 0.8f * M; }
+					else { Mu.W *= 0.5f; }
+				}
 				A += ((Tk - G.X[p]) * Mu.W * Mu.W + (TV[p] - G.V[p]) * 2.f * Mu.Z * Mu.W) * M - G.Acc * Mu.Throw * M;
 			}
-			if (p == RP::Pel || p == RP::Chs || p == RP::HipL || p == RP::HipR || p == RP::ShL || p == RP::ShR) { A += Squirm; }
+			if (p == RP::Pel || p == RP::Chs || p == RP::HipL || p == RP::HipR || p == RP::ShL || p == RP::ShR)
+			{
+				if (!bCrawl) { A += Squirm; }
+				else if (Now - G.TouchAt < 0.2f)
+				{
+					// he cannot stand: he drags himself along the floor, pull by pull, chest first
+					const float Pull = 0.35f + 0.65f * FMath::Max(0.f, FMath::Sin(Now * 5.f));
+					const FVector Go = FVector(RagInput).GetClampedToMaxSize2D(1.f) * 2900.f * Pull;
+					const float Kc = (p == RP::Chs || p == RP::ShL || p == RP::ShR) ? 16.f : 10.f;
+					A.X += (Go.X - G.V[p].X) * Kc; A.Y += (Go.Y - G.V[p].Y) * Kc;
+				}
+			}
 			G.V[p] += A * h;
 			if (bLoose) { G.V[p] *= 1.f - 0.35f * h; G.V[p] = G.V[p].GetClampedToMaxSize(bUp ? 5200.f : 9000.f); }
 			G.X[p] += G.V[p] * h;
@@ -424,12 +453,33 @@ void AHumanCharacter::RagLayer(float Dt)
 			// knees fold forward, elbows back
 			const FVector Hy = (G.X[RP::HipR] - G.X[RP::HipL]).GetSafeNormal(), Up = (G.X[RP::Chs] - G.X[RP::Pel]).GetSafeNormal();
 			const FVector Fr = FVector::CrossProduct(Hy, Up).GetSafeNormal();
+			// every correction is shared by both sides of the joint by their weight, so the limits never push him along by themselves
+			auto Hinge = [&](int32 A, int32 M, int32 B, float C, const FVector& N, float K)
+			{
+				const float Lam = C * K / (Inv[M] + 0.25f * (Inv[A] + Inv[B]));
+				G.X[M] -= N * Lam * Inv[M]; G.X[A] += N * Lam * 0.5f * Inv[A]; G.X[B] += N * Lam * 0.5f * Inv[B];
+			};
+			auto Pair = [&](int32 A, int32 B, float C, const FVector& N, float K)
+			{
+				const float Lam = C * K / (Inv[A] + Inv[B]);
+				G.X[B] -= N * Lam * Inv[B]; G.X[A] += N * Lam * Inv[A];
+			};
 			for (int32 s = 0; s < 2; ++s)
 			{
 				const float Kd = (float)FVector::DotProduct(G.X[RP::KnL + s] - (G.X[RP::HipL + s] + G.X[RP::AnL + s]) * 0.5f, Fr);
-				if (Kd < 0.f) { G.X[RP::KnL + s] -= Fr * Kd * 0.4f; G.X[RP::AnL + s] += Fr * Kd * 0.3f; }
+				if (Kd < 0.f && !IsBroken(2 + s)) { Hinge(RP::HipL + s, RP::KnL + s, RP::AnL + s, Kd, Fr, 0.7f); }
 				const float Ed = (float)FVector::DotProduct(G.X[RP::ElL + s] - (G.X[RP::ShL + s] + G.X[RP::WrL + s]) * 0.5f, Fr);
-				if (Ed > 0.f) { G.X[RP::ElL + s] -= Fr * Ed * 0.3f; G.X[RP::WrL + s] += Fr * Ed * 0.2f; }
+				if (Ed > 0.f && !IsBroken(s)) { Hinge(RP::ShL + s, RP::ElL + s, RP::WrL + s, Ed, Fr, 0.6f); }
+				// the thigh: not far behind the trunk, not out to the side like a doll's; the upper arm goes behind him only so far
+				const float Lt = (float)FVector::Dist(G.Rest[RP::HipL], G.Rest[RP::KnL]), La = (float)FVector::Dist(G.Rest[RP::ShL], G.Rest[RP::ElL]);
+				const FVector Side = Hy * (s == 0 ? -1.f : 1.f);
+				const FVector Th = G.X[RP::KnL + s] - G.X[RP::HipL + s];
+				const float Bk = (float)FVector::DotProduct(Th, Fr) + 0.38f * Lt, Os = (float)FVector::DotProduct(Th, Side);
+				if (Bk < 0.f) { Pair(RP::HipL + s, RP::KnL + s, Bk, Fr, 0.35f); }
+				if (Os > 0.72f * Lt) { Pair(RP::HipL + s, RP::KnL + s, Os - 0.72f * Lt, Side, 0.35f); }
+				if (Os < -0.42f * Lt) { Pair(RP::HipL + s, RP::KnL + s, Os + 0.42f * Lt, Side, 0.35f); }
+				const float Ab = (float)FVector::DotProduct(G.X[RP::ElL + s] - G.X[RP::ShL + s], Fr) + 0.62f * La;
+				if (Ab < 0.f) { Pair(RP::ShL + s, RP::ElL + s, Ab, Fr, 0.35f); }
 			}
 		}
 		for (int32 p = 0; p < RP::N; ++p)
@@ -502,7 +552,7 @@ void AHumanCharacter::RagLayer(float Dt)
 			G.StillFor = bStill ? G.StillFor + Dt : 0.f;
 			const float Ta = ActTime();
 			const bool bWish = IsPlayerControlled() ? (G.StillFor > 0.12f && Ta > 0.75f && (!FVector(RagInput).IsNearlyZero() || bRagWish || Ta > 3.5f)) : G.StillFor > 0.5f;
-			if (!bManDead && Now >= RagMin && (bWish || Ta > 8.f + (RagMin - Act.Start))) { bRagWish = false; RagGetUp(); }
+			if (!bManDead && Now >= RagMin && !CantStand() && (bWish || Ta > 8.f + (RagMin - Act.Start))) { bRagWish = false; RagGetUp(); }
 		}
 	}
 
@@ -582,6 +632,7 @@ void AHumanCharacter::RagImpact(int32 P, const FHitResult& Hit, const FVector& V
 			}
 		}
 	}
+	BoneLanding(P, Vn, N);   // (HumanBones.cpp)
 	if (P == RP::Hed && Vn > 2300.f)
 	{
 		HeadBang(Vn, N);
@@ -716,6 +767,7 @@ bool AHumanCharacter::GripThing(int32 Side, FGrip B)
 	UWorld* W = GetWorld();
 	const FVector P = HandNow(Side);
 	FGrip& G = Grips[Side];
+	if (IsBroken(Side) && B.Type != FGrip::Ant && (B.Type != FGrip::Phys || GripKg(B.A.Get()) > 1.f)) { if (W->GetTimeSeconds() > NextPain) { NextPain = W->GetTimeSeconds() + 2.f; SetMood(EHumanMood::Pain, 1.2f, false); AntAudio::Everyone(this, EAntSfx::HurtGrunt, P, 1.f); } return false; }   // a cracked arm lifts nothing
 	if (B.Type == FGrip::Wreck)
 	{
 		AAntWreckBody* Bd = Cast<AAntWreckBody>(B.A.Get());
@@ -837,8 +889,9 @@ void AHumanCharacter::TickHands(float Dt)
 				Goal[s] = (!bGrip && FVector::Dist(P, Sh) < 2300.f) ? P : Sh + D * 1150.f + FVector(0.f, 0.f, 130.f);
 			}
 		}
-		const FVector In = GetLastMovementInputVector();
-		if (HasAuthority()) { ApplyHands(Bits, Goal[0], Goal[1], In); }
+		FVector In = GetLastMovementInputVector();
+		if (DevInputUntil > GetWorld()->GetTimeSeconds()) { In = GetActorRotation().RotateVector(FVector(DevInput.X, DevInput.Y, 0.f)); }
+	if (HasAuthority()) { ApplyHands(Bits, Goal[0], Goal[1], In); }
 		else if (RT > NextHandSend || Bits != SentBits)
 		{
 			NextHandSend = RT + 0.04f;
@@ -906,7 +959,8 @@ void AHumanCharacter::TickHands(float Dt)
 				{
 					auto LimbAt = [](int32 p) { return p == RP::WrL ? 0 : p == RP::WrR ? 1 : p == RP::AnL ? 2 : p == RP::AnR ? 3 : p == RP::Hed ? 4 : -1; };
 					const int32 L = LimbAt(G.Inst) >= 0 ? LimbAt(G.Inst) : LimbAt(O.Inst);
-					if (L >= 0 && (L < 4 || H->bKnockedOut)) { H->Sever(L, (Want - Gp).GetSafeNormal(), GetController()); ReleaseGrip(s, FVector::ZeroVector); continue; }
+					if (L >= 0 && L < 4 && !H->IsOpenBreak(L)) { H->BreakBone(L, H->IsBroken(L), (Want - Gp).GetSafeNormal()); G.NextTug = Now + 0.8f; }
+					else if (L >= 0 && (L < 4 || H->bKnockedOut)) { H->Sever(L, (Want - Gp).GetSafeNormal(), GetController()); ReleaseGrip(s, FVector::ZeroVector); continue; }
 				}
 			}
 		}

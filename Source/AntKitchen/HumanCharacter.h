@@ -87,7 +87,7 @@ public:
 
 	void SetRage(uint8 NewRage);
 	float GetSprayRange() const { return SprayRange * (1.f + 0.25f * Rage); }
-	float GetWalkSpeed() const { return (bStunned || IsDown()) ? 1.f : bKnockedOut ? (Fig == HumanFig::Kid ? 1000.f : 260.f) : HumanBody::Style(Fig).WalkSpeed * ((Fig == HumanFig::Dad && IsPlayerControlled()) ? 1.6f : 1.f) * (1.f + 0.12f * Rage) * (HasBackAche() ? 0.5f : 1.f) * (LostLegs() == 0 ? 1.f : LostLegs() == 1 ? 0.45f : 0.2f) / (1.f + HeldKg / 55.f) * (1.f + (SprintMax - 1.f) * SprintRamp); }
+	float GetWalkSpeed() const { return (bStunned || IsDown()) ? 1.f : bKnockedOut ? (Fig == HumanFig::Kid ? 1000.f : 260.f) : HumanBody::Style(Fig).WalkSpeed * ((Fig == HumanFig::Dad && IsPlayerControlled()) ? 1.6f : 1.f) * (1.f + 0.12f * Rage) * (HasBackAche() ? 0.5f : 1.f) * (LostLegs() == 0 ? 1.f : LostLegs() == 1 ? 0.45f : 0.2f) * BoneSpeed() / (1.f + HeldKg / 55.f) * (1.f + (SprintMax - 1.f) * SprintRamp); }
 
 	// ---- The heavy body (HumanPhys.cpp): mass and inertia, momentum that shoves the flat about, the semi-ragdoll, the player's keys ----
 	/** kg: what his momentum is made of (x BodyMassK, the admin's "масса тела"). */
@@ -171,6 +171,23 @@ public:
 	struct FFeelState { FVector Rot = FVector::ZeroVector, RotV = FVector::ZeroVector, Off = FVector::ZeroVector, OffV = FVector::ZeroVector, Socket = FVector::ZeroVector; float Fov = 0.f, FovV = 0.f, FovBase = 0.f, StopUntil = -1.f, Strain = 0.f, NextRumble = 0.f, Close = 0.f, Arm = 0.f; };
 	FFeelState Fl;
 	float StrainFor = 0.f;
+	// ---- v15.11 (HumanBones.cpp): bit 0/1 the forearms, 2/3 the shins, 4 the back
+	UPROPERTY(ReplicatedUsing = OnRep_Broken) uint8 Broken = 0;
+	UPROPERTY(ReplicatedUsing = OnRep_Broken) uint8 OpenBreak = 0;
+	UFUNCTION() void OnRep_Broken();
+	bool IsBroken(int32 B) const { return (Broken >> B) & 1; }
+	bool IsOpenBreak(int32 B) const { return (OpenBreak >> B) & 1; }
+	void BoneBlow(int32 Seg, float Damage, const FVector& Dir);
+	void BoneLanding(int32 Point, float Vn, const FVector& N);
+	void BreakBone(int32 B, bool bOpen, const FVector& Dir);
+	void TickBones();
+	bool CantStand() const;
+	/** What broken legs and a broken back leave of his speed. */
+	float BoneSpeed() const { const int32 L = ((Broken >> 2) & 1) + ((Broken >> 3) & 1); return (L == 0 ? 1.f : L == 1 ? 0.5f : 0.2f) * (IsBroken(4) ? 0.6f : 1.f); }
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> BoneOut[4];
+	float BoneHurt[5] = { 0.f, 0.f, 0.f, 0.f, 0.f }, BoneMend[5] = { 0.f, 0.f, 0.f, 0.f, 0.f };
+	float NextBreak = 0.f, SpineUntil = 0.f;
+	uint8 MoodBroken = 0;
 	// ---- v15.10 (HumanTake.cpp)
 	struct FTakeFocus { enum EKind : uint8 { None, Take, Use }; uint8 Kind = None; TWeakObjectPtr<AActor> A; FVector At = FVector::ZeroVector, BO = FVector::ZeroVector, BE = FVector::ZeroVector; FString Name; float Kg = 0.f; };
 	FTakeFocus Focus;
@@ -257,7 +274,7 @@ public:
 	/** Bits: HumanGore::ELimb. */
 	UPROPERTY(ReplicatedUsing = OnRep_LostLimbs) uint8 LostLimbs = 0;
 	UFUNCTION() void OnRep_LostLimbs();
-	bool HasArm(int32 Side) const { return !((LostLimbs >> Side) & 1); }
+	bool HasArm(int32 Side) const { return !((LostLimbs >> Side) & 1) && !((OpenBreak >> Side) & 1); }
 	int32 LostLegs() const { return ((LostLimbs >> 2) & 1) + ((LostLimbs >> 3) & 1); }
 	/** The piece of the MetaHuman's skin that goes with a limb, hung on Parent (HumanMeta.cpp). */
 	static void BuildMetaLimb(AActor* Owner, USceneComponent* Parent, uint8 Limb, const FQuat& Q, const FVector& Mid);

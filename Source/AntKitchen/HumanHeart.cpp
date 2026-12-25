@@ -289,15 +289,18 @@ void AHumanCharacter::TickMood(float Dt)
 	if (MoodHp < 0.f) { MoodHp = Health; MoodLost = LostLimbs; bMoodDead = bManDead; NextIdle = Now + FMath::FRandRange(12.f, 30.f); }
 	// ---- to himself
 	const float Lost = MoodHp - Health;
+	const bool bSnap = (Broken & ~MoodBroken) != 0;
+	MoodBroken = Broken;
 	const bool bTorn = (LostLimbs & ~MoodLost) != 0, bDied = bManDead && !bMoodDead;
 	MoodHp = Health; MoodLost = LostLimbs; bMoodDead = bManDead;
-	const float Bad = bDied || bTorn ? 3.f : Lost > 0.09f * MaxHealth ? 2.f : Lost > 0.035f * MaxHealth ? 1.f : 0.f;
+	const float Bad = bDied || bTorn ? 3.f : bSnap || Lost > 0.09f * MaxHealth ? 2.f : Lost > 0.035f * MaxHealth ? 1.f : 0.f;
 	if (Bad > 0.f) { for (TActorIterator<AHumanCharacter> It(GetWorld()); It; ++It) { if (*It != this) { It->Witness(this, Bad); } } }
 	if (bManDead) { Beats.Reset(); MoodNet.Mood = (uint8)EHumanMood::Dead; return; }
 	if (bKnockedOut) { Beats.Reset(); MoodNet.Mood = (uint8)EHumanMood::Out; return; }
 	if (M == EHumanMood::Dead || M == EHumanMood::Out) { SetMood(EHumanMood::Confused, 3.f, true); return; }
 	if (bTorn) { Beats.Reset(); SetMood(EHumanMood::Fear, 7.f, true); return; }
 	if (FleshNet.Fire > 0) { if (M != EHumanMood::Pain || Now > MoodEnd) { Beats.Reset(); SetMood(EHumanMood::Pain, 3.2f, true); } return; }
+	if (bSnap) { return; }   // (BreakBone has set his mood)
 	if (Bad >= 2.f && Now > NextPain) { NextPain = Now + 2.5f; Beats.Reset(); SetMood(EHumanMood::Pain, 2.6f, true); return; }
 	if (Bad >= 1.f && Beats.Num() == 0 && M != EHumanMood::Fear && M != EHumanMood::Cry) { SetMood(EHumanMood::Pain, 0.9f, false); return; }
 	// ---- the next beat of a story

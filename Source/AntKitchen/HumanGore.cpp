@@ -315,6 +315,7 @@ void AHumanCharacter::HurtAt(const FVector& At, const FVector& Dir, float Damage
 		if (LimbHurt[Limb] > Holds && (Limb != HumanGore::HeadOff || bManDead || bKnockedOut)) { Sever(Limb, Dir, By); if (bManDead) { return; } }
 	}
 	if (bManDead) { return; }
+	if (Kind == 1) { BoneBlow(Seg, Damage, Dir); }   // (HumanBones.cpp)
 	LastHurtTime = Now;
 	if (bBig && Fig == HumanFig::Dad) { AntAudio::Everyone(this, EAntSfx::HurtGrunt, GetActorLocation() + FVector(0.f, 0.f, 1000.f), 1.f); }
 	// ankles bitten on the run: over he goes
@@ -362,6 +363,7 @@ void AHumanCharacter::Sever(int32 Limb, const FVector& Dir, AController* By)
 	if (Limb == HumanGore::ArmR) { AntWeapons::Drop(this, TEXT("оторвало руку"), 1); SetSpraying(false); }
 	if (Limb == HumanGore::ArmL) { AntWeapons::Drop(this, TEXT("оторвало руку"), 0); }
 	OnRep_LostLimbs();
+	OnRep_Broken();
 	ForceNetUpdate();
 	MulticastBlood(Joint, (Joint - GetActorLocation()).GetSafeNormal2D() + FVector(0.f, 0.f, 0.6f), 40);
 	AntAudio::Everyone(this, EAntSfx::RipOff, Joint, 1.6f);
@@ -423,6 +425,8 @@ void AHumanCharacter::Revive()
 	bManDead = false; KoCount = 0; FinishHurt = 0.f; RagMin = 0.f; Bleed = 0.f; NeckHurt = 0.f; bWild = false;
 	for (float& L : LimbHurt) { L = 0.f; }
 	LostLimbs = 0;
+	Broken = 0; OpenBreak = 0; for (float& Bh : BoneHurt) { Bh = 0.f; }
+	OnRep_Broken();
 	Health = MaxHealth;
 	OnRep_LostLimbs();
 	MulticastClean();
