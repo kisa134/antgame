@@ -1,4 +1,5 @@
 ﻿#include "FolkCharacters.h"
+#include "AntAudio.h"
 #include "AntCharacter.h"
 #include "AntArmy.h"
 #include "AntRun.h"
@@ -460,6 +461,76 @@ void AGrandmaCharacter::DevAct(const FString& What, const FVector& Target)
 	else { Super::DevAct(What, Target); }
 }
 
+bool AGrandmaCharacter::TickHeart(float Dt, float Now)
+{
+	UWorld* W = GetWorld();
+	AHumanCharacter* Son = nullptr;
+	for (TActorIterator<AHumanCharacter> It(W); It; ++It) { if (It->Fig == HumanFig::Dad) { Son = *It; break; } }
+	if (!Son) { return false; }
+	const FVector Me = GetActorLocation();
+	const FVector At = Son->GetSegment(HumanSeg::Chest)->Bounds.Origin;
+	if (!Son->bManDead) { GriefStage = 0; }
+	else if (GriefStage < 4)
+	{
+		if (IsSeated()) { GetUp(); return true; }
+		if (IsGettingUp()) { return true; }
+		FolkLook = At;
+		if (GriefStage == 0)
+		{
+			GriefStage = 1; GriefAt = Now;
+			NpcRoutine::Say(W, NpcRoutine::Gran, TEXT("Сынок?.. Что за грохот?"));
+		}
+		if (GriefStage == 1)
+		{
+			if (WalkTowards(At, 1.f, 1500.f) || Now - GriefAt > 25.f)
+			{
+				GriefStage = 2; GriefAt = Now;
+				PlayPeer(At, 4.f);
+				NpcRoutine::Say(W, NpcRoutine::Gran, TEXT("Сыночек! Что они с тобой сделали?!"));
+				AntAudio::Everyone(this, EAntSfx::HumanRoar, Me + FVector(0.f, 0.f, 900.f), 0.8f);
+			}
+			return true;
+		}
+		TurnTo(At, Dt);
+		if (GriefStage == 2 && Now - GriefAt > 4.2f)
+		{
+			GriefStage = 3; GriefAt = Now;
+			if (FMath::FRand() < 0.5f) { StartRag(GetActorForwardVector() * 300.f, 5.f, 3, TEXT("обморок")); NpcRoutine::Say(W, NpcRoutine::Gran, TEXT("Ох... Сердце...")); }
+			else { NpcRoutine::Say(W, NpcRoutine::Gran, TEXT("Ну, шестиногие. Теперь вы будете иметь дело СО МНОЙ.")); SetRage(3); }
+		}
+		if (GriefStage == 3 && Now - GriefAt > 1.f) { GriefStage = 4; UE_LOG(LogTemp, Display, TEXT("ANTMIND gran is done mourning")); }
+		return true;
+	}
+	// ants all over her son: she helps, with the swatter, and the swatter does not choose
+	if (!Son->bManDead && !IsSeated() && Now > NextHelpSwat && !IsBodyBusy() && FVector::Dist2D(At, Me) < 1900.f && !Son->IsDown())
+	{
+		NextHelpSwat = Now + 1.f;
+		for (TActorIterator<AAntCharacter> It(W); It; ++It)
+		{
+			AAntCharacter* Ant = *It;
+			if (Ant->bDead || Ant->GetRiddenHuman() != Son) { continue; }
+			NextHelpSwat = Now + 7.f;
+			const FVector P = Ant->GetActorLocation();
+			SetActorRotation(FRotator(0.f, (float)(P - Me).Rotation().Yaw, 0.f));
+			TrySwat(P, 1);
+			NpcRoutine::Say(W, NpcRoutine::Gran, FMath::RandBool() ? TEXT("Стой смирно, сынок, на тебе муравей!") : TEXT("Не дёргайся! Сейчас я его!"));
+			FTimerHandle H;
+			W->GetTimerManager().SetTimer(H, FTimerDelegate::CreateWeakLambda(this, [this, Son, P]()
+			{
+				if (!IsValid(Son) || Son->bManDead || IsDown()) { return; }
+				const FVector Dir = (Son->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+				Son->HurtAt(P, Dir, 85.f, 1, nullptr);
+				Son->Jolt(Dir, 1.f, 1);
+				AntAudio::Everyone(this, EAntSfx::SlipperSlap, P, 1.3f);
+				if (FMath::FRand() < 0.4f && !Son->bManDead) { NpcRoutine::Say(GetWorld(), NpcRoutine::Dad, TEXT("МАМА! Это была моя голова!")); }
+				UE_LOG(LogTemp, Display, TEXT("ANTMIND gran swats the ants on dad: he gets it too"));
+			}), HumanBody::Style(Fig).SwatHit, false);
+			break;
+		}
+	}
+	return false;
+}
+
 void AGrandmaCharacter::Think(float Dt, float Now)
 {
 	// By her own armchair she walks through its front edge (see Settle); anywhere else the chair is furniture like the rest.
@@ -477,6 +548,7 @@ void AGrandmaCharacter::Think(float Dt, float Now)
 	AAntKitchenGameMode* GM = W->GetAuthGameMode<AAntKitchenGameMode>();
 	const int32 Level = NpcWorld::Level(W, NpcWho::Grandma);
 	const bool bDozing = IsSeated() && Act.Arg == 1;
+	if (TickHeart(Dt, Now)) { return; }
 
 	// Her ears: a noise wakes her, and her head turns to it before anything else.
 	bool bNoise = false;

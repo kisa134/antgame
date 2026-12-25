@@ -426,6 +426,16 @@ void AAntReactNet::Short(const FVector& Where, const TCHAR* Why, AAntCharacter* 
 			++N;
 		}
 	}
+	// v15.6: and the big ones: barefoot in slippers in the same water, or right on top of the spark
+	for (TActorIterator<AHumanCharacter> It(W); It; ++It)
+	{
+		AHumanCharacter* H = *It;
+		if (!H || H->bManDead || H->Fig == HumanFig::Kid) { continue; }
+		const FVector F(H->GetActorLocation().X, H->GetActorLocation().Y, H->FeetZ() + 15.f);
+		const bool bWet = bBody && FVector::Dist2D(F, Where) < 4500.f && Fluid->InWaterBody(Body, FBox(F - FVector(260.f, 260.f, 30.f), F + FVector(260.f, 260.f, 30.f)));
+		if (bWet) { H->Shock(750.f, TEXT("ток в луже")); }
+		else if (FVector::Dist(F, Where) < 420.f) { H->Shock(320.f, TEXT("ток")); }
+	}
 	UE_LOG(LogTemp, Display, TEXT("ANTREACT SHORT at %s (%s): %d ants zapped"), *Where.ToCompactString(), Why, N);
 	ChainLog(TEXT("power"), FString::Printf(TEXT("short circuit (%s), %d ants zapped"), Why, N));
 	AntMatter::OnShort(W, Where, Why);   // the metal and the wet things it touches go live; their sparks light what burns

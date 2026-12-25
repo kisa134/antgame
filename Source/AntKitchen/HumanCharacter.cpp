@@ -1,4 +1,5 @@
 ﻿#include "HumanCharacter.h"
+#include "AntReact.h"
 #include "AntAudio.h"
 #include "AntWeapon.h"
 #include "AntFluidWorld.h"
@@ -293,6 +294,17 @@ bool AHumanCharacter::Stun(float Seconds, AAntCharacter* By, const FString& What
 	StunEnd = Now + Seconds;
 	if (Kind == 0) { StartRag(GetActorForwardVector() * 500.f, Seconds, 3, TEXT("прилетело по голове")); }   // v15.4: his legs give way
 	HurtAt(Segs[Kind == 0 ? HumanSeg::Head : HumanSeg::FootR]->GetComponentLocation() + FVector(0.f, 0.f, Kind == 0 ? 400.f : 100.f), FVector::DownVector, Kind == 0 ? 230.f : 160.f, 1, By ? By->GetController() : nullptr);
+	{
+		// something sharp or really heavy: it does not end with a bump
+		const FString Low = AntMaterials::Lower(What);
+		const bool bSharp = Low.Contains(TEXT("нож")) || Low.Contains(TEXT("ножниц")) || Low.Contains(TEXT("вилк")) || Low.Contains(TEXT("тёрк"));
+		const bool bHeavy = Low.Contains(TEXT("сковор")) || Low.Contains(TEXT("утюг")) || Low.Contains(TEXT("микроволн")) || Low.Contains(TEXT("телевиз")) || Low.Contains(TEXT("люстр")) || Low.Contains(TEXT("кастрюл"));
+		if (bSharp || bHeavy)
+		{
+			HurtAt(Segs[Kind == 0 ? HumanSeg::Head : HumanSeg::FootR]->GetComponentLocation() + FVector(0.f, 0.f, 200.f), FVector::DownVector, bSharp ? 320.f : 260.f, bSharp ? 2 : 1, By ? By->GetController() : nullptr);
+			if (bSharp && !bManDead) { StartBleed(20.f, Kind == 0 ? HumanSeg::Head : HumanSeg::FootR); }
+		}
+	}
 	if (bManDead || bKnockedOut) { bStunned = false; return true; }
 	NextStunTime = StunEnd + 10.f;
 	bSpraying = false;

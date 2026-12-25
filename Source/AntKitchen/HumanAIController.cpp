@@ -214,6 +214,7 @@ void AHumanAIController::Tick(float DeltaSeconds)
 		{
 			return;
 		}
+		if (!H->IsDown() && !H->IsKnockedOut() && !H->IsStunned() && TickMind(H, nullptr, DeltaSeconds)) { return; }   // hurt, or grandma is
 		if (!TickReact(H, DeltaSeconds) && !TickRoutine(H, DeltaSeconds))
 		{
 			StopMovement();
@@ -370,6 +371,7 @@ void AHumanAIController::Tick(float DeltaSeconds)
 		}
 	}
 
+	if (TickMind(H, T, DeltaSeconds)) { return; }   // v15.6: a scene has him (HumanMind.cpp)
 	// Weapons (AntWeapon.h): at rage 2-3 he goes for something heavier, swings it at ants in reach, at rage 3 takes it out on the furniture.
 	{
 		FVector WGoal = FVector::ZeroVector, WFace = FVector::ZeroVector;

@@ -33,6 +33,7 @@ UCLASS()
 class ANTKITCHEN_API AHumanCharacter : public ACharacter
 {
 	GENERATED_BODY()
+	friend class AHumanAIController;   // his head works his hands (HumanMind.cpp)
 
 public:
 	AHumanCharacter();
@@ -125,6 +126,17 @@ public:
 	void Sever(int32 Limb, const FVector& Dir, AController* By);
 	void Die(AController* By, const TCHAR* Why);
 	void Revive();
+	// ---- v15.6 (HumanMind.cpp): what else ants can do to him (server)
+	void TickPlots(float Dt);
+	void BiteSpecials(int32 Seg, const FVector& At, float Damage);
+	void StartBleed(float Rate, int32 Seg);
+	void Shock(float Damage, const TCHAR* Why);
+	/** Health lost a second, dying down by itself. */
+	float Bleed = 0.f;
+	int32 BleedSeg = 0;
+	float NeckHurt = 0.f, NextEyes = 0.f, NextPlot = 0.f, NextSpurt = 0.f;
+	/** The AI swings at everything, the family too (blinded). */
+	bool bWild = false;
 	/** Bits: HumanGore::ELimb. */
 	UPROPERTY(ReplicatedUsing = OnRep_LostLimbs) uint8 LostLimbs = 0;
 	UFUNCTION() void OnRep_LostLimbs();

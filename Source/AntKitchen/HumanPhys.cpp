@@ -1,4 +1,5 @@
 #include "HumanCharacter.h"
+#include "HumanAIController.h"
 #include "HumanBody.h"
 #include "AntWeapon.h"
 #include "HumanGore.h"
@@ -374,7 +375,7 @@ void AHumanCharacter::TryKick()
 
 int32 AHumanCharacter::HitHousehold(const FVector& P, float Radius, const FVector& Dir, float S)
 {
-	if (!HasAuthority() || !IsPlayerControlled()) { return 0; }   // (his AI swats at ants beside grandma all day: only a player means it)
+	if (!HasAuthority() || (!IsPlayerControlled() && !bWild)) { return 0; }   // (his AI swats at ants beside grandma all day: only a player means it)
 	UWorld* W = GetWorld();
 	int32 N = 0;
 	const FVector D2 = Dir.GetSafeNormal2D().IsNearlyZero() ? GetActorForwardVector() : Dir.GetSafeNormal2D();
@@ -1270,6 +1271,17 @@ bool AHumanCharacter::HeavyDevCommand(AAntKitchenGameMode* GM, const TArray<FStr
 		H->ThrowHeld(D);
 	}
 	else if (Op == TEXT("rag")) { H->StartRag(H->GetActorRotation().RotateVector(FVector(Num(2, 1500.f), Num(3), Num(4, 900.f))), Num(5, 1.f), (uint8)Num(6, 0.f), TEXT("dev")); }
+	else if (Op == TEXT("mind")) { if (AHumanAIController* AI = Cast<AHumanAIController>(H->GetController())) { AI->DevMind((int32)Num(2)); } }
+	else if (Op == TEXT("shock")) { H->Shock(Num(2, 700.f), TEXT("dev")); }
+	else if (Op == TEXT("wake")) { for (TActorIterator<AHumanCharacter> It(W); It; ++It) { It->bDevPuppet = false; } }
+	else if (Op == TEXT("bleed")) { H->StartBleed(Num(2, 26.f), HumanSeg::Neck); }
+	else if (Op == TEXT("health")) { H->Health = Num(2, 700.f); }
+	else if (Op == TEXT("ride"))
+	{
+		// heavy ride seg: every ant is put on that segment
+		int32 k = 0;
+		for (TActorIterator<AAntCharacter> It(W); It; ++It) { It->SetActorLocation(H->Segs[FMath::Clamp((int32)Num(2), 0, H->Segs.Num() - 1)]->Bounds.Origin + Fwd * (190.f + 40.f * k) + FVector(0.f, 0.f, 60.f * k), false, nullptr, ETeleportType::TeleportPhysics); ++k; }
+	}
 	else if (Op == TEXT("ko")) { H->KnockOut(nullptr); }
 	else if (Op == TEXT("sever")) { H->Sever((int32)Num(2), Fwd, nullptr); }
 	else if (Op == TEXT("kill")) { H->Die(nullptr, TEXT("dev")); }

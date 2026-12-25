@@ -28,6 +28,8 @@ public:
 	virtual void UpdateControlRotation(float DeltaTime, bool bUpdatePawn = true) override;
 	/** The ant he is after right now (the fighter's "distraction" feat, AntFighter.cpp). */
 	AAntCharacter* ChaseTarget() const { return Target.Get(); }
+	/** Dev: starts a scene of HumanMind.cpp now. */
+	bool DevMind(int32 Scene);
 
 private:
 	AAntCharacter* PickTarget(const AHumanCharacter* H) const;
@@ -110,4 +112,19 @@ private:
 	float NextMessScan = 0.f;
 	float StickyStepAt = 0.f;
 	bool bStickyTold = false;
+
+	// ---- v15.6: the scenes (HumanMind.cpp)
+	/** True while a scene has him: the hunt and the routine wait. */
+	bool TickMind(AHumanCharacter* H, AAntCharacter* T, float Dt);
+	void PickMind(AHumanCharacter* H, AAntCharacter* T);
+	bool StartMind(AHumanCharacter* H, uint8 Scene, float Secs, AAntCharacter* Ant);
+	void EndMind(AHumanCharacter* H);
+	uint8 Md = 0, MdLost = 0;
+	int32 MdStage = 0, MdSide = 0;
+	float MdAt = 0.f, MdEnd = 0.f, MdNext = 8.f, MdHealth = 0.f, VengeUntil = -1.f;
+	float MdCool[20] = {};
+	TWeakObjectPtr<AAntCharacter> MdAnt;
+	TWeakObjectPtr<AActor> MdThing;
+	FVector MdPoint = FVector::ZeroVector;
+	bool bMourned = false, bPanicked = false;
 };

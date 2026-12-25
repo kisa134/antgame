@@ -100,6 +100,10 @@ private:
 	/** Level v3: a mess that is hers (spills, broken things, the yarn): up she gets. True if she took it on. */
 	bool TakeMess(float Now);
 	void DoSweep(const FVector& Point);
+	/** v15.6: her son is dead, or ants are all over him. True while it has her. */
+	bool TickHeart(float Dt, float Now);
+	uint8 GriefStage = 0;
+	float GriefAt = 0.f, NextHelpSwat = 0.f;
 	/** Food lying about within Range that she would put away: what the ants dropped and the kid's crumbs. */
 	AKitchenLoot* FindMess(float Range) const;
 	int32 TidyLeft = 0;

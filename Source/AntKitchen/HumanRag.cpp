@@ -128,7 +128,10 @@ FVector AHumanCharacter::RagStandSpot(const FVector& From) const
 	const float R = Cap->GetScaledCapsuleRadius(), H = Cap->GetScaledCapsuleHalfHeight();
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(HumanRagUp), false, this);
 	for (const auto& Ig : Cap->GetMoveIgnoreComponents()) { Q.AddIgnoredComponent(Ig); }
-	const float Z = (float)GetActorLocation().Z;
+	float Z = (float)GetActorLocation().Z;
+	// (v15.6) off the table he fell from: he gets up from the floor he lies on
+	FHitResult Under;
+	if (GetWorld()->LineTraceSingleByObjectType(Under, From + FVector(0.f, 0.f, 150.f), From - FVector(0.f, 0.f, 4000.f), FCollisionObjectQueryParams(ECC_WorldStatic), Q) && Under.ImpactPoint.Z + H + 6.f < Z - 60.f) { Z = (float)Under.ImpactPoint.Z + H + 6.f; }
 	for (float D = 0.f; D <= 3200.f; D += 260.f)
 	{
 		const int32 N = D < 1.f ? 1 : 12;

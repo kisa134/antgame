@@ -269,6 +269,7 @@ void AHumanCharacter::HurtAt(const FVector& At, const FVector& Dir, float Damage
 	}
 	const float Zone = Seg == HumanSeg::Neck ? 2.5f : Seg == HumanSeg::Head ? 2.2f : (Seg == HumanSeg::HandL || Seg == HumanSeg::HandR || Seg == HumanSeg::FootL || Seg == HumanSeg::FootR) ? 0.65f : 1.f;
 	const float D = Damage * Zone;
+	if (Kind == 0 && !bManDead) { BiteSpecials(Seg, At, Damage); }
 	// the mark it leaves
 	const bool bBig = Damage >= 60.f;
 	if (HumanGore::Level() > 0 && Now >= NextWound)
@@ -348,6 +349,7 @@ void AHumanCharacter::Sever(int32 Limb, const FVector& Dir, AController* By)
 	if (Limb == HumanGore::HeadOff) { Die(By, TEXT("обезглавили")); return; }
 	StartRag(Dir.GetSafeNormal2D() * 900.f, 1.8f, 3, TEXT("оторвало конечность"));
 	Health = FMath::Max(1.f, Health - 0.2f * MaxHealth);
+	StartBleed(18.f, A - 1);
 }
 
 void AHumanCharacter::Die(AController* By, const TCHAR* Why)
@@ -391,7 +393,7 @@ void AHumanCharacter::Die(AController* By, const TCHAR* Why)
 
 void AHumanCharacter::Revive()
 {
-	bManDead = false; KoCount = 0; FinishHurt = 0.f; RagMin = 0.f;
+	bManDead = false; KoCount = 0; FinishHurt = 0.f; RagMin = 0.f; Bleed = 0.f; NeckHurt = 0.f; bWild = false;
 	for (float& L : LimbHurt) { L = 0.f; }
 	LostLimbs = 0;
 	Health = MaxHealth;
@@ -488,7 +490,7 @@ void AHumanCharacter::OnRep_LostLimbs()
 void AHumanCharacter::TickGore(float Dt)
 {
 	if (Fig == HumanFig::Kid || !bNewBody) { return; }
-	if (HasAuthority()) { for (float& L : LimbHurt) { L = FMath::Max(0.f, L - 7.f * Dt); } }
+	if (HasAuthority()) { for (float& L : LimbHurt) { L = FMath::Max(0.f, L - 7.f * Dt); } NeckHurt = FMath::Max(0.f, NeckHurt - 5.f * Dt); TickPlots(Dt); }
 	if (GetNetMode() == NM_DedicatedServer || HumanGore::Level() < 1) { return; }
 	const bool bBleeds = LostLimbs != 0 || bManDead || (Health < 0.35f * MaxHealth && Health > 0.f && Fig == HumanFig::Dad);
 	if (!bBleeds) { PoolSize = 0.f; return; }
