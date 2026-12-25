@@ -331,6 +331,7 @@ void AHumanCharacter::BuildMetaLimb(AActor* Owner, USceneComponent* Parent, uint
 	Skin->SetRelativeTransform(FTransform(Q * CompToBody, -Q.RotateVector(Mid), FVector(R.K)));
 	Skin->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Skin->BoundsScale = 3.f;
+	Skin->ComponentTags.Add(TEXT("Part"));
 	Skin->RegisterComponent();
 	Owner->AddInstanceComponent(Skin);
 	Skin->Comp.SetNum(R.Rest.Num());
@@ -348,6 +349,7 @@ void AHumanCharacter::BuildMetaLimb(AActor* Owner, USceneComponent* Parent, uint
 		F->SetSkeletalMeshAsset(Face);
 		F->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		F->BoundsScale = 3.f;
+		F->ComponentTags.Add(TEXT("Part"));
 		F->RegisterComponent();
 		F->SetLeaderPoseComponent(Skin);
 		Owner->AddInstanceComponent(F);

@@ -1,4 +1,5 @@
 ﻿#include "KitchenLoot.h"
+#include "HumanGore.h"
 #include "Map4Look.h"
 #include "AntMess.h"
 #include "AntFx.h"
@@ -98,6 +99,9 @@ void AKitchenLoot::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	DOREPLIFETIME(AKitchenLoot, ShardScale);
 	DOREPLIFETIME(AKitchenLoot, CarryNet);
 	DOREPLIFETIME(AKitchenLoot, FoodNet);
+	DOREPLIFETIME(AKitchenLoot, Part);
+	DOREPLIFETIME(AKitchenLoot, PartFig);
+	DOREPLIFETIME(AKitchenLoot, bPartSkin);
 }
 
 float AKitchenLoot::GetRadius() const
@@ -373,6 +377,18 @@ void AKitchenLoot::RefreshVisual()
 	{
 		return;
 	}
+	if (Part > 0)
+	{
+		if (!bPartBuilt)
+		{
+			bPartBuilt = true;
+			const FVector Hf = HumanGore::BuildPart(this, Body, Part - 1, PartFig, bPartSkin);
+			PartHalf = (float)Hf.Z;
+			Mesh->SetVisibility(false); Beam->SetVisibility(false); Glow->SetVisibility(false);
+			SetupPhysics(Hf * FVector(0.8f, 0.8f, 1.f));
+		}
+		return;
+	}
 	const FLinearColor Col = bIsGear ? AntKit::RarityColor(Gear.Rarity) : Color;
 
 	const TCHAR* ArtName = bIsGear ? nullptr : AntArt::FoodArtName(LootName);
@@ -564,6 +580,7 @@ void AKitchenLoot::Tick(float DeltaSeconds)
 			Body->SetCollisionResponseToChannel(ECC_Pawn, Want);
 		}
 	}
+	if (Part > 0) { TickPart(DeltaSeconds); }
 	if (GetNetMode() == NM_DedicatedServer)
 	{
 		return;

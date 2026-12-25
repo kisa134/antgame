@@ -7,6 +7,9 @@
 
 class UCapsuleComponent;
 class UStaticMeshComponent;
+class UMeshComponent;
+class UMaterialInstanceDynamic;
+class AKitchenLoot;
 
 /** v15.5: the gore of the adults of the flat (HumanGore.cpp): 0 none, 1 blood and bruises, 2 limbs come off too. -AntGore=N, the admin panel. The kid has none of it. */
 namespace HumanGore
@@ -17,6 +20,14 @@ namespace HumanGore
 	int32 LimbOf(int32 Seg);
 	/** The first and one past the last segment that go with a limb. */
 	void SegsOf(int32 Limb, int32& First, int32& End);
+	/** v15.8 (HumanFlesh.cpp). The look of a wound with relief: 0 a bite, 1 a cut along the decal's Z, 2 a trickle down it (Grow 0..1). */
+	UMaterialInstanceDynamic* WoundMat(UObject* Outer, uint8 Kind, float Grow = 1.f);
+	/** Lays the states (0..1) over a body, or takes the layer off when there is nothing to show. */
+	void Overlay(UMeshComponent* C, TObjectPtr<UMaterialInstanceDynamic>& Mid, float Wet, float Char, float Frost, float Cook, float Blood);
+	/** Server: a limb as a piece of food. */
+	AKitchenLoot* SpawnPart(UWorld* W, int32 Limb, uint8 Fig, bool bSkin, const FTransform& T, const FVector& Vel);
+	/** Hangs the pieces of a limb on Parent; returns half its box (its length along Z). */
+	FVector BuildPart(AActor* Owner, USceneComponent* Parent, uint8 Limb, uint8 Fig, bool bSkin);
 	/** A splash on whatever is there (local). */
 	void Splat(const UObject* Ctx, const FVector& At, const FVector& Normal, float Size, float Life = 240.f, bool bPool = false);
 }

@@ -192,34 +192,56 @@ void AHumanGib::Build()
 {
 	if (bBuilt || Limb == 255) { return; }
 	bBuilt = true;
+	const FVector Hf = HumanGore::BuildPart(this, Body, Limb, Fig, bSkin);
+	Body->SetCapsuleSize((float)Hf.X, (float)Hf.Z);
+}
+
+FVector HumanGore::BuildPart(AActor* Owner, USceneComponent* Parent, uint8 Limb, uint8 Fig, bool bSkin)
+{
 	FVector J, E;
 	LimbLine(Limb, Fig, J, E);
 	const float FK = HumanBody::Style(Fig).Scale;
 	const float Len = (float)FVector::Dist(J, E) * FK;
-	const float Rad = (Limb == HumanGore::HeadOff ? 215.f : Limb >= HumanGore::LegL ? 105.f : 80.f) * FK;
-	Body->SetCapsuleSize(Rad, FMath::Max(Rad, Len * 0.5f));
-	if (GetNetMode() == NM_DedicatedServer) { return; }
-	// the actor's Z runs from the end back to the cut; the pieces hang about its middle
+	const float Rad = (Limb == HeadOff ? 215.f : Limb >= LegL ? 105.f : 80.f) * FK;
+	const FVector Half(Rad, Rad, FMath::Max(Rad, Len * 0.5f));
+	if (Owner->GetNetMode() == NM_DedicatedServer) { return Half; }
+	// Parent's Z runs from the end back to the cut; the pieces hang about its middle
 	const FVector Mid = (J + E) * 0.5f;
 	const FQuat Q = FQuat::FindBetweenVectors((J - E).GetSafeNormal(), FVector::UpVector);
 	const TConstArrayView<FHumanSegDef> D = HumanBody::Segs(Fig);
 	int32 A, B;
-	HumanGore::SegsOf(Limb, A, B);
+	SegsOf(Limb, A, B);
 	for (int32 i = A; i < B; ++i)
 	{
 		const bool bFoot = i == HumanSeg::FootL || i == HumanSeg::FootR;
 		if (bSkin && !bFoot) { continue; }   // (the MetaHuman's skin below; his slippers are the old mesh)
-		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
-		C->SetupAttachment(Body);
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(Owner);
+		C->SetupAttachment(Parent);
 		C->SetStaticMesh(HumanBody::Mesh(i, Fig));
 		HumanBody::ApplyLook(C, Fig);
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->SetRelativeTransform(FTransform(Q, Q.RotateVector(D[i].Joint - Mid) * FK, FVector(HumanBody::Scale * FK)));
+		C->ComponentTags.Add(TEXT("Part"));
 		C->RegisterComponent();
 	}
-	if (bSkin) { AHumanCharacter::BuildMetaLimb(this, Body, Limb, Q, Mid); }
-	const float Cut = (Limb == HumanGore::HeadOff ? 190.f : Limb >= HumanGore::LegL ? 175.f : 125.f) * FK;
-	if (UStaticMeshComponent* S = AntKit::AddPart(this, Body, EAntShape::Sphere, Q.RotateVector(J - Mid) * FK, FVector(Cut, Cut, Cut * 0.6f) / 100.f, FLinearColor(0.20f, 0.006f, 0.006f), FRotator::ZeroRotator, false, false)) { S->SetCastShadow(true); }
+	if (bSkin) { AHumanCharacter::BuildMetaLimb(Owner, Parent, Limb, Q, Mid); }
+	// the cut: meat, and the bone in it
+	const float Cut = (Limb == HeadOff ? 165.f : Limb >= LegL ? 165.f : 118.f) * FK;
+	const FVector At = Q.RotateVector(J - Mid) * FK;
+	if (UStaticMeshComponent* M = AntKit::AddPart(Owner, Parent, EAntShape::Sphere, At, FVector(Cut, Cut, Cut * 0.20f) / 100.f, FLinearColor(0.10f, 0.006f, 0.005f), FRotator::ZeroRotator, false, false)) { M->SetCastShadow(true); }
+	if (UStaticMeshComponent* M = AntKit::AddPart(Owner, Parent, EAntShape::Cylinder, At + FVector(Cut * 0.05f, 0.f, Cut * 0.08f), FVector(Cut * 0.20f, Cut * 0.20f, Cut * 0.16f) / 100.f, FLinearColor(0.78f, 0.70f, 0.55f), FRotator(7.f, 0.f, 4.f), false, false)) { M->SetCastShadow(true); }
+	if (UMaterialInstanceDynamic* WM = HumanGore::WoundMat(Owner, 0))
+	{
+		// torn meat over the cut and the skin round it
+		UDecalComponent* Dc = NewObject<UDecalComponent>(Owner);
+		Dc->SetupAttachment(Parent);
+		Dc->SetDecalMaterial(WM);
+		Dc->DecalSize = FVector(Cut * 0.55f, Cut * 0.80f, Cut * 0.80f);
+		Dc->SetRelativeLocationAndRotation(At, FRotator(-90.f, 0.f, 0.f));
+		Dc->SetFadeScreenSize(0.0015f);
+		Dc->RegisterComponent();
+	}
+	return Half;
 }
 
 void AHumanGib::Tick(float Dt)
@@ -272,7 +294,7 @@ void AHumanCharacter::HurtAt(const FVector& At, const FVector& Dir, float Damage
 	if (Kind == 0 && !bManDead) { BiteSpecials(Seg, At, Damage); }
 	// the mark it leaves
 	const bool bBig = Damage >= 60.f;
-	if (HumanGore::Level() > 0 && Now >= NextWound)
+	if (HumanGore::Level() > 0 && Kind != 4 && Now >= NextWound)
 	{
 		NextWound = Now + (bBig ? 0.05f : 0.22f);
 		const FTransform ST = Segs[Seg]->GetComponentTransform();
@@ -280,15 +302,15 @@ void AHumanCharacter::HurtAt(const FVector& At, const FVector& Dir, float Damage
 		const FVector In = (Segs[Seg]->Bounds.Origin - On).GetSafeNormal(UE_SMALL_NUMBER, Dir.GetSafeNormal());
 		On += In * 25.f;
 		const float Size = Kind == 0 ? FMath::GetMappedRangeValueClamped(FVector2D(5.f, 80.f), FVector2D(75.f, 230.f), Damage) : FMath::GetMappedRangeValueClamped(FVector2D(40.f, 500.f), FVector2D(210.f, 480.f), Damage) * (Seg == HumanSeg::Head ? 0.7f : 1.f);
-		MulticastWound((uint8)Seg, ST.InverseTransformPosition(On), ST.InverseTransformVectorNoScale(In), Kind, Size * FigScale);
-		if (Kind == 1 && Damage > 70.f) { MulticastWound((uint8)Seg, ST.InverseTransformPosition(On + FMath::VRand() * 60.f), ST.InverseTransformVectorNoScale(In), 2, Size * 0.85f * FigScale); }
+		MulticastWound((uint8)Seg, ST.InverseTransformPosition(On), ST.InverseTransformVectorNoScale(In), Kind, Size * FigScale, ST.InverseTransformVectorNoScale(Kind == 3 || Kind == 2 ? CutAlong : FVector::UpVector));
+		if (Kind == 1 && Damage > 70.f) { MulticastWound((uint8)Seg, ST.InverseTransformPosition(On + FMath::VRand() * 60.f), ST.InverseTransformVectorNoScale(In), 0, Size * 0.7f * FigScale, FVector::UpVector); }
 		if (bBig || FMath::FRand() < 0.25f) { MulticastBlood(On, (Kind == 0 ? -In : Dir.GetSafeNormal() * 0.6f - In * 0.6f), (uint8)FMath::Clamp(Damage / 16.f, 2.f, 26.f)); }
 	}
 	// bitten or beaten long enough in one place, it comes off
 	const int32 Limb = HumanGore::LimbOf(Seg);
 	if (Limb >= 0 && HumanGore::Level() >= 2)
 	{
-		LimbHurt[Limb] += Damage * (Kind == 1 ? 0.7f : 1.f);
+		LimbHurt[Limb] += Damage * (Kind == 4 ? 0.f : Kind == 1 ? 0.7f : 1.f);
 		const float Holds = (Limb == HumanGore::HeadOff ? 900.f : Limb >= HumanGore::LegL ? 800.f : 620.f) * (Fig == HumanFig::Grandma ? 0.65f : 1.f) * (bManDead ? 0.5f : 1.f);
 		if (LimbHurt[Limb] > Holds && (Limb != HumanGore::HeadOff || bManDead || bKnockedOut)) { Sever(Limb, Dir, By); if (bManDead) { return; } }
 	}
@@ -328,7 +350,9 @@ void AHumanCharacter::Sever(int32 Limb, const FVector& Dir, AController* By)
 	LimbHurt[Limb] = 0.f;
 	FActorSpawnParameters SP;
 	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	if (AHumanGib* G = GetWorld()->SpawnActor<AHumanGib>(AHumanGib::StaticClass(), T, SP))
+	static const bool bOldGib = FParse::Param(FCommandLine::Get(), TEXT("AntOldGib"));
+	if (!bOldGib) { HumanGore::SpawnPart(GetWorld(), Limb, Fig, MetaBody != nullptr, T, Fly + GetVelocity()); }   // v15.8: food like the rest (HumanFlesh.cpp)
+	else if (AHumanGib* G = GetWorld()->SpawnActor<AHumanGib>(AHumanGib::StaticClass(), T, SP))
 	{
 		G->Setup((uint8)Limb, Fig, MetaBody != nullptr);
 		G->Body->SetPhysicsLinearVelocity(Fly + GetVelocity());
@@ -394,6 +418,7 @@ void AHumanCharacter::Die(AController* By, const TCHAR* Why)
 
 void AHumanCharacter::Revive()
 {
+	FleshNet = FHumanFlesh();
 	bManDead = false; KoCount = 0; FinishHurt = 0.f; RagMin = 0.f; Bleed = 0.f; NeckHurt = 0.f; bWild = false;
 	for (float& L : LimbHurt) { L = 0.f; }
 	LostLimbs = 0;
@@ -406,10 +431,12 @@ void AHumanCharacter::Revive()
 // What everybody sees
 // ---------------------------------------------------------------------------------------------
 
-void AHumanCharacter::MulticastWound_Implementation(uint8 Seg, FVector_NetQuantize100 Local, FVector_NetQuantizeNormal In, uint8 Kind, float Size)
+void AHumanCharacter::MulticastWound_Implementation(uint8 Seg, FVector_NetQuantize100 Local, FVector_NetQuantizeNormal In, uint8 Kind, float Size, FVector_NetQuantizeNormal Along)
 {
 	if (GetNetMode() == NM_DedicatedServer || HumanGore::Level() < 1 || !Segs.IsValidIndex(Seg)) { return; }
-	UMaterialInstanceDynamic* M = StainOf(this, Kind, FMath::Rand());
+	UMaterialInstanceDynamic* M = Kind == 1 ? nullptr : HumanGore::WoundMat(this, Kind == 3 ? 1 : 0);
+	const bool bDeep = M != nullptr;
+	if (!M) { M = StainOf(this, Kind == 3 ? 2 : Kind, FMath::Rand()); }
 	if (!M) { return; }
 	UDecalComponent* D = NewObject<UDecalComponent>(this);
 	D->SetupAttachment(Segs[Seg]);
@@ -419,12 +446,38 @@ void AHumanCharacter::MulticastWound_Implementation(uint8 Seg, FVector_NetQuanti
 	const float Deep = Seg <= HumanSeg::Chest ? 340.f : (Seg == HumanSeg::Head || Seg == HumanSeg::Neck) ? 210.f : (Seg == HumanSeg::ThighL || Seg == HumanSeg::ThighR) ? 190.f : 110.f;
 	D->DecalSize = FVector(Deep * FigScale, Size * 0.5f, Size * 0.5f);
 	D->SetFadeScreenSize(0.0015f);
-	D->SetRelativeLocationAndRotation(FVector(Local), FRotationMatrix::MakeFromXY(FVector(In), FMath::VRand()).Rotator());
+	D->SetRelativeLocationAndRotation(FVector(Local), Kind == 3 ? FRotationMatrix::MakeFromXZ(FVector(In), FVector(Along)).Rotator() : FRotationMatrix::MakeFromXY(FVector(In), FMath::VRand()).Rotator());
+	if (Kind == 3 && bDeep) { D->DecalSize = FVector(Deep * FigScale, Size * 0.30f, Size * 0.72f); }
 	D->SetWorldScale3D(FVector::OneVector);
 	D->SortOrder = Kind == 1 ? 1 : 2;
 	D->RegisterComponent();
 	Wounds.Add(D);
-	if (Wounds.Num() > 56) { if (Wounds[0]) { Wounds[0]->DestroyComponent(); } Wounds.RemoveAt(0); }
+	if (bDeep && Size > 90.f * FigScale && FMath::FRand() < 0.7f)
+	{
+		// it runs down from there
+		const FTransform ST = Segs[Seg]->GetComponentTransform();
+		const FVector Dn = ST.InverseTransformVectorNoScale(FVector::DownVector);
+		const FVector InL = FVector(In);
+		const FVector Run = (Dn - InL * FVector::DotProduct(Dn, InL)).GetSafeNormal();
+		UMaterialInstanceDynamic* RM = Run.IsNearlyZero() ? nullptr : HumanGore::WoundMat(this, 2, 0.05f);
+		if (RM)
+		{
+			const float Len = FMath::FRandRange(260.f, 620.f) * FigScale, Wd = FMath::Clamp(Size * 0.30f, 40.f, 95.f);
+			UDecalComponent* RD = NewObject<UDecalComponent>(this);
+			RD->SetupAttachment(Segs[Seg]);
+			RD->SetAbsolute(false, false, true);
+			RD->SetDecalMaterial(RM);
+			RD->DecalSize = FVector(Deep * 1.25f * FigScale, Wd * 0.5f, Len * 0.5f);
+			RD->SetFadeScreenSize(0.0015f);
+			RD->SetRelativeLocationAndRotation(ST.InverseTransformPosition(ST.TransformPosition(FVector(Local)) + ST.TransformVectorNoScale(Run) * Len * 0.48f), FRotationMatrix::MakeFromXZ(InL, Run).Rotator());
+			RD->SetWorldScale3D(FVector::OneVector);
+			RD->SortOrder = 1;
+			RD->RegisterComponent();
+			Wounds.Add(RD);
+			FRun R; R.Mid = RM; R.Start = GetWorld()->GetTimeSeconds(); R.Time = FMath::FRandRange(3.f, 8.f); Runs.Add(R);
+		}
+	}
+	while (Wounds.Num() > 90) { if (Wounds[0]) { Wounds[0]->DestroyComponent(); } Wounds.RemoveAt(0); }
 }
 
 void AHumanCharacter::MulticastBlood_Implementation(FVector_NetQuantize At, FVector_NetQuantizeNormal Dir, uint8 Amount)
@@ -434,10 +487,10 @@ void AHumanCharacter::MulticastBlood_Implementation(FVector_NetQuantize At, FVec
 	if (AAntGibs* G = GetWorld()->SpawnActor<AAntGibs>(AAntGibs::StaticClass(), FTransform::Identity))
 	{
 		G->Life = 40.f; G->Fall = 7600.f; G->bStreak = true;
-		for (int32 i = 0; i < Amount; ++i)
+		for (int32 i = 0; i < Amount * 2; ++i)
 		{
 			const FVector V = (D * FMath::FRandRange(0.3f, 1.2f) + FMath::VRand() * 0.55f + FVector(0.f, 0.f, 0.35f)) * FMath::FRandRange(700.f, 1700.f + 60.f * Amount);
-			G->AddGoo(FVector(At) + FMath::VRand() * 30.f, V, FMath::FRandRange(6.f, 14.f + Amount * 0.6f), FMath::Lerp(BloodThick, BloodThin, FMath::FRand()));
+			G->AddGoo(FVector(At) + FMath::VRand() * 30.f, V, FMath::FRandRange(3.f, 7.f + Amount * 0.28f) * (FMath::FRand() < 0.12f ? 2.f : 1.f), FMath::Lerp(BloodThick, BloodThin, FMath::FRand()));
 		}
 	}
 	// and it lands: on what is behind, and on the floor below
@@ -458,6 +511,7 @@ void AHumanCharacter::MulticastClean_Implementation()
 {
 	for (UDecalComponent* D : Wounds) { if (D) { D->DestroyComponent(); } }
 	Wounds.Reset();
+	Runs.Reset();
 }
 
 void AHumanCharacter::OnRep_LostLimbs()
@@ -491,6 +545,7 @@ void AHumanCharacter::OnRep_LostLimbs()
 void AHumanCharacter::TickGore(float Dt)
 {
 	if (Fig == HumanFig::Kid || !bNewBody) { return; }
+	TickFlesh(Dt);
 	if (HasAuthority()) { for (float& L : LimbHurt) { L = FMath::Max(0.f, L - 7.f * Dt); } NeckHurt = FMath::Max(0.f, NeckHurt - 5.f * Dt); TickPlots(Dt); }
 	if (GetNetMode() == NM_DedicatedServer || HumanGore::Level() < 1) { return; }
 	const bool bBleeds = LostLimbs != 0 || bManDead || (Health < 0.35f * MaxHealth && Health > 0.f && Fig == HumanFig::Dad);

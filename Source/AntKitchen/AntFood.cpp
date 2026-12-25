@@ -71,6 +71,7 @@ static const FFood GTable[] =
 	{ TEXT("Apple"),      K::Juicy,   TEXT("яблок|Яблок"),                           TEXT("Кусочек яблока"),       55,  16, 6.0f, 12.f, FLinearColor(0.85f, 0.95f, 0.60f), 2, false },
 	{ TEXT("Watermelon"), K::Juicy,   TEXT("Арбуз|арбуз"),                           TEXT("Кусочек арбуза"),       90,  26, 8.0f, 10.f, FLinearColor(0.95f, 0.25f, 0.30f), 2, true },
 	{ TEXT("Tomato"),     K::Juicy,   TEXT("Помидор|помидор|Томат|томат"),           TEXT("Долька помидора"),      40,  12, 4.0f, 10.f, FLinearColor(0.90f, 0.15f, 0.10f), 2, true },
+	{ TEXT("Meat"),       K::Soft,    TEXT("Голова|Рука|Нога"),                      TEXT("Мясо"),                 200, 40, 9.0f, 16.f, FLinearColor(0.45f, 0.10f, 0.08f), 0, false },   // v15.8 (HumanFlesh.cpp)
 };
 
 /** Foods without a model of their own: just the kind. */

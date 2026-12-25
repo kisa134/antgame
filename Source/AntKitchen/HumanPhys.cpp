@@ -1300,6 +1300,30 @@ bool AHumanCharacter::HeavyDevCommand(AAntKitchenGameMode* GM, const TArray<FStr
 	else if (Op == TEXT("rag")) { H->StartRag(H->GetActorRotation().RotateVector(FVector(Num(2, 1500.f), Num(3), Num(4, 900.f))), Num(5, 1.f), (uint8)Num(6, 0.f), TEXT("dev")); }
 	else if (Op == TEXT("mind")) { if (AHumanAIController* AI = Cast<AHumanAIController>(H->GetController())) { AI->DevMind((int32)Num(2)); } }
 	else if (Op == TEXT("shock")) { H->Shock(Num(2, 700.f), TEXT("dev")); }
+	else if (Op == TEXT("knife") || Op == TEXT("fork"))
+	{
+		if (AHumanWeapon* Wp = W->SpawnActorDeferred<AHumanWeapon>(AHumanWeapon::StaticClass(), H->GetActorTransform(), nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn)) { Wp->Kind = Op == TEXT("knife") ? AntWeapons::Knife : AntWeapons::Fork; Wp->FinishSpawning(H->GetActorTransform()); H->Tool = 1; Wp->PickUp(H); }
+	}
+	else if (Op == TEXT("part"))
+	{
+		// heavy part limb ahead side up soak toast burn frozen (0..1): a cut-off limb as food in a state
+		if (AKitchenLoot* L = HumanGore::SpawnPart(W, (int32)Num(2), H->Fig, H->MetaBody != nullptr, FTransform(H->GetActorLocation() + H->GetActorRotation().RotateVector(FVector(Num(3), Num(4), Num(5)))), FVector::ZeroVector))
+		{
+			auto B = [&](int32 i) { return (uint8)(255 * FMath::Clamp(Num(i), 0.f, 1.f)); };
+			L->FoodNet.Soak = B(6); L->FoodNet.Toast = B(7); L->FoodNet.Burn = B(8); L->FoodNet.Frozen = B(9);
+		}
+	}
+	else if (Op == TEXT("ignite")) { H->Ignite(TEXT("dev")); }
+	else if (Op == TEXT("flesh"))
+	{
+		// heavy flesh wet char frost (0..1): on him and on grandma
+		for (TActorIterator<AHumanCharacter> It(W); It; ++It) { if (It->Fig != HumanFig::Kid) { It->FleshNet.Wet = (uint8)(255 * Num(2)); It->FleshNet.Char = (uint8)(255 * Num(3)); It->FleshNet.Frost = (uint8)(255 * Num(4)); } }
+	}
+	else if (Op == TEXT("cut"))
+	{
+		// heavy cut seg strength stab: on grandma
+		for (TActorIterator<AHumanCharacter> It(W); It; ++It) { if (It->Fig == HumanFig::Grandma) { const int32 Sg = FMath::Clamp((int32)Num(2), 0, HumanSeg::Count - 1); It->CutAt(Sg, It->Segs[Sg]->Bounds.Origin - Fwd * 160.f, H->GetActorRightVector(), H->GetActorRightVector(), Num(3, 1.f), Num(4) > 0.5f, H->GetController()); } }
+	}
 	else if (Op == TEXT("wake")) { for (TActorIterator<AHumanCharacter> It(W); It; ++It) { It->bDevPuppet = false; } }
 	else if (Op == TEXT("bleed")) { H->StartBleed(Num(2, 26.f), HumanSeg::Neck); }
 	else if (Op == TEXT("health")) { H->Health = Num(2, 700.f); }

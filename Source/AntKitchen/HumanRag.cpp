@@ -776,6 +776,7 @@ void AHumanCharacter::ReleaseGrip(int32 Side, const FVector& Fling)
 
 float AHumanCharacter::GripKg(const AActor* A) const
 {
+	if (const AKitchenLoot* L = Cast<AKitchenLoot>(A); L && L->Part > 0) { return 5.f; }
 	if (const AKitchenLoot* L = Cast<AKitchenLoot>(A)) { return FMath::Max(1, L->Weight) * AKitchenLoot::KgPerWeight; }
 	if (const AKitchenProp* P = Cast<AKitchenProp>(A)) { return FMath::Max(0.3f, P->Mass); }
 	if (const AAntWreckBody* B = Cast<AAntWreckBody>(A)) { return B->Mass; }
@@ -857,6 +858,7 @@ void AHumanCharacter::TickHands(float Dt)
 		if (G.Type != FGrip::None && (!bReach || !G.A.IsValid() || (G.Type != FGrip::Ant && G.Type != FGrip::Person && !G.C.IsValid()))) { ReleaseGrip(s, FVector::ZeroVector); }
 		if (!bReach) { continue; }
 		const FVector Goal = s == 0 ? HandGoalL : HandGoalR;
+		if (s == 1 && Tool == 1 && AntWeapons::Held(this)) { continue; }   // the hand is taken
 		if (G.Type == FGrip::None)
 		{
 			if (Now >= NextGripTry[s]) { NextGripTry[s] = Now + 0.06f; if (!TryGrip(s, Goal)) { continue; } }
@@ -1008,7 +1010,7 @@ void AHumanCharacter::MulticastPunch_Implementation(uint8 Side, FVector_NetQuant
 void AHumanCharacter::HandPressed(int32 Side)
 {
 	if (Side == 1 && Tool == 2) { ServerSetSpray(true); return; }
-	if (Side == 1 && Tool == 1) { FireDownAt = GetWorld()->GetRealTimeSeconds(); ServerCharge(true); return; }   // the newspaper or the weapon: a blow, held: charged
+	if (Side == 1 && Tool == 1 && !AntWeapons::Held(this)) { FireDownAt = GetWorld()->GetRealTimeSeconds(); ServerCharge(true); return; }   // the newspaper or the weapon: a blow, held: charged
 	HandDownAt[Side] = GetWorld()->GetRealTimeSeconds();
 	Rig.PTwistV += (Side ? 1.f : -1.f) * 110.f;   // the shoulder goes back with the fist
 }
@@ -1019,6 +1021,13 @@ void AHumanCharacter::HandReleased(int32 Side)
 	if (Side == 1 && FireDownAt >= 0.f) { OnFireReleased(); return; }
 	const float Was = HandDownAt[Side];
 	HandDownAt[Side] = -1.f;
+	if (Side == 1 && Tool == 1 && AntWeapons::Held(this))
+	{
+		// a click: the old blow; held, the weapon went where the mouse led it (SwingHands)
+		FVector P0, D0;
+		if (Was >= 0.f && GetWorld()->GetRealTimeSeconds() - Was <= 0.18f && AimPoint(P0, D0)) { ServerSwing(P0, 0.f); }
+		return;
+	}
 	if (Was < 0.f || GetWorld()->GetRealTimeSeconds() - Was > 0.18f) { return; }
 	FVector P, D;
 	if (AimPoint(P, D))

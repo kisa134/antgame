@@ -153,6 +153,7 @@ void AHumanCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AHumanCharacter, Health);
 	DOREPLIFETIME_CONDITION(AHumanCharacter, HeldKg, COND_OwnerOnly);
+	DOREPLIFETIME(AHumanCharacter, FleshNet);
 	DOREPLIFETIME(AHumanCharacter, SprayFuel);
 	DOREPLIFETIME(AHumanCharacter, ShakeReadyTime);
 	DOREPLIFETIME(AHumanCharacter, bSpraying);

@@ -25,6 +25,17 @@ struct FHumanActState
 	UPROPERTY() FVector_NetQuantize Target;
 };
 
+/** What happened to a body besides wounds (HumanFlesh.cpp), 0..255. */
+USTRUCT()
+struct FHumanFlesh
+{
+	GENERATED_BODY()
+	UPROPERTY() uint8 Wet = 0;
+	UPROPERTY() uint8 Fire = 0;
+	UPROPERTY() uint8 Char = 0;
+	UPROPERTY() uint8 Frost = 0;
+};
+
 /** What the player of the giant feels (HumanFeel.cpp). */
 enum class EHumanFeel : uint8 { HitFlesh, HitThing, Swing, Grip, Throw, Stomp, Land, Step, Bump, HeadBang };
 
@@ -145,6 +156,18 @@ public:
 	struct FFeelState { FVector Rot = FVector::ZeroVector, RotV = FVector::ZeroVector, Off = FVector::ZeroVector, OffV = FVector::ZeroVector, Socket = FVector::ZeroVector; float Fov = 0.f, FovV = 0.f, FovBase = 0.f, StopUntil = -1.f, Strain = 0.f, NextRumble = 0.f, Close = 0.f, Arm = 0.f; };
 	FFeelState Fl;
 	float StrainFor = 0.f;
+	// ---- v15.8 (HumanFlesh.cpp)
+	UPROPERTY(Replicated) FHumanFlesh FleshNet;
+	void TickFlesh(float Dt);
+	void Ignite(const TCHAR* Why);
+	bool BladeHit(class AHumanWeapon* Wp, const FVector& A0, const FVector& B0, const FVector& A1, const FVector& B1, float Dt);
+	void CutAt(int32 Seg, const FVector& At, const FVector& Dir, const FVector& Along, float S, bool bStab, AController* By);
+	bool HasSeg(int32 Seg) const;
+	UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> FleshMid;
+	struct FRun { TWeakObjectPtr<class UMaterialInstanceDynamic> Mid; float Start = 0.f, Time = 4.f; };
+	TArray<FRun> Runs;
+	FVector CutAlong = FVector::UpVector, BladeA = FVector::ZeroVector, BladeB = FVector::ZeroVector;
+	float NextFlesh = 0.f, NextIgnite = 0.f, BurnFor = 0.f, FlameAcc = 0.f, FleshDry = 0.f;
 	/** [V]: out of his own eyes. */
 	bool bFirstPerson = false;
 	float EyesK = 0.f;
@@ -423,7 +446,7 @@ protected:
 	UFUNCTION(NetMulticast, Unreliable) void MulticastSlam(FVector_NetQuantize At, float K);
 	void TickGore(float Dt);
 	void ShowMetaHead(bool bShow);
-	UFUNCTION(NetMulticast, Unreliable) void MulticastWound(uint8 Seg, FVector_NetQuantize100 Local, FVector_NetQuantizeNormal In, uint8 Kind, float Size);
+	UFUNCTION(NetMulticast, Unreliable) void MulticastWound(uint8 Seg, FVector_NetQuantize100 Local, FVector_NetQuantizeNormal In, uint8 Kind, float Size, FVector_NetQuantizeNormal Along);
 	UFUNCTION(NetMulticast, Unreliable) void MulticastBlood(FVector_NetQuantize At, FVector_NetQuantizeNormal Dir, uint8 Amount);
 	UFUNCTION(NetMulticast, Reliable) void MulticastClean();
 	UPROPERTY() TArray<class UDecalComponent*> Wounds;

@@ -23,7 +23,8 @@ class UStaticMeshComponent;
  */
 namespace AntWeapons
 {
-	enum EKind : uint8 { None = 0, Slipper, Ladle, Spatula, Book, RollingPin, Pan, Broom, Bat, Sausage, Count };
+	enum EKind : uint8 { None = 0, Slipper, Ladle, Spatula, Book, RollingPin, Pan, Broom, Bat, Sausage, Knife, Fork, Count };
+	inline bool Sharp(uint8 K) { return K == Knife || K == Fork; }
 
 	struct FDef
 	{
@@ -90,6 +91,11 @@ public:
 	UPROPERTY(Replicated) float FlyStart = 0.f;
 	TWeakObjectPtr<AHumanCharacter> FlyBy;
 	FVector FlyAt(float T) const;
+	/** v15.8 (HumanFlesh.cpp): the blade is left in a body. */
+	UPROPERTY(ReplicatedUsing = OnRep_Holder) AHumanCharacter* StuckIn = nullptr;
+	UPROPERTY(Replicated) uint8 StuckSeg = 0;
+	UPROPERTY(Replicated) FTransform StuckRel;
+	void StickIn(AHumanCharacter* H, int32 Seg, const FVector& Grip, const FVector& Along);
 	/** Server: out of the hand and into the air. */
 	void Launch(AHumanCharacter* By, const FVector& From, const FVector& Vel);
 

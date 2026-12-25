@@ -109,6 +109,7 @@ void AHumanAIController::PickMind(AHumanCharacter* H, AAntCharacter* T)
 		StartMind(H, MPanic, 6.f, T);
 		return;
 	}
+	if (H->FleshNet.Fire > 0 && Ready(MPanic, 8.f, 1.f)) { DadSays(W, { TEXT("ГОРЮ! Я ГОРЮ!"), TEXT("Воды! ВОДЫ!") }); StartMind(H, MPanic, 7.f, T); return; }
 	if (AntReact::IsBlind(H) && Ready(MBlind, 9.f, 1.f)) { DadSays(W, { TEXT("Глаза! Мои глаза!"), TEXT("Я ничего не вижу! Где вы, твари?!") }); StartMind(H, MBlind, 4.f, T); return; }
 	if (Gran && Gran->bManDead && !bMourned && FVector::Dist2D(Gran->GetActorLocation(), Me) < 9000.f)
 	{

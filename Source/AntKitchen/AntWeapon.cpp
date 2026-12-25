@@ -1,4 +1,5 @@
 ﻿#include "AntWeapon.h"
+#include "HumanGore.h"
 #include "Map4Look.h"
 #include "AntAudio.h"
 #include "AntWreck.h"
@@ -36,6 +37,8 @@ namespace
 		{ TEXT("веник"),         TEXT("SM_V31_Broom"), 2300.f, 1.0f, 0.60f, 3.0f, 650.f,  900.f, 120.f,  20.f,  30.f, 2 },
 		{ TEXT("бейсбольная бита"), nullptr,           1600.f, 1.0f, 0.75f, 3.4f, 450.f,  250.f, 200.f,  60.f, 160.f, 3 },
 		{ TEXT("сосиска"),       nullptr,              500.f, 0.1f, 0.42f, 2.0f, 250.f, -800.f,   0.f,   1.f,   0.f, 0 },
+		{ TEXT("нож"),           TEXT("SM_K_Knife"),    560.f, 0.2f, 0.42f, 1.2f, 200.f, -650.f, 150.f,   4.f,  12.f, 1 },
+		{ TEXT("вилка"),         TEXT("SM_K_Fork"),     380.f, 0.1f, 0.42f, 1.2f, 160.f, -750.f, 100.f,   3.f,   6.f, 1 },
 	};
 
 	struct FAiState
@@ -319,6 +322,8 @@ void AntWeapons::SpawnAll(UWorld* World)
 		{ Book,       TEXT("SM_L_Bookshelf"),  0.f, 0.f, false, true },
 		{ Broom,      TEXT("SM_K_Mop"),        0.f, 0.f, true, true },
 		{ Slipper,    TEXT("SM_K_Shoe"),       0.f, 0.f, false, true },
+		{ Knife,      TEXT("SM_K_KnifeBlock"), 260.f, -120.f, false, false },
+		{ Fork,       TEXT("SM_K_Table"),      0.f, 200.f, false, false },
 	};
 	int32 N = 0;
 	for (const FPlace& Pl : Places)
@@ -458,6 +463,9 @@ void AHumanWeapon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AHumanWeapon, Kind);
 	DOREPLIFETIME(AHumanWeapon, Holder);
+	DOREPLIFETIME(AHumanWeapon, StuckIn);
+	DOREPLIFETIME(AHumanWeapon, StuckSeg);
+	DOREPLIFETIME(AHumanWeapon, StuckRel);
 	DOREPLIFETIME(AHumanWeapon, LiePose);
 	DOREPLIFETIME(AHumanWeapon, bStashed);
 	DOREPLIFETIME(AHumanWeapon, bFlying);
@@ -523,6 +531,15 @@ void AHumanWeapon::FlyTick(float Dt)
 	const FVector At = bHit ? FVector(Hit.ImpactPoint) : P;
 	const FDef& Df = D();
 	const float Speed = (float)V.Size();
+	if (AHumanCharacter* Vic = bHit ? Cast<AHumanCharacter>(Hit.GetActor()) : nullptr; Vic && Sharp(Kind) && Vic->Fig != HumanFig::Kid)
+	{
+		int32 Sg = HumanSeg::Chest; float Bd = 1.e9f;
+		for (int32 i = 0; i < HumanSeg::Count; ++i) { const float Dd = (float)FVector::Dist(Vic->GetSegment(i)->Bounds.Origin, At); if (Dd < Bd && Vic->HasSeg(i)) { Bd = Dd; Sg = i; } }
+		const FVector Dn = V.GetSafeNormal();
+		Vic->CutAt(Sg, At, Dn, Dn, FMath::Clamp(Speed / 3500.f, 0.5f, 1.6f), true, FlyBy.IsValid() ? FlyBy->GetController() : nullptr);
+		StickIn(Vic, Sg, At - Dn * Df.Length * 0.45f, Dn);
+		return;
+	}
 	const float K = FMath::Clamp(Speed / 3000.f, 0.4f, 1.6f) * (FlyBy.IsValid() ? FlyBy->StrengthK : 1.f);
 	const float Rad = FMath::Max(320.f, Df.Radius);
 	// What it meets: the furniture and the fixtures take the blow along its flight, ants under it are squashed.
@@ -639,7 +656,8 @@ void AHumanWeapon::Build()
 			// The long side of the model along X, the grip end at the origin.
 			const FBox B = M->GetBoundingBox();
 			const FVector S = B.GetSize();
-			const FRotator R = (S.X >= S.Y && S.X >= S.Z) ? FRotator::ZeroRotator : (S.Y >= S.Z) ? FRotator(0.f, -90.f, 0.f) : FRotator(-90.f, 0.f, 0.f);
+			FRotator R = (S.X >= S.Y && S.X >= S.Z) ? FRotator::ZeroRotator : (S.Y >= S.Z) ? FRotator(0.f, -90.f, 0.f) : FRotator(-90.f, 0.f, 0.f);
+			if (Sharp(Kind)) { R = (FRotator(0.f, 180.f, 0.f).Quaternion() * R.Quaternion()).Rotator(); }   // modelled blade first
 			const FTransform T0(R, FVector::ZeroVector, FVector(KitchenArt::ImportScale));
 			const FBox RB = B.TransformBy(T0);
 			UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
@@ -673,6 +691,11 @@ void AHumanWeapon::Attach()
 		const float K = 1.f / HumanBody::Scale;
 		AttachToComponent(Hand, FAttachmentTransformRules::KeepRelativeTransform);
 		SetActorRelativeTransform(FTransform(FRotator::ZeroRotator, FVector(10.f, -35.f, -150.f) * K, FVector(K)));
+	}
+	else if (StuckIn && StuckIn->GetSegment(StuckSeg))
+	{
+		AttachToComponent(StuckIn->GetSegment(StuckSeg), FAttachmentTransformRules::KeepRelativeTransform);
+		SetActorRelativeTransform(StuckRel);
 	}
 	else
 	{
@@ -734,6 +757,7 @@ void AHumanWeapon::LayDown(const FVector& At, float Yaw, bool bLean)
 		return;
 	}
 	Holder = nullptr;
+	StuckIn = nullptr;
 	const float Floor = FloorAt(GetWorld(), At + FVector(0.f, 0.f, 50.f), this);
 	// Leaning (the bat against the wall): the grip end up, the barrel on the floor.
 	LiePose = bLean

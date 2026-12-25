@@ -75,7 +75,15 @@ public:
 	void Shatter(const FVector& At);
 	/** Server: an ant bites a crumb off this. Returns the crumb (or null if too small). */
 	AKitchenLoot* BiteOff(AAntCharacter* By);
-	bool CanBreak() const { return !bIsGear && !bVault && !bBody && Weight >= 6; }
+	/** v15.8 (HumanFlesh.cpp): 1 + the limb this is (0: ordinary food), whose, and is it the MetaHuman's. */
+	UPROPERTY(ReplicatedUsing = OnRep_Visual) uint8 Part = 0;
+	UPROPERTY(ReplicatedUsing = OnRep_Visual) uint8 PartFig = 0;
+	UPROPERTY(ReplicatedUsing = OnRep_Visual) bool bPartSkin = false;
+	void TickPart(float Dt);
+	UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> PartMid;
+	bool bPartBuilt = false;
+	float PartHalf = 100.f, PartNext = 0.f, PartDrips = 0.f;
+	bool CanBreak() const { return Part == 0 && !bIsGear && !bVault && !bBody && Weight >= 6; }
 	/** A dead teammate's body: hauled home like food, it gives the colony a larva back. Gone after about a minute. */
 	UPROPERTY(Replicated) bool bBody = false;
 	/** Server. The player (or bot) the body belonged to. */
